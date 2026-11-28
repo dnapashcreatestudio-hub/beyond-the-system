@@ -3176,7 +3176,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     if (g.t === 'rest') { const n = nextWork(), ni = F.segs.indexOf(n);
       if (isCoolSeg(n)) speak('Done! Great work. Now, cool down.');
       else speak((g.label === 'Get ready' ? 'Get ready. ' : g.label === 'Break' ? 'Break. Warm-up done. The workout starts next with ' : g.label === 'Water break' ? 'Water break. Next, ' : 'Recover. Next, ') + (isLastWork(ni) ? 'Last exercise! ' : '') + (n ? n.label : 'cool down')); }
-    else if (isCoolSeg(g)) { beep(); speak('Cool down. ' + g.label); }
+    else if (isCoolSeg(g)) { beep(); speak(isCoolSeg(F.segs[F.i - 1]) ? g.label : 'Cool down. ' + g.label); }   // say "Cool down" once, then just the next move (Darrell, 28 Nov 2026)
     else { beep(); if (g.tag === 'Stretch') speak(F.segs[F.i - 1] && F.segs[F.i - 1].tag === 'Stretch' ? g.label : 'Stretch. ' + g.label + '. Take four deep breaths.'); else speak((g.pace ? g.pace + ' pace. ' : '') + (isLastWork(F.i) ? 'Last exercise! ' : '') + 'Go! ' + (g.t === 'reps' && g.reps ? g.label + '. ' + g.reps + ' reps' : g.label)); }   // "Ready... Go!", "Last exercise!", "Done!" like an interval coach (Nov 2026)
     fRender();
   }
