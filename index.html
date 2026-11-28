@@ -2949,7 +2949,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
             if (!last && per) segs.push({ t: 'rest', label: 'Recover', secs: gap });
           });
           else segs.push({ t: 'reps', label: name, tag: setTxt, id: it.id });
-          if (set < it.s - 1) { const rb = /rest\s+(\d+)\s*(sec|min)\s+between rounds/i.exec(it.note); segs.push({ t: 'rest', label: 'Recover', secs: rb ? secsOf(rb[1], rb[2]) : 30 }); }
+          if (set < it.s - 1) { const rb = /rest\s+(\d+)\s*(sec|min)\s+between rounds/i.exec(it.note); segs.push({ t: 'rest', label: 'Recover', secs: rb ? secsOf(rb[1], rb[2]) : 60 }); }   // 1 min recovery before the next round (Darrell, Nov 2026)
         } else if (it.k === 't') {
           segs.push({ t: 'work', label: name, tag: [tag, setTxt].filter(Boolean).join(' · '), secs: it.r, id: it.id });
           if (set < it.s - 1) segs.push({ t: 'rest', label: 'Recover', secs: between[1] ? secsOf(between[1], between[2]) : 15 });
@@ -2958,8 +2958,8 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
           if (set < it.s - 1) segs.push({ t: 'rest', label: 'Recover', secs: between[1] ? secsOf(between[1], between[2]) : restFor() || 30 });
         }
       }
-      const after = /rest\s+(\d+)\s*(sec|min)\s+after the/i.exec(it.note);
-      if (ii < items.length - 1) segs.push({ t: 'rest', label: 'Get ready', secs: after ? secsOf(after[1], after[2]) : 20 });
+      const after = /rest\s+(\d+)\s*(sec|min)\s+after the/i.exec(it.note) || /rest\s+(\d+)\s*(sec|min)(?!\s*between)/i.exec(it.note || '');   // e.g. "Count your reps, then rest 1 min" (Nov 2026)
+      if (ii < items.length - 1) segs.push({ t: 'rest', label: after ? 'Recover' : 'Get ready', secs: after ? secsOf(after[1], after[2]) : 20 });
     });
     return segs.length ? [{ t: 'rest', label: 'Get ready', secs: 10 }].concat(segs) : [];
   }
@@ -3034,17 +3034,23 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     const b = $('#follow'); if (b) b.remove(); document.body.classList.remove('f-open');
     show();
   }
+  /* the Red Gate's last step is "Cool down: ..."; the move just before it is the LAST EXERCISE */
+  const isCoolSeg = (x) => !!x && x.t !== 'rest' && /^cool down/i.test(x.tag || '');
+  const isLastWork = (i) => { const g = F.segs[i]; if (!g || g.t === 'rest' || F.cool || isCoolSeg(g)) return false; return F.segs.filter((x) => x.t !== 'rest').length > 1 && !F.segs.slice(i + 1).some((x) => x.t !== 'rest' && !isCoolSeg(x)); };
   function fNext() {
     F.i++;
     if (F.i >= F.segs.length) {
       if (F.cool) { F.cool = false; speak('Cool down complete. Well done.'); S.coolDay = dkey(); save(); closeFollow(); say('[COOL DOWN COMPLETE] Your body thanks you, Hunter.'); show(); return; }
-      speak('Gate cleared.'); closeFollow(); return;
+      speak('Congratulations! Gate cleared!'); closeFollow(); say('[CONGRATULATIONS] Gate cleared, Hunter. 🏆'); return;
     }
     const g = F.segs[F.i];
     F.paused = false; F.lastBeep = 0; F.start = Date.now();
     if (g.secs) { F.end = Date.now() + g.secs * 1000; F.left = g.secs; }
-    if (g.t === 'rest') { const n = nextWork(); speak(g.label === 'Get ready' ? (n ? 'Get ready. ' + n.label : 'Get ready') : 'Recover. Next, ' + (n ? n.label : 'cool down')); }
-    else { beep(); speak(g.t === 'reps' && g.reps ? g.label + '. ' + g.reps + ' reps' : g.label); }
+    if (g.t === 'rest') { const n = nextWork(), ni = F.segs.indexOf(n);
+      if (isCoolSeg(n)) speak('Done! Great work. Now, cool down.');
+      else speak((g.label === 'Get ready' ? 'Get ready. ' : 'Recover. Next, ') + (isLastWork(ni) ? 'Last exercise! ' : '') + (n ? n.label : 'cool down')); }
+    else if (isCoolSeg(g)) { beep(); speak('Cool down. ' + g.label); }
+    else { beep(); speak((isLastWork(F.i) ? 'Last exercise! ' : '') + 'Go! ' + (g.t === 'reps' && g.reps ? g.label + '. ' + g.reps + ' reps' : g.label)); }   // "Ready... Go!", "Last exercise!", "Done!" like an interval coach (Nov 2026)
     fRender();
   }
   /* a set or round is finished: log it like LOG SET, then move on */
@@ -3062,7 +3068,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     const left = (F.end - Date.now()) / 1000;
     if (left <= 0) { if (g.t === 'work') fCredit(g); if (F.on) fNext(); return; }
     const whole = Math.ceil(left);
-    if (whole <= 3 && whole !== F.lastBeep) { F.lastBeep = whole; beep(); }
+    if (whole <= 3 && whole !== F.lastBeep) { F.lastBeep = whole; beep(); if (whole === 3 && g.t === 'rest') speak('Ready'); }
     const t = $('#f-time'); if (t) t.textContent = mmss(left);
     const bar = $('#f-bar'); if (bar) bar.style.width = (100 - (left / g.secs) * 100) + '%';
     const tot = $('#f-total'); if (tot) tot.textContent = mmss(timedLeft());
@@ -3072,7 +3078,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     const g = F.segs[F.i], n = nextWork(), rest = g.t === 'rest';
     const steps = F.segs.filter((x) => x.t !== 'rest').length, at = F.segs.slice(0, F.i + 1).filter((x) => x.t !== 'rest').length;
     box.innerHTML = '<div class="fl' + (rest ? ' rest' : '') + '"><div class="fl-top"><span>' + esc(F.qname.toUpperCase()) + '</span><span>MOVE ' + Math.min(at + (rest ? 1 : 0), steps) + '/' + steps + ' · <span id="f-total">' + mmss(timedLeft()) + '</span> LEFT</span></div>' +
-      '<div class="fl-phase">' + (rest ? (g.label === 'Get ready' ? 'GET READY' : 'RECOVER') : g.t === 'reps' ? 'YOUR PACE' : F.cool ? 'STRETCH' : 'WORK') + (F.paused ? ' · PAUSED' : '') + '</div>' +
+      '<div class="fl-phase">' + (rest ? (isCoolSeg(nextWork()) ? 'DONE! · GET READY TO COOL DOWN' : g.label === 'Get ready' ? 'GET READY' : 'RECOVER') : isCoolSeg(g) ? 'COOL DOWN' : isLastWork(F.i) ? 'LAST EXERCISE' : g.t === 'reps' ? 'YOUR PACE' : F.cool ? 'STRETCH' : 'WORK') + (F.paused ? ' · PAUSED' : '') + '</div>' +
       (rest ? '<div class="fl-tag">UP NEXT</div>' : g.tag ? '<div class="fl-tag">' + esc(g.tag) + '</div>' : '') +
       '<div class="fl-move">' + esc(rest ? (n ? n.label : 'Cool down') : g.label) + '</div>' + gifTag(figOf(rest ? (n ? n.label : '') : g.label)) + figMove(figOf(rest ? (n ? n.label : '') : g.label), 'fl-fig') + (!rest && g.note ? '<div class="fl-next">' + esc(g.note) + '</div>' : '') +
       (g.secs ? '<div class="fl-time" id="f-time" role="timer">' + mmss(F.paused ? F.left : (F.end - Date.now()) / 1000) + '</div><div class="fl-bar"><i id="f-bar"></i></div>'
