@@ -749,7 +749,7 @@ button.danger { border-color: var(--red); color: #ffb0b0; }
   .nq-st { bottom: 7%; }
   /* PHONE FIX 2026-11-28: the moving SVG 'electric' filter + animated glow is too heavy for phones and made the window flicker / lose parts. Phones get a light glow instead. */
   .nq-elec, .nq-elec::before, .nq-elec::after { filter: none; }
-  .nq-elec { animation: nqGlowLite 1.8s infinite alternate; }
+  .nq-elec, .nq-ring, .nq-cd { animation: none; }   /* phones: no moving glow at all (it still flickered a little, 28 Nov 2026) */
 }
 @media (prefers-reduced-motion: reduce) { .nq, .nq.out, .nq-elec, .nq-ring, .nq-cd { animation: none; } .nq-elec, .nq-elec::before, .nq-elec::after { filter: none; } }
 
@@ -2393,6 +2393,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* which picture for which exercise: first match wins */
   const FIG_RULES = [
     [/wrist curl|upright row|inverted row|lateral walk|rotary torso/, ''],   // no matching figure: these show a written tip instead (Nov 2026)
+    [/butt kick/, 'run'], [/^march/, 'walk'], [/side shuffle/, 'skater'], [/heel tap/, 'crunch'], [/knee drive/, 'knees'], [/star jump/, 'jacks'], [/step jump|180° jumps?/, 'jump'],   // closest picture for the new Red Gate moves (28 Nov 2026)
     [/low lunge/, 'lowlunge'], [/single-leg stand|balance/, 'tree'], [/quick feet|steady cardio/, 'run'], [/hiit finisher|storm circuit|survival circuit/, 'burpee'], [/pilates core|core finisher/, 'hollow'], [/arm and core/, 'plank'],
     [/burpee/, 'burpee'], [/mountain climber/, 'climber'], [/jump rope|skipping/, 'rope'], [/high knees|a-skip/, 'knees'], [/jumping jack|jacks/, 'jacks'],
     [/hanging (knee|leg)/, 'hang'], [/dead hang/, 'deadhang'], [/pull-?ups?|chin-?ups?/, 'pullup'], [/\bdips?\b/, 'dip'],
@@ -3021,7 +3022,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       for (let set = r.sets[it.id] || 0; set < it.s; set++) {
         const setTxt = it.s > 1 ? (it.k === 'r' ? 'Round ' : 'Set ') + (set + 1) + ' of ' + it.s : '';
         if (it.k === 'r') {
-          const m = /^(.*?)\s*\((\d+)\s*sec each(?:,\s*(\d+)\s*sec rest|,\s*(no) rest)?\)/i.exec(name), list = (m ? m[1] : name).split(/,\s*/).filter(Boolean);
+          const m = /^(.*?)\s*\((\d+)\s*sec each(?:,\s*(?:then\s+)?(\d+)\s*sec rest|,\s*(no) rest)?\)/i.exec(name), list = (m ? m[1] : name).split(/,\s*/).filter(Boolean);
           const per = m ? +m[2] : 0, gap = m && m[3] ? +m[3] : m && m[4] ? 0 : 15;   // "no rest" = moves back-to-back (Nov 2026)
           const blk = per && list.length > 1 ? { name: [tag || name.split(' (')[0], setTxt].filter(Boolean).join(' · ') } : null;   // a timed wave = one BLOCK with its own timer (Nov 2026)
           if (list.length > 1) list.forEach((mv, mi) => {
