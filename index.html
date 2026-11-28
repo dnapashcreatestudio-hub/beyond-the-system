@@ -1685,57 +1685,57 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     if (!moves.length) return;
     const ms = Object.keys(MUS).filter((m) => moves.some((x) => x.m === m)).map((m) => MUS[m]), fg = FORGE_GOALS[forgeGoal()], rank = gateRank();
     S.cq = { date: dkey(), id: String(Date.now() % 1e9), name: rank + '-Rank Forged Gate · ' + ms.slice(0, 3).join(', ') + (ms.length > 3 ? ' +' + (ms.length - 3) : ''), rest: fg[4] || 0,
-      items: [['Entry: warm-up (jog, jacks, arm circles)', 1, 240, 'VIT', 't', 'Forged gate']].concat(moves.map((x, i) => { const a = forgeAmt(x); return [x.n, a.s, a.r, x.st, x.k, 'Wave ' + (Math.floor(i / 2) + 1)]; }), [['Exit: stretch', 1, 180, 'INT', 't', 'Forged gate']]) };
+      items: [['Entry: warm-up (jog, jacks, arm circles)', 1, 240, 'VIT', 't', 'Forged gate']].concat(moves.map((x, i) => { const a = forgeAmt(x); return [x.n, a.s, a.r, x.st, x.k, 'Wave ' + (Math.floor(i / 2) + 1)]; }), [['Cool down: stretch', 1, 180, 'INT', 't', 'Forged gate']]) };
     B.step = 1; B.plan = null; save(); say('[GATE FORGE] A ' + rank + '-rank gate has opened. Enter when ready.'); show();
   }
 
   /* RED GATE routines: original HIIT gates. Every gate has the same shape:
-     Entry (warm-up) → Waves (circuits) → Boss (finisher) → Exit (cool-down). Each item: [name, amount, stat, note]. Hunter names and ranks are added below, in HIIT_SL. Waves marked "3 rounds" are done as a circuit: every move once, rest 30 sec, repeat. */
+     Entry (warm-up) → Waves (circuits) → Boss (finisher) → Cool down (was 'Exit', renamed Nov 2026 so people know it's the cool-down). Each item: [name, amount, stat, note]. Hunter names and ranks are added below, in HIIT_SL. Waves marked "3 rounds" are done as a circuit: every move once, rest 30 sec, repeat. */
   const HIIT = {
     gate: ['Gate Test', '20 min. Your rank test: 6 moves, 1 minute each, as many good reps as you can, then 1 minute rest. Write your reps down and beat them at the next test.', [
       ['Entry: march, arm circles, easy jacks', '3 min', 'VIT'],
       ['Test 1: squat jumps', '60 sec', 'AGI', 'Count your reps, then rest 1 min'], ['Test 2: push-ups', '60 sec', 'STR', 'Knees down is fine. Count your reps, then rest 1 min'],
       ['Test 3: burpees', '60 sec', 'VIT', 'Count your reps, then rest 1 min'], ['Test 4: skater hops', '60 sec', 'AGI', 'Count both sides, then rest 1 min'],
       ['Test 5: plank shoulder taps', '60 sec', 'PER', 'Count every tap, then rest 1 min'], ['Test 6: high knees', '60 sec', 'VIT', 'Count the right knee only'],
-      ['Exit: easy walk and stretch', '3 min', 'INT']]],
+      ['Cool down: easy walk and stretch', '3 min', 'INT']]],
     abs: ['Core Gate', '18 min. Floor core work in two short waves, then a hold you have to survive.', [
       ['Entry: cat-cow and dead bug reach', '3 min', 'INT'],
       ['Wave 1: dead bugs', '2 × 40 sec', 'PER', 'Low back stays on the floor'], ['Wave 1: bicycle crunches', '2 × 40 sec', 'PER', 'Slow and controlled'],
       ['Wave 2: plank shoulder taps', '2 × 40 sec', 'PER', 'Hips still'], ['Wave 2: reverse crunches', '2 × 40 sec', 'PER', 'Curl your hips up, do not swing'],
-      ['Boss: hollow hold', '3 × 20 sec', 'PER', 'Arms and legs long, 20 sec rest between'], ['Exit: child’s pose and cobra stretch', '2 min', 'INT']]],
+      ['Boss: hollow hold', '3 × 20 sec', 'PER', 'Arms and legs long, 20 sec rest between'], ['Cool down: child’s pose and cobra stretch', '2 min', 'INT']]],
     blitz: ['Blitz', '22 min. Short and brutal: one circuit, four rounds, then a sprint finish.', [
       ['Entry: jog in place, jacks, high knees', '3 min', 'VIT'],
       ['Blitz circuit: burpees, mountain climbers, jump squats, high knees (40 sec each, 20 sec rest)', '4 rounds', 'VIT', 'Rest 1 min between rounds'],
-      ['Boss: sprint in place', '4 × 20 sec', 'AGI', 'All out, 40 sec rest between'], ['Exit: walk and stretch', '3 min', 'INT']]],
+      ['Boss: sprint in place', '4 × 20 sec', 'AGI', 'All out, 40 sec rest between'], ['Cool down: walk and stretch', '3 min', 'INT']]],
     recovery: ['Safe Zone', '30 min. A recovery gate: slow strength and mobility. Easy on the heart, not on the legs.', [
       ['Entry: easy walk or march', '4 min', 'VIT'],
       ['Wave 1: slow squats (3 sec down, 3 sec up)', '3 × 12', 'VIT'], ['Wave 1: glute bridge hold', '3 × 30 sec', 'VIT'],
       ['Wave 2: bird dogs', '2 × 10', 'PER', 'Per side, pause at the top'], ['Wave 2: reverse lunge with reach', '2 × 8', 'VIT', 'Per leg, slow'],
       ['Wave 3: world’s greatest stretch', '2 × 5', 'AGI', 'Per side'], ['Wave 3: hip flexor stretch', '2 × 30 sec', 'AGI', 'Per side'],
-      ['Exit: child’s pose and deep breathing', '3 min', 'INT']]],
+      ['Cool down: child’s pose and deep breathing', '3 min', 'INT']]],
     balance: ['Balance Gate', '35 min. One-leg strength and steady cardio. Balance is the real boss here.', [
       ['Entry: march, leg swings, hip circles', '4 min', 'VIT'],
       ['Wave 1: single-leg deadlift reach', '3 × 10', 'PER', 'Per leg, slow'], ['Wave 1: lateral lunges', '3 × 10', 'VIT', 'Per side'],
       ['Wave 2: skater hops with a 1 sec hold', '3 × 12', 'AGI', 'Land and freeze'], ['Wave 2: single-leg glute bridges', '3 × 10', 'VIT', 'Per leg'],
       ['Wave 3: curtsy lunges', '3 × 10', 'VIT', 'Per leg'], ['Wave 3: side plank', '2 × 30 sec', 'PER', 'Per side'],
-      ['Boss: single-leg stand, eyes closed', '2 × 30 sec', 'PER', 'Per leg'], ['Exit: stretch', '4 min', 'INT']]],
+      ['Boss: single-leg stand, eyes closed', '2 × 30 sec', 'PER', 'Per leg'], ['Cool down: stretch', '4 min', 'INT']]],
     power: ['Power Gate', '38 min. A strength gate with no equipment: pushing, legs and a heavy finisher.', [
       ['Entry: jog, jacks, bodyweight squats', '5 min', 'VIT'],
       ['Wave 1 circuit: 12 push-ups, 12 squat jumps, 12 chair dips', '3 rounds', 'STR', 'Rest 1 min between rounds'],
       ['Wave 2 circuit: 8 pike push-ups, 12 reverse lunges per leg, 10 plank-to-push-up', '3 rounds', 'STR', 'Rest 1 min between rounds'],
-      ['Boss: 50 squats then 30 push-ups', '1 × 80', 'STR', 'Break it up however you need, no long rests'], ['Exit: stretch', '4 min', 'INT']]],
+      ['Boss: 50 squats then 30 push-ups', '1 × 80', 'STR', 'Break it up however you need, no long rests'], ['Cool down: stretch', '4 min', 'INT']]],
     pure: ['Corridor Raid', '40 min. Non-stop cardio corridors: 45 sec on, 15 sec off, no long rests.', [
       ['Entry: jog in place and dynamic stretch', '5 min', 'VIT'],
       ['Corridor 1: run in place, jumping jacks, burpees, skaters (45 sec each)', '3 rounds', 'VIT', 'Rest 1 min after the 3 rounds'],
       ['Corridor 2: high knees, lateral shuffles, jump lunges, mountain climbers (45 sec each)', '3 rounds', 'VIT', 'Rest 1 min after the 3 rounds'],
       ['Corridor 3: sprint in place, star jumps, squat thrusts, butt kicks (45 sec each)', '3 rounds', 'AGI'],
-      ['Exit: walk and stretch', '4 min', 'INT']]],
+      ['Cool down: walk and stretch', '4 min', 'INT']]],
     plyo: ['Sky Raid', '40 min. Jumping gate: power, height and soft landings.', [
       ['Entry: jog, jacks, ankle hops', '5 min', 'VIT'],
       ['Wave 1: broad jumps', '3 × 8', 'AGI', 'Walk back, reset'], ['Wave 1: tuck jumps', '3 × 10', 'AGI'],
       ['Wave 2: lateral bounds', '3 × 12', 'AGI', 'Stick each landing'], ['Wave 2: split jumps', '3 × 12', 'VIT'],
       ['Wave 3: 180° squat jumps', '3 × 10', 'AGI', 'Turn each jump'], ['Wave 3: step or box jumps', '3 × 10', 'AGI', 'Use a low, solid step'],
-      ['Boss: jump squat pulses', '2 × 60 sec', 'VIT', '1 min rest between'], ['Exit: stretch', '4 min', 'INT']]],
+      ['Boss: jump squat pulses', '2 × 60 sec', 'VIT', '1 min rest between'], ['Cool down: stretch', '4 min', 'INT']]],
     upper: ['Arms Forge', '45 min. Dumbbell upper body with short cardio bursts between waves.', [
       ['Entry: jacks, arm circles, light presses', '5 min', 'VIT'],
       ['Wave 1: dumbbell push press', '4 × 10', 'STR'], ['Wave 1: renegade rows', '4 × 8', 'STR', 'Per side'],
@@ -1743,32 +1743,32 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       ['Wave 2: dumbbell floor press', '4 × 10', 'STR'], ['Wave 2: dumbbell bent-over rows', '4 × 10', 'STR'],
       ['Burst: mountain climbers', '3 × 30 sec', 'VIT'],
       ['Wave 3: dumbbell curls into press', '3 × 10', 'STR'], ['Wave 3: overhead dumbbell extension', '3 × 12', 'STR'],
-      ['Boss: push-up ladder (1, 2, 3 … 10 reps, short rest between)', '1 × 55', 'STR'], ['Exit: stretch', '4 min', 'INT']]],
+      ['Boss: push-up ladder (1, 2, 3 … 10 reps, short rest between)', '1 × 55', 'STR'], ['Cool down: stretch', '4 min', 'INT']]],
     sports: ['Arena', '50 min. Sport-style intervals: sprinter, boxer, footballer and court player.', [
       ['Entry: jog and dynamic stretch', '5 min', 'VIT'],
       ['Sprinter: A-skips', '3 × 30 sec', 'AGI'], ['Sprinter: sprints (in place or 20 m)', '6 × 20 sec', 'AGI', '40 sec rest between'],
       ['Boxer: jab-cross shadow boxing', '3 × 60 sec', 'PER'], ['Boxer: duck squats', '3 × 30 sec', 'VIT', 'Drop under an imaginary punch'],
       ['Footballer: quick feet', '3 × 30 sec', 'AGI'], ['Footballer: lateral shuffles', '3 × 30 sec', 'AGI'],
       ['Court: defensive slides', '3 × 30 sec', 'AGI'], ['Court: jump and reach', '3 × 12', 'AGI'],
-      ['Boss: burpee broad jumps', '2 × 8', 'VIT'], ['Exit: walk and stretch', '5 min', 'INT']]],
+      ['Boss: burpee broad jumps', '2 × 8', 'VIT'], ['Cool down: walk and stretch', '5 min', 'INT']]],
     maxrecovery: ['Rest of Kings', '45 min. Slow-tempo strength without weights: every rep under control. Hard, but low impact.', [
       ['Entry: march and mobility', '5 min', 'VIT'],
       ['Wave 1: tempo push-ups (3 sec down)', '4 × 8', 'STR'], ['Wave 1: tempo squats (3 sec down, 1 sec pause)', '4 × 15', 'VIT'],
       ['Wave 2: split squats', '3 × 10', 'VIT', 'Per leg, slow'], ['Wave 2: plank', '3 × 60 sec', 'PER'],
       ['Wave 3: single-leg glute bridges', '3 × 12', 'VIT', 'Per leg'], ['Wave 3: side plank', '2 × 45 sec', 'PER', 'Per side'],
-      ['Exit: long stretch', '8 min', 'INT']]],
+      ['Cool down: long stretch', '8 min', 'INT']]],
     maxcardio: ['Tower Ascent', '48 min. Climb five floors: 6 min of work per floor, each floor harder than the last, 1 min rest between.', [
       ['Entry: jog and dynamic stretch', '5 min', 'VIT'],
       ['Floor 1: march, jacks, step-outs', '6 min', 'VIT'], ['Floor 2: high knees, skaters, squat jacks', '6 min', 'VIT'],
       ['Floor 3: burpees, mountain climbers, jump lunges', '6 min', 'VIT'], ['Floor 4: sprint in place, tuck jumps, plank jacks', '6 min', 'AGI'],
       ['Floor 5 (top floor): burpee and sprint intervals, all out', '6 min', 'VIT'],
-      ['Exit: walk and stretch', '5 min', 'INT']]],
+      ['Cool down: walk and stretch', '5 min', 'INT']]],
     maxplyo: ['Nest Assault', '52 min. Three waves of jumps, 40 sec on and 20 sec off, with a long boss at the end.', [
       ['Entry: jog, jacks, ankle hops', '5 min', 'VIT'],
       ['Wave 1: squat jumps, skaters, split jumps, tuck jumps (40 sec each)', '4 rounds', 'AGI', 'Rest 1 min after the 4 rounds'],
       ['Wave 2: broad jumps, lateral bounds, star jumps, burpees (40 sec each)', '4 rounds', 'AGI', 'Rest 1 min after the 4 rounds'],
       ['Wave 3: 180° jumps, jump lunges, high knees, plank jacks (40 sec each)', '4 rounds', 'VIT'],
-      ['Boss: 100 jumping jacks, 50 squat jumps, 25 burpees', '1 × 175', 'VIT', 'No stopping if you can'], ['Exit: stretch', '5 min', 'INT']]],
+      ['Boss: 100 jumping jacks, 50 squat jumps, 25 burpees', '1 × 175', 'VIT', 'No stopping if you can'], ['Cool down: stretch', '5 min', 'INT']]],
     maxcircuit: ['Calamity Raid', '60 min. The longest gate: four waves mixing strength and cardio, then two bosses.', [
       ['Entry: jog, jacks, dynamic stretch', '6 min', 'VIT'],
       ['Wave 1: push-ups, squat jumps, mountain climbers (45 sec each)', '3 rounds', 'STR'],
@@ -1776,14 +1776,14 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       ['Wave 3: pike push-ups, skaters, high knees (45 sec each)', '3 rounds', 'AGI'],
       ['Wave 4: jump lunges, chair dips, star jumps (45 sec each)', '3 rounds', 'VIT'],
       ['Boss 1: plank', '2 × 60 sec', 'PER'], ['Boss 2: burpees', '1 × 30', 'VIT', 'As fast as you can with good form'],
-      ['Exit: long stretch', '6 min', 'INT']]]
+      ['Cool down: long stretch', '6 min', 'INT']]]
   };
   /* QUICK GATE: a short, no-decisions session for busy or low-energy days (no equipment) */
   HIIT.quick = ['Quick Gate', '15 min. No equipment, no decisions: just press FOLLOW ALONG and move. Short days still count.', [
     ['Entry: march on the spot and arm circles', '2 min', 'VIT'],
     ['Wave: squats, push-ups (knees down is fine), mountain climbers, glute bridges (40 sec each, then 40 sec rest)', '3 rounds', 'VIT'],
     ['Finisher: plank', '1 × 45 sec', 'PER'],
-    ['Exit: easy stretch', '2 min', 'INT']]];
+    ['Cool down: easy stretch', '2 min', 'INT']]];
   HIIT.quick.rank = 'E';
   /* Named routines. Each item: [name, amount, stat, note] */
   /* RED GATE (was Beast Mode): original hunter-style names (no characters or places from any series) and a rank for each routine, as [rank, name].
