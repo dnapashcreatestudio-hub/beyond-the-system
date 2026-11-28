@@ -719,6 +719,7 @@ button.danger { border-color: var(--red); color: #ffb0b0; }
 .nq-ring { position: absolute; inset: 0; border: 3px solid var(--hi); border-radius: 50%; box-shadow: 0 0 5px #fff, 0 0 12px var(--mid), 0 0 25px var(--blue), 0 0 45px color-mix(in srgb, var(--blue) 75%, #000), inset 0 0 15px var(--blue); animation: nqPulse 1.6s infinite alternate; }
 .nq-icon::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; border: 1px solid var(--hi); box-shadow: inset 0 0 12px var(--blue), 0 0 10px var(--blue); }
 .nq-icon span { position: relative; z-index: 2; font-family: Arial, sans-serif; font-size: 66px; font-weight: bold; line-height: 1; text-shadow: 0 0 5px #fff, 0 0 12px var(--mid), 0 0 25px var(--blue), 0 0 40px color-mix(in srgb, var(--blue) 75%, #000); }
+@keyframes nqGlowLite { from { opacity: .8; } to { opacity: 1; } }
 @keyframes nqPulse { from { box-shadow: 0 0 5px #fff, 0 0 12px var(--mid), 0 0 25px var(--blue); } to { box-shadow: 0 0 8px #fff, 0 0 20px var(--mid), 0 0 40px var(--blue), 0 0 60px color-mix(in srgb, var(--blue) 75%, #000); } }
 .nq-title { position: absolute; top: 42%; left: 50%; transform: translateX(-50%); width: 90%; margin: 0; text-align: center; font-size: clamp(30px, 3.4vw, 58px); font-weight: bold; white-space: nowrap; z-index: 5; text-shadow: 0 0 3px #fff, 0 0 8px #fff, 0 0 18px var(--blue), 0 0 35px color-mix(in srgb, var(--blue) 75%, #000), 0 0 55px color-mix(in srgb, var(--blue) 75%, #000); }
 .nq-line { position: absolute; top: 51%; left: 29%; width: 42%; height: 20px; z-index: 5; }
@@ -746,6 +747,9 @@ button.danger { border-color: var(--red); color: #ffb0b0; }
   .nq-ok { width: 70%; min-width: 0; padding: 16px; font-size: 22px; }
   .nq-ok:hover, .nq-ok:focus-visible { transform: scale(1.05); }
   .nq-st { bottom: 7%; }
+  /* PHONE FIX 2026-11-28: the moving SVG 'electric' filter + animated glow is too heavy for phones and made the window flicker / lose parts. Phones get a light glow instead. */
+  .nq-elec, .nq-elec::before, .nq-elec::after { filter: none; }
+  .nq-elec { animation: nqGlowLite 1.8s infinite alternate; }
 }
 @media (prefers-reduced-motion: reduce) { .nq, .nq.out, .nq-elec, .nq-ring, .nq-cd { animation: none; } .nq-elec, .nq-elec::before, .nq-elec::after { filter: none; } }
 
