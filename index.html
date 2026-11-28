@@ -308,7 +308,8 @@ button:disabled {
 .shade-rank { display: inline-grid; place-items: center; min-width: 26px; height: 26px; margin-right: 8px; border: 1px solid #b98cff; color: #e2d4ff; font-size: 13px; }
 /* FOLLOW ALONG player: one continuous timer that runs the whole workout */
 .follow-btn { width: 100%; min-height: 52px; font-size: 17px; letter-spacing: .14em; }
-#follow { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 14px; background: rgba(1, 4, 12, .92); }
+#follow { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 14px; background: #01040c; min-height: 100vh; min-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; }   /* solid: the main page no longer shows or flickers behind (Nov 2026, phones) */
+body.f-open { overflow: hidden; }
 .fl { width: 100%; max-width: 520px; padding: 16px; border: 1px solid var(--hi); background: color-mix(in srgb, var(--blue) 10%, #02060f); box-shadow: 0 0 18px color-mix(in srgb, var(--blue) 50%, transparent), inset 0 0 18px color-mix(in srgb, var(--blue) 25%, transparent); text-align: center; }
 .fl.rest { border-color: #7fe0a8; box-shadow: 0 0 18px rgba(80, 220, 150, .45), inset 0 0 18px rgba(80, 220, 150, .2); }
 .fl-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; letter-spacing: .12em; color: var(--soft); }
@@ -2331,7 +2332,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     [/burpee/, 'burpee'], [/mountain climber/, 'climber'], [/jump rope|skipping/, 'rope'], [/high knees|a-skip/, 'knees'], [/jumping jack|jacks/, 'jacks'],
     [/hanging (knee|leg)/, 'hang'], [/dead hang/, 'deadhang'], [/pull-?ups?|chin-?ups?/, 'pullup'], [/\bdips?\b/, 'dip'],
     [/knee push|push-ups \(knees/, 'kneepush'], [/pike push/, 'pike'], [/push-?ups?/, 'pushup'],
-    [/side plank/, 'sideplank'], [/plank/, 'plank'], [/bulgarian|split squat/, 'split'], [/split jump/, 'lunge'],
+    [/side plank/, 'sideplank'], [/plank/, 'plank'], [/bulgarian|split squat/, 'split'], [/squat jumps?|jump squats?|tuck jumps?|broad jumps?/, 'jump'], [/split jump/, 'lunge'],   // squat jumps show the jumping Hunter, not a plain squat (Nov 2026)
     [/lateral lunge/, 'skater'], [/lunge/, 'lunge'], [/thruster/, 'thruster'], [/goblet/, 'goblet'], [/back squat|barbell squat|smith machine squat|front squat/, 'backsquat'], [/wall sit/, 'wallsit'], [/chair pose/, 'chair'], [/squat/, 'squat'],
     [/single-?leg (rdl|romanian)/, 'slrdl'], [/romanian|\brdl\b|stiff/, 'rdl'], [/good morning/, 'goodmorning'], [/deadlift/, 'deadlift'],
     [/incline (dumbbell|barbell)? ?press|incline press/, 'incline'], [/floor press|bench press|chest press/, 'bench'], [/\bfly\b|pec deck/, 'fly'],
@@ -3008,7 +3009,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     const segs = [{ t: 'rest', label: 'Get ready', secs: 5 }];
     COOL.forEach((c, i) => { segs.push({ t: 'work', label: c[0], tag: 'COOL DOWN · ' + (i + 1) + ' of ' + COOL.length, note: c[2], secs: c[1], id: null }); });
     Object.assign(F, { on: true, segs, i: -1, paused: false, qname: 'Cool down', cool: true });
-    const box = document.createElement('div'); box.id = 'follow'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Cool down');
+    const box = document.createElement('div'); box.id = 'follow'; document.body.classList.add('f-open'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Cool down');
     document.body.appendChild(box);
     clearInterval(F.iv); F.iv = setInterval(fTick, 200);
     fNext();
@@ -3021,7 +3022,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.resume) ac.resume(); } catch (e) { /* no sound */ }
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then((l) => { F.lock = l; }).catch(() => {}); } catch (e) { /* screen may sleep */ }
     Object.assign(F, { on: true, segs, i: -1, paused: false, qname: q.name });
-    const box = document.createElement('div'); box.id = 'follow'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Follow along');
+    const box = document.createElement('div'); box.id = 'follow'; document.body.classList.add('f-open'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Follow along');
     document.body.appendChild(box);
     clearInterval(F.iv); F.iv = setInterval(fTick, 200);
     fNext();
@@ -3030,7 +3031,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     clearInterval(F.iv); F.on = false;
     try { if (F.lock) F.lock.release(); } catch (e) { /* ignore */ } F.lock = null;
     try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
-    const b = $('#follow'); if (b) b.remove();
+    const b = $('#follow'); if (b) b.remove(); document.body.classList.remove('f-open');
     show();
   }
   function fNext() {
@@ -3052,7 +3053,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     const q = todayQuest(S.mode), it = q.items.filter((x) => x.id === g.id)[0];
     if (!it || (rec(q).sets[g.id] || 0) >= it.s) return;
     logSet(g.id, true);
-    if (rec(todayQuest(S.mode)).complete) { clearInterval(F.iv); F.on = false; try { if (F.lock) F.lock.release(); } catch (e) { /* ignore */ } const b = $('#follow'); if (b) b.remove(); }
+    if (rec(todayQuest(S.mode)).complete) { clearInterval(F.iv); F.on = false; try { if (F.lock) F.lock.release(); } catch (e) { /* ignore */ } const b = $('#follow'); if (b) b.remove(); document.body.classList.remove('f-open'); }
   }
   function fTick() {
     if (!F.on || F.paused) return;
