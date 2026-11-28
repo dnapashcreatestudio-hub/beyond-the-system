@@ -2393,7 +2393,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* which picture for which exercise: first match wins */
   const FIG_RULES = [
     [/wrist curl|upright row|inverted row|lateral walk|rotary torso/, ''],   // no matching figure: these show a written tip instead (Nov 2026)
-    [/butt kick/, 'run'], [/^march/, 'walk'], [/side shuffle/, 'skater'], [/heel tap/, 'crunch'], [/knee drive/, 'knees'], [/star jump/, 'jacks'], [/step jump|180° jumps?/, 'jump'],   // closest picture for the new Red Gate moves (28 Nov 2026)
+    [/butt kick/, 'run'], [/arm circles|torso twist|leg swing|standing hip circles/, 'stretch'], [/^march/, 'walk'], [/side shuffle/, 'skater'], [/heel tap/, 'crunch'], [/knee drive/, 'knees'], [/star jump/, 'jacks'], [/step jump|180° jumps?/, 'jump'],   // closest picture for the new Red Gate moves (28 Nov 2026)
     [/low lunge/, 'lowlunge'], [/single-leg stand|balance/, 'tree'], [/quick feet|steady cardio/, 'run'], [/hiit finisher|storm circuit|survival circuit/, 'burpee'], [/pilates core|core finisher/, 'hollow'], [/arm and core/, 'plank'],
     [/burpee/, 'burpee'], [/mountain climber/, 'climber'], [/jump rope|skipping/, 'rope'], [/high knees|a-skip/, 'knees'], [/jumping jack|jacks/, 'jacks'],
     [/hanging (knee|leg)/, 'hang'], [/dead hang/, 'deadhang'], [/pull-?ups?|chin-?ups?/, 'pullup'], [/\bdips?\b/, 'dip'],
@@ -3010,9 +3010,9 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   const RG_WARM = [['Jog in place', 'Light on your feet'], ['Jumping jacks', 'Arms all the way up'], ['High knees', 'Knees to hip height'],
     ['Butt kicks', 'Heels to your glutes'], ['Side shuffles', 'Stay low, quick feet'], ['Cross jacks', 'Cross your arms and feet in front']];
   const RG_PACE = ['Moderate', 'Fast', 'Max'];
-  const RG_STRETCH = [['Hip circles', 30, 'Big slow circles, both ways'], ['Hip flexor stretch · left', 30, 'Lunge low, push the hips forward'], ['Hip flexor stretch · right', 30, 'Lunge low, push the hips forward'],
-    ['Hamstring stretch', 40, 'Straight legs, reach for your toes, no bouncing'], ['Calf stretch · left', 30, 'Back heel down, lean into a wall'], ['Calf stretch · right', 30, 'Back heel down, lean into a wall'],
-    ['Cat-cow', 40, 'Round and arch your lower back slowly'], ['Child’s pose', 40, 'Sit back on your heels, arms long'], ['Deep breathing', 30, 'In for 4, out for 6']];
+  const RG_STRETCH = [['Arm circles', 30, 'Small to big, then switch direction'], ['Torso twists', 30, 'Feet planted, turn from the waist'], ['Standing hip circles', 30, 'Hands on hips, big slow circles'],
+    ['Leg swings · left', 30, 'Hold a wall, swing front to back'], ['Leg swings · right', 30, 'Hold a wall, swing front to back'], ['Lunge and reach · left', 30, 'Step into a lunge, reach both arms up'], ['Lunge and reach · right', 30, 'Step into a lunge, reach both arms up'],
+    ['Standing quad stretch · left', 25, 'Hold your ankle behind you, knees together'], ['Standing quad stretch · right', 25, 'Hold your ankle behind you, knees together'], ['Standing hamstring stretch', 40, 'Heel forward, hinge at the hips, reach for your toes']];   // all STANDING moving stretches before the workout (Darrell, 28 Nov 2026)
   function timeline(q, r) {
     const rg = S.mode === 'hiit' && S.hiit !== 'quick', rgTest = rg && S.hiit === 'gate';
     const segs = [], items = q.items.filter((it) => it.k !== 'run' && (r.sets[it.id] || 0) < it.s);
@@ -3175,9 +3175,9 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     if (g.secs) { F.end = Date.now() + g.secs * 1000; F.left = g.secs; }
     if (g.t === 'rest') { const n = nextWork(), ni = F.segs.indexOf(n);
       if (isCoolSeg(n)) speak('Done! Great work. Now, cool down.');
-      else speak((g.label === 'Get ready' ? 'Get ready. ' : g.label === 'Break' ? 'Break. Warm-up done. The workout starts next with ' : g.label === 'Water break' ? 'Water break. Next, ' : 'Recover. Next, ') + (isLastWork(ni) ? 'Last exercise! ' : '') + (n ? n.label : 'cool down')); }
+      else speak((g.label === 'Get ready' ? 'Get ready. ' : g.label === 'Break' ? 'Break. Warm-up done. The workout starts next with ' : 'Next, ') + (isLastWork(ni) ? 'Last exercise! ' : '') + (n ? n.label : 'cool down')); }
     else if (isCoolSeg(g)) { beep(); speak(isCoolSeg(F.segs[F.i - 1]) ? g.label : 'Cool down. ' + g.label); }   // say "Cool down" once, then just the next move (Darrell, 28 Nov 2026)
-    else { beep(); if (g.tag === 'Stretch') speak(F.segs[F.i - 1] && F.segs[F.i - 1].tag === 'Stretch' ? g.label : 'Stretch. ' + g.label + '. Take four deep breaths.'); else speak((g.pace ? g.pace + ' pace. ' : '') + (isLastWork(F.i) ? 'Last exercise! ' : '') + 'Go! ' + (g.t === 'reps' && g.reps ? g.label + '. ' + g.reps + ' reps' : g.label)); }   // "Ready... Go!", "Last exercise!", "Done!" like an interval coach (Nov 2026)
+    else { beep(); if (g.tag === 'Stretch') speak(F.segs[F.i - 1] && F.segs[F.i - 1].tag === 'Stretch' ? g.label : 'Stretch. ' + g.label); else speak((g.pace ? g.pace + ' pace. ' : '') + (isLastWork(F.i) ? 'Last exercise! ' : '') + 'Go! ' + (g.t === 'reps' && g.reps ? g.label + '. ' + g.reps + ' reps' : g.label)); }   // "Ready... Go!", "Last exercise!", "Done!" like an interval coach (Nov 2026)
     fRender();
   }
   /* a set or round is finished: log it like LOG SET, then move on */
