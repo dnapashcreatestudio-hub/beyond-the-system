@@ -4101,7 +4101,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     tab = TABS[n][0]; show(); const el = $('#tab-' + tab); if (el) el.focus();
   });
 
-  /* ---------- 8. WATER BACKGROUND ----------
+  /* ---------- 8. WATER BACKGROUND ---------- (Nov 2026: uses high precision on phones, so the water stays smooth, not blocky)
      Your original water: a WebGL shader that draws moving light on deep blue water.
      It runs on the graphics chip, so it stays smooth. */
   function water() {
@@ -4114,7 +4114,12 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       c.width = p.clientWidth * D; c.height = p.clientHeight * D;
       gl.viewport(0, 0, c.width, c.height); gl.uniform2f(WU, c.width, c.height);
     };
-    const FS = `precision mediump float;uniform vec2 r;uniform float t;uniform vec3 d;uniform vec3 l;
+    const FS = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 r;uniform float t;uniform vec3 d;uniform vec3 l;
 void main(){
 vec2 uv=gl_FragCoord.xy/r.y;
 vec2 p=mod(uv*6.2831853*1.4,6.2831853)-250.0;
