@@ -2446,7 +2446,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
      If the picture file is missing, it is skipped and remembered in noPic so the app stops asking for it. */
   const slug = (n) => String(n).toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   const mineByName = (n) => S.mine.filter((x) => x.n.toLowerCase() === String(n).toLowerCase())[0];
-  const noPic = {};
+  const noPic = {}, picOk = {};   // picOk: moving pictures already loaded once, so redraws show them at once (no blink, 28 Nov 2026)
   /* Extra form tips for moves whose figure is close but not exact, or that have no figure (added Nov 2026) */
   const FORM_TIPS = {
     "dumbbell wrist curl": "Sit with your forearms on your thighs, palms up, wrists just past your knees. Curl the weight up using only your wrists, then lower slowly.",
@@ -2479,8 +2479,10 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   };
   /* Optional moving pictures from ChatGPT: pics/<move>-he.webp or pics/<move>-she.webp next to the app.
      If the file is there it plays instead of the drawn Hunter; if not, the drawn Hunter shows as normal. */
-  const gifTag = (key) => { if (!key) return ''; const file = 'pics/' + key + '-' + (figSex() === 'f' ? 'she' : 'he') + '.webp';
-    return noPic[file] ? '' : '<img class="pic gifpic" data-pic="' + file + '" data-gif="1" src="' + file + '" alt="" hidden>'; };
+  const gifFile = (key) => 'pics/' + key + '-' + (figSex() === 'f' ? 'she' : 'he') + '.webp';
+  const gifTag = (key) => { if (!key) return ''; const file = gifFile(key);
+    return noPic[file] ? '' : '<img class="pic gifpic" data-pic="' + file + '" data-gif="1" src="' + file + '" alt=""' + (picOk[file] ? '' : ' hidden') + '>'; };
+  const figOrGif = (key, cls) => gifTag(key) + (key && picOk[gifFile(key)] ? '' : figMove(key, cls));   // a loaded moving picture replaces the drawn Hunter right away
   const howOpen = {};
   /* Weekday names for the Gym and Home Gym quests. 0 = Sunday (rest day, no name) */
   const DAY_NAMES = {
@@ -3125,6 +3127,8 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.resume) ac.resume(); } catch (e) { /* no sound */ }
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then((l) => { F.lock = l; }).catch(() => {}); } catch (e) { /* screen may sleep */ }
     Object.assign(F, { on: true, segs, i: -1, paused: false, qname: q.name });
+    /* load every moving picture of this workout in advance, so each new move shows its picture at once (no blink, 28 Nov 2026) */
+    segs.forEach((x) => { const k = figOf(x.label || ''), f = k && gifFile(k); if (!f || noPic[f] || picOk[f]) return; const im = new Image(); im.onload = () => { picOk[f] = true; }; im.onerror = () => { noPic[f] = true; }; im.src = f; });
     const box = document.createElement('div'); box.id = 'follow'; document.body.classList.add('f-open'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Follow along');
     document.body.appendChild(box);
     clearInterval(F.iv); F.iv = setInterval(fTick, 200);
@@ -3207,7 +3211,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       (g.blk ? '<div class="fl-blk"><div class="fl-blk-top"><span>' + esc(g.blk.name.toUpperCase().replace(/ OF /, '/')) + '</span><span id="f-blkt">' + mmss(blockLeft()) + '</span></div><div class="fl-bar blk"><i id="f-blkbar" style="width:' + (100 - blockLeft() / g.blk.secs * 100) + '%"></i></div></div>' : '') +
       '<div class="fl-phase">' + (rest ? (isCoolSeg(nextWork()) ? (g.label === 'Water break' ? 'DONE! · WATER BREAK & RECOVER 💧' : 'DONE! · GET READY TO COOL DOWN') : g.label === 'Get ready' ? 'GET READY' : g.label === 'Break' ? 'BREAK · THE WORKOUT STARTS NEXT' : g.label === 'Water break' ? 'WATER BREAK & RECOVER 💧' : 'RECOVER') : isCoolSeg(g) ? (/last stretch/i.test(g.tag) ? 'LAST STRETCH' : 'COOL DOWN') : g.pace ? (g.warm ? 'WARM-UP · ' + g.pace.toUpperCase() : g.pace.toUpperCase() + ' PACE') : g.tag === 'Stretch' ? 'STRETCH' : isLastWork(F.i) ? 'LAST EXERCISE' : g.t === 'reps' ? 'YOUR PACE' : F.cool ? 'STRETCH' : 'WORK') + (F.paused ? ' · PAUSED' : '') + '</div>' +
       (rest ? '<div class="fl-tag">UP NEXT</div>' : g.tag ? '<div class="fl-tag">' + esc(g.tag) + '</div>' : '') +
-      '<div class="fl-move">' + esc(rest ? (n ? n.intro || n.label : 'Cool down') : g.label) + '</div>' + gifTag(figOf(rest ? (n ? n.label : '') : g.label)) + figMove(figOf(rest ? (n ? n.label : '') : g.label), 'fl-fig') + (!rest && g.note ? '<div class="fl-next">' + esc(g.note) + '</div>' : '') +
+      '<div class="fl-move">' + esc(rest ? (n ? n.intro || n.label : 'Cool down') : g.label) + '</div>' + figOrGif(figOf(rest ? (n ? n.label : '') : g.label), 'fl-fig') + (!rest && g.note ? '<div class="fl-next">' + esc(g.note) + '</div>' : '') +
       (g.secs ? '<div class="fl-time" id="f-time" role="timer">' + mmss(F.paused ? F.left : (F.end - Date.now()) / 1000) + '</div><div class="fl-bar"><i id="f-bar"></i></div>'
         : (g.reps ? '<div class="fl-time reps">' + g.reps + ' REPS</div>' : '') + '<div class="fl-time reps" id="f-up" role="timer">00:00</div><div class="fl-next">Tap DONE when you finish</div>') +
       (!rest && n ? '<div class="fl-next">NEXT: <b>' + esc(n.label) + '</b>' + (n.secs ? ' · ' + mmss(n.secs) : n.reps ? ' · ' + n.reps + ' reps' : '') + '</div>' : '<div class="fl-next">' + (rest && n && n.tag ? esc(n.tag) : '&nbsp;') + '</div>') +
@@ -4216,7 +4220,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* a ChatGPT moving picture loaded: show it and hide the drawn Hunter next to it */
   document.addEventListener('load', (e) => {
     const t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset.gif) return;
-    t.hidden = false; const box = t.parentElement; if (box) box.querySelectorAll('.figanim').forEach((x) => { x.style.display = 'none'; });
+    t.hidden = false; picOk[t.dataset.pic] = true; const box = t.parentElement; if (box) box.querySelectorAll('.figanim').forEach((x) => { x.style.display = 'none'; });
   }, true);
   /* a missing Canva picture: hide it, remember it, and say so if there is no other guide */
   document.addEventListener('error', (e) => {
