@@ -1756,23 +1756,19 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* RED GATE routines: original HIIT gates. Every gate has the same shape:
      Entry (warm-up) → Waves (circuits) → Boss (finisher) → Cool down (was 'Exit', renamed Nov 2026 so people know it's the cool-down). Each item: [name, amount, stat, note]. Hunter names and ranks are added below, in HIIT_SL. Waves marked "3 rounds" are done as a circuit: every move once, rest 30 sec, repeat. */
   const HIIT = {
-    gate: ['Gate Test', '31 min. Your rank test: 6 moves, 1 minute each, as many good reps as you can, then 1 minute rest. Write your reps down and beat them at the next test.', [
+    gate: ['Gate Test', '28 min. Your rank test, lighter: one circuit of test moves, slow, medium, then MAX. In the MAX round, count your reps and beat them at the next test.', [
       ['Entry: warm-up (3 rounds) and stretch', '15 min', 'VIT'],
-      ['Test 1: squat jumps', '60 sec', 'AGI', 'Count your reps, then rest 1 min'], ['Test 2: push-ups', '60 sec', 'STR', 'Knees down is fine. Count your reps, then rest 1 min'],
-      ['Test 3: burpees', '60 sec', 'VIT', 'Count your reps, then rest 1 min'], ['Test 4: skater hops', '60 sec', 'AGI', 'Count both sides, then rest 1 min'],
-      ['Test 5: plank shoulder taps', '60 sec', 'PER', 'Count every tap, then rest 1 min'], ['Test 6: high knees', '60 sec', 'VIT', 'Count the right knee only'],
+      ['Test circuit: squat jumps, push-ups, burpees, high knees (30 sec each, no rest) · max round adds: skater hops, plank shoulder taps', '3 rounds', 'VIT', 'Slow, medium, then MAX pace. In the MAX round count your reps. Knees down is fine for push-ups'],
       ['Cool down: walk, deep stretch and slow breathing', '4 min', 'INT']]],
-    abs: ['Core Gate', '43 min. Two core circuits, 45 sec per move with no rest inside, then a burnout.', [
+    abs: ['Core Gate', '44 min. Two core circuits: slow, medium, then MAX with extra moves.', [
       ['Entry: warm-up (3 rounds) and stretch', '15 min', 'VIT'],
-      ['Circuit 1: dead bugs, bicycle crunches, plank shoulder taps, reverse crunches (45 sec each, no rest)', '3 rounds', 'PER', 'Rest 30 sec between rounds'],
-      ['Circuit 2: mountain climbers, flutter kicks, bird dogs, plank jacks (45 sec each, no rest)', '3 rounds', 'PER', 'Rest 30 sec between rounds'],
-      ['Burnout: crunches, plank, leg raises, heel taps (30 sec each, no rest)', '1 round', 'PER', 'Optional: tap SKIP if you are done'],
+      ['Circuit 1: dead bugs, bicycle crunches, plank shoulder taps, reverse crunches (45 sec each, no rest) · max round adds: crunches, plank', '3 rounds', 'PER', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
+      ['Circuit 2: mountain climbers, flutter kicks, bird dogs, plank jacks (45 sec each, no rest) · max round adds: leg raises, heel taps', '3 rounds', 'PER', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
       ['Cool down: walk, deep stretch and slow breathing', '4 min', 'INT']]],
-    blitz: ['Blitz', '43 min. Short and brutal: two 3-minute circuits, then a sprint burnout.', [
+    blitz: ['Blitz', '44 min. Short and brutal: two circuits, slow, medium, then MAX with sprint moves added.', [
       ['Entry: warm-up (3 rounds) and stretch', '15 min', 'VIT'],
-      ['Circuit 1: burpees, mountain climbers, jump squats, high knees (45 sec each, no rest)', '3 rounds', 'VIT', 'Rest 30 sec between rounds'],
-      ['Circuit 2: skaters, push-ups, butt kicks, plank jacks (45 sec each, no rest)', '3 rounds', 'AGI', 'Rest 30 sec between rounds'],
-      ['Burnout: sprint in place, jumping jacks, squat jumps, high knees (30 sec each, no rest)', '1 round', 'AGI', 'Optional: tap SKIP if you are done'],
+      ['Circuit 1: burpees, mountain climbers, jump squats, high knees (45 sec each, no rest) · max round adds: sprint in place, jumping jacks', '3 rounds', 'VIT', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
+      ['Circuit 2: skaters, push-ups, butt kicks, plank jacks (45 sec each, no rest) · max round adds: squat jumps, high knees', '3 rounds', 'AGI', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
       ['Cool down: walk, deep stretch and slow breathing', '4 min', 'INT']]],
     recovery: ['Safe Zone', '35 min. A recovery gate: slow strength and mobility. Easy on the heart, not on the legs.', [
       ['Entry: warm-up (3 rounds) and stretch', '15 min', 'VIT'],
@@ -1780,40 +1776,36 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       ['Wave 2: bird dogs', '2 × 10', 'PER', 'Per side, pause at the top'], ['Wave 2: reverse lunge with reach', '2 × 8', 'VIT', 'Per leg, slow'],
       ['Wave 3: world’s greatest stretch', '2 × 5', 'AGI', 'Per side'], ['Wave 3: hip flexor stretch', '2 × 30 sec', 'AGI', 'Per side'],
       ['Cool down: walk, deep stretch and slow breathing', '4 min', 'INT']]],
-    balance: ['Balance Gate', '41 min. One-leg strength and control in two circuits. Steady pace: balance is the real boss here.', [
+    balance: ['Balance Gate', '42 min. One-leg strength and control in two circuits: slow, medium, then MAX. Balance is the real boss here.', [
       ['Entry: warm-up (3 rounds) and stretch', '15 min', 'VIT'],
-      ['Circuit 1: single-leg deadlift reach, lateral lunges, skater hops with a hold, curtsy lunges (45 sec each, no rest)', '3 rounds', 'PER', 'Rest 30 sec between rounds'],
-      ['Circuit 2: single-leg glute bridges, side plank (switch sides halfway), standing knee drives, bird dogs (45 sec each, no rest)', '3 rounds', 'PER', 'Rest 30 sec between rounds'],
+      ['Circuit 1: single-leg deadlift reach, lateral lunges, skater hops with a hold, curtsy lunges (45 sec each, no rest) · max round adds: single-leg stand', '3 rounds', 'PER', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
+      ['Circuit 2: single-leg glute bridges, side plank (switch sides halfway), standing knee drives, bird dogs (45 sec each, no rest) · max round adds: reverse lunges', '3 rounds', 'PER', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
       ['Cool down: walk, deep stretch and slow breathing', '4 min', 'INT']]],
-    power: ['Power Gate', '43 min. A strength gate with no equipment: two circuits of pushing and legs, then a heavy burnout.', [
+    power: ['Power Gate', '44 min. A strength gate with no equipment: two circuits of pushing and legs, slow, medium, then MAX.', [
       ['Entry: warm-up (3 rounds) and stretch', '15 min', 'VIT'],
-      ['Circuit 1: push-ups, squat jumps, chair dips, reverse lunges (45 sec each, no rest)', '3 rounds', 'STR', 'Rest 30 sec between rounds'],
-      ['Circuit 2: pike push-ups, jump lunges, plank to push-up, wall sit (45 sec each, no rest)', '3 rounds', 'STR', 'Rest 30 sec between rounds'],
-      ['Burnout: squats, push-ups, burpees, jumping jacks (30 sec each, no rest)', '1 round', 'STR', 'Optional: tap SKIP if you are done'],
+      ['Circuit 1: push-ups, squat jumps, chair dips, reverse lunges (45 sec each, no rest) · max round adds: squats, push-ups', '3 rounds', 'STR', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
+      ['Circuit 2: pike push-ups, jump lunges, plank to push-up, wall sit (45 sec each, no rest) · max round adds: burpees, jumping jacks', '3 rounds', 'STR', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
       ['Cool down: walk, deep stretch and slow breathing', '4 min', 'INT']]],
-    pure: ['Corridor Raid', '51 min. Three non-stop cardio corridors, 45 sec per move, 30-sec water breaks only.', [
+    pure: ['Corridor Raid', '54 min. Three non-stop cardio corridors: slow, medium, then MAX with extra moves.', [
       ['Entry: warm-up (3 rounds) and stretch', '15 min', 'VIT'],
-      ['Corridor 1: run in place, jumping jacks, burpees, skaters (45 sec each, no rest)', '3 rounds', 'VIT', 'Rest 30 sec between rounds'],
-      ['Corridor 2: high knees, lateral shuffles, jump lunges, mountain climbers (45 sec each, no rest)', '3 rounds', 'VIT', 'Rest 30 sec between rounds'],
-      ['Corridor 3: sprint in place, star jumps, squat thrusts, butt kicks (45 sec each, no rest)', '3 rounds', 'AGI', 'Rest 30 sec between rounds'],
+      ['Corridor 1: run in place, jumping jacks, burpees, skaters (45 sec each, no rest) · max round adds: high knees', '3 rounds', 'VIT', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
+      ['Corridor 2: high knees, lateral shuffles, jump lunges, mountain climbers (45 sec each, no rest) · max round adds: burpees', '3 rounds', 'VIT', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
+      ['Corridor 3: sprint in place, star jumps, squat thrusts, butt kicks (45 sec each, no rest) · max round adds: jumping jacks, skaters', '3 rounds', 'AGI', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
       ['Cool down: walk, deep stretch and slow breathing', '4 min', 'INT']]],
-    plyo: ['Sky Raid', '43 min. Jumping gate: two circuits of power jumps with soft landings, then a burnout.', [
+    plyo: ['Sky Raid', '44 min. Jumping gate: two circuits of power jumps, slow, medium, then MAX. Soft landings.', [
       ['Entry: warm-up (3 rounds) and stretch', '15 min', 'VIT'],
-      ['Circuit 1: squat jumps, lateral bounds, split jumps, tuck jumps (45 sec each, no rest)', '3 rounds', 'AGI', 'Rest 30 sec between rounds'],
-      ['Circuit 2: broad jumps, 180° squat jumps, step jumps, skater hops (45 sec each, no rest)', '3 rounds', 'AGI', 'Rest 30 sec between rounds'],
-      ['Burnout: jump squat pulses, high knees, jumping jacks, burpees (30 sec each, no rest)', '1 round', 'VIT', 'Optional: tap SKIP if you are done'],
+      ['Circuit 1: squat jumps, lateral bounds, split jumps, tuck jumps (45 sec each, no rest) · max round adds: jump squat pulses, high knees', '3 rounds', 'AGI', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
+      ['Circuit 2: broad jumps, 180° squat jumps, step jumps, skater hops (45 sec each, no rest) · max round adds: jumping jacks, burpees', '3 rounds', 'AGI', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
       ['Cool down: walk, deep stretch and slow breathing', '4 min', 'INT']]],
-    upper: ['Arms Forge', '43 min. Dumbbell upper body mixed with cardio in two circuits, then a push-up burnout.', [
+    upper: ['Arms Forge', '44 min. Dumbbell upper body mixed with cardio in two circuits: slow, medium, then MAX.', [
       ['Entry: warm-up (3 rounds) and stretch', '15 min', 'VIT'],
-      ['Circuit 1: dumbbell push press, renegade rows, jumping jacks, dumbbell floor press (45 sec each, no rest)', '3 rounds', 'STR', 'Rest 30 sec between rounds'],
-      ['Circuit 2: dumbbell bent-over rows, mountain climbers, dumbbell curls into press, overhead dumbbell extension (45 sec each, no rest)', '3 rounds', 'STR', 'Rest 30 sec between rounds'],
-      ['Burnout: push-ups, plank, jumping jacks, push-ups (30 sec each, no rest)', '1 round', 'STR', 'Optional: tap SKIP if you are done'],
+      ['Circuit 1: dumbbell push press, renegade rows, jumping jacks, dumbbell floor press (45 sec each, no rest) · max round adds: push-ups, plank', '3 rounds', 'STR', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
+      ['Circuit 2: dumbbell bent-over rows, mountain climbers, dumbbell curls into press, overhead dumbbell extension (45 sec each, no rest) · max round adds: jumping jacks, push-ups', '3 rounds', 'STR', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
       ['Cool down: walk, deep stretch and slow breathing', '4 min', 'INT']]],
-    sports: ['Arena', '43 min. Sport-style circuits: sprinter and footballer, then boxer and court player, then a burnout.', [
+    sports: ['Arena', '44 min. Sport-style circuits (sprinter and footballer, then boxer and court player): slow, medium, then MAX.', [
       ['Entry: warm-up (3 rounds) and stretch', '15 min', 'VIT'],
-      ['Circuit 1: A-skips, sprint in place, quick feet, lateral shuffles (45 sec each, no rest)', '3 rounds', 'AGI', 'Rest 30 sec between rounds'],
-      ['Circuit 2: jab-cross shadow boxing, duck squats, defensive slides, jump and reach (45 sec each, no rest)', '3 rounds', 'PER', 'Rest 30 sec between rounds'],
-      ['Burnout: burpee broad jumps, sprint in place, lateral shuffles, high knees (30 sec each, no rest)', '1 round', 'AGI', 'Optional: tap SKIP if you are done'],
+      ['Circuit 1: A-skips, sprint in place, quick feet, lateral shuffles (45 sec each, no rest) · max round adds: burpee broad jumps, sprint in place', '3 rounds', 'AGI', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
+      ['Circuit 2: jab-cross shadow boxing, duck squats, defensive slides, jump and reach (45 sec each, no rest) · max round adds: lateral shuffles, high knees', '3 rounds', 'PER', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
       ['Cool down: walk, deep stretch and slow breathing', '4 min', 'INT']]],
     maxrecovery: ['Rest of Kings', '43 min. Slow-tempo strength without weights: every rep under control. Hard, but low impact.', [
       ['Entry: warm-up (3 rounds) and stretch', '15 min', 'VIT'],
@@ -1821,26 +1813,23 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       ['Wave 2: split squats', '3 × 10', 'VIT', 'Per leg, slow'], ['Wave 2: plank', '3 × 60 sec', 'PER'],
       ['Wave 3: single-leg glute bridges', '3 × 12', 'VIT', 'Per leg'], ['Wave 3: side plank', '2 × 45 sec', 'PER', 'Per side'],
       ['Cool down: walk, deep stretch and slow breathing', '4 min', 'INT']]],
-    maxcardio: ['Tower Ascent', '55 min. Climb three floors of max cardio, each harder than the last, then a 6-move burnout.', [
+    maxcardio: ['Tower Ascent', '56 min. Climb three floors of max cardio: slow, medium, then MAX on every floor.', [
       ['Entry: warm-up (3 rounds) and stretch', '15 min', 'VIT'],
-      ['Floor 1: power jacks, skater jumps, burpee tuck jumps, sprint in place (45 sec each, no rest)', '3 rounds', 'VIT', 'Rest 30 sec between rounds'],
-      ['Floor 2: plank jacks, jump lunges, high-knee sprint, squat jacks (45 sec each, no rest)', '3 rounds', 'VIT', 'Rest 30 sec between rounds'],
-      ['Floor 3: burpees, star jumps, mountain climbers, tuck jumps (45 sec each, no rest)', '3 rounds', 'AGI', 'Rest 30 sec between rounds'],
-      ['Burnout: sprint in place, burpees, skaters, high knees, plank jacks, jumping jacks (30 sec each, no rest)', '1 round', 'VIT', 'Optional: tap SKIP if you are done'],
+      ['Floor 1: power jacks, skater jumps, burpee tuck jumps, sprint in place (45 sec each, no rest) · max round adds: burpees, high knees', '3 rounds', 'VIT', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
+      ['Floor 2: plank jacks, jump lunges, high-knee sprint, squat jacks (45 sec each, no rest) · max round adds: skaters, jumping jacks', '3 rounds', 'VIT', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
+      ['Floor 3: burpees, star jumps, mountain climbers, tuck jumps (45 sec each, no rest) · max round adds: sprint in place, plank jacks', '3 rounds', 'AGI', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
       ['Cool down: walk, deep stretch and slow breathing', '4 min', 'INT']]],
-    maxplyo: ['Nest Assault', '55 min. Three waves of explosive jumps, then a 6-move burnout.', [
+    maxplyo: ['Nest Assault', '56 min. Three waves of explosive jumps: slow, medium, then MAX with extra jumps.', [
       ['Entry: warm-up (3 rounds) and stretch', '15 min', 'VIT'],
-      ['Wave 1: squat jumps, skaters, split jumps, tuck jumps (45 sec each, no rest)', '3 rounds', 'AGI', 'Rest 30 sec between rounds'],
-      ['Wave 2: lateral bounds, star jumps, burpees, 180° jumps (45 sec each, no rest)', '3 rounds', 'AGI', 'Rest 30 sec between rounds'],
-      ['Wave 3: jump lunges, high knees, plank jacks, broad jumps (45 sec each, no rest)', '3 rounds', 'VIT', 'Rest 30 sec between rounds'],
-      ['Burnout: squat jumps, tuck jumps, skaters, burpees, high knees, star jumps (30 sec each, no rest)', '1 round', 'AGI', 'Optional: tap SKIP if you are done'],
+      ['Wave 1: squat jumps, skaters, split jumps, tuck jumps (45 sec each, no rest) · max round adds: squat jumps, high knees', '3 rounds', 'AGI', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
+      ['Wave 2: lateral bounds, star jumps, burpees, 180° jumps (45 sec each, no rest) · max round adds: skaters, burpees', '3 rounds', 'AGI', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
+      ['Wave 3: jump lunges, high knees, plank jacks, broad jumps (45 sec each, no rest) · max round adds: tuck jumps, star jumps', '3 rounds', 'VIT', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
       ['Cool down: walk, deep stretch and slow breathing', '4 min', 'INT']]],
-    maxcircuit: ['Calamity Raid', '55 min. The hardest gate: three waves mixing strength and cardio, then a 6-move burnout.', [
+    maxcircuit: ['Calamity Raid', '56 min. The hardest gate: three waves mixing strength and cardio, slow, medium, then MAX.', [
       ['Entry: warm-up (3 rounds) and stretch', '15 min', 'VIT'],
-      ['Wave 1: push-ups, squat jumps, mountain climbers, burpees (45 sec each, no rest)', '3 rounds', 'STR', 'Rest 30 sec between rounds'],
-      ['Wave 2: reverse lunges, plank shoulder taps, pike push-ups, skaters (45 sec each, no rest)', '3 rounds', 'VIT', 'Rest 30 sec between rounds'],
-      ['Wave 3: jump lunges, chair dips, star jumps, high knees (45 sec each, no rest)', '3 rounds', 'VIT', 'Rest 30 sec between rounds'],
-      ['Burnout: plank, burpees, push-ups, squat jumps, mountain climbers, high knees (30 sec each, no rest)', '1 round', 'VIT', 'Optional: tap SKIP if you are done'],
+      ['Wave 1: push-ups, squat jumps, mountain climbers, burpees (45 sec each, no rest) · max round adds: plank, burpees', '3 rounds', 'STR', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
+      ['Wave 2: reverse lunges, plank shoulder taps, pike push-ups, skaters (45 sec each, no rest) · max round adds: push-ups, squat jumps', '3 rounds', 'VIT', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
+      ['Wave 3: jump lunges, chair dips, star jumps, high knees (45 sec each, no rest) · max round adds: mountain climbers, high knees', '3 rounds', 'VIT', 'Slow, medium, then MAX pace. 30-sec water break after each round'],
       ['Cool down: walk, deep stretch and slow breathing', '4 min', 'INT']]]
   };
   /* QUICK GATE: a short, no-decisions session for busy or low-energy days (no equipment) */
@@ -3010,9 +2999,11 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   const RG_WARM = [['Jog in place', 'Light on your feet'], ['Jumping jacks', 'Arms all the way up'], ['High knees', 'Knees to hip height'],
     ['Butt kicks', 'Heels to your glutes'], ['Side shuffles', 'Stay low, quick feet'], ['Cross jacks', 'Cross your arms and feet in front']];
   const RG_PACE = ['Moderate', 'Fast', 'Max'];
-  const RG_STRETCH = [['Arm circles', 30, 'Small to big, then switch direction'], ['Torso twists', 30, 'Feet planted, turn from the waist'], ['Standing hip circles', 30, 'Hands on hips, big slow circles'],
-    ['Leg swings · left', 30, 'Hold a wall, swing front to back'], ['Leg swings · right', 30, 'Hold a wall, swing front to back'], ['Lunge and reach · left', 30, 'Step into a lunge, reach both arms up'], ['Lunge and reach · right', 30, 'Step into a lunge, reach both arms up'],
-    ['Standing quad stretch · left', 25, 'Hold your ankle behind you, knees together'], ['Standing quad stretch · right', 25, 'Hold your ankle behind you, knees together'], ['Standing hamstring stretch', 40, 'Heel forward, hinge at the hips, reach for your toes']];   // all STANDING moving stretches before the workout (Darrell, 28 Nov 2026)
+  const RG_STRETCH = [['Standing side bend', 30, 'Reach one arm over, then the other. Breathe'], ['Standing forward fold', 30, 'Soft knees, let your head hang'],
+    ['Crescent lunge · left', 25, 'Back heel up, arms reach high'], ['Crescent lunge · right', 25, 'Back heel up, arms reach high'],
+    ['Warrior 2 · left', 25, 'Front knee over ankle, arms long'], ['Warrior 2 · right', 25, 'Front knee over ankle, arms long'],
+    ['Triangle pose · left', 25, 'Long legs, reach down and up'], ['Triangle pose · right', 25, 'Long legs, reach down and up'],
+    ['Chair pose', 30, 'Sit back, arms up, weight in your heels'], ['Tree pose · left', 30, 'Foot on calf or thigh, never on the knee'], ['Tree pose · right', 30, 'Foot on calf or thigh, never on the knee']];   // 5-min STANDING YOGA flow before the workout, short holds to stay warm (Darrell, 28 Nov 2026)
   function timeline(q, r) {
     const rg = S.mode === 'hiit' && S.hiit !== 'quick', rgTest = rg && S.hiit === 'gate';
     const segs = [], items = q.items.filter((it) => it.k !== 'run' && (r.sets[it.id] || 0) < it.s);
@@ -3023,11 +3014,14 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
         const setTxt = it.s > 1 ? (it.k === 'r' ? 'Round ' : 'Set ') + (set + 1) + ' of ' + it.s : '';
         if (it.k === 'r') {
           const m = /^(.*?)\s*\((\d+)\s*sec each(?:,\s*(?:then\s+)?(\d+)\s*sec rest|,\s*(no) rest)?\)/i.exec(name), list = (m ? m[1] : name).split(/,\s*/).filter(Boolean);
+          /* RED GATE CIRCUITS like the warm-up: round 1 slow, round 2 medium, round 3 MAX with 1-2 extra moves (Darrell, 28 Nov 2026) */
+          const xm = /·\s*max round adds:\s*(.*)$/i.exec(name), cpace = rg && m && it.s === 3 ? ['Slow', 'Medium', 'Max'][set] : '';
+          if (xm && rg && set === it.s - 1) xm[1].split(/,\s*/).filter(Boolean).forEach((x) => list.push(x));
           const per = m ? +m[2] : 0, gap = m && m[3] ? +m[3] : m && m[4] ? 0 : 15;   // "no rest" = moves back-to-back (Nov 2026)
           const blk = per && list.length > 1 ? { name: [tag || name.split(' (')[0], setTxt].filter(Boolean).join(' · ') } : null;   // a timed wave = one BLOCK with its own timer (Nov 2026)
           if (list.length > 1) list.forEach((mv, mi) => {
             const last = mi === list.length - 1, label = mv.charAt(0).toUpperCase() + mv.slice(1);
-            segs.push(per ? { t: 'work', label, tag: [tag || name.split(' (')[0], setTxt].filter(Boolean).join(' · '), secs: per, id: last ? it.id : null, blk }
+            segs.push(per ? { t: 'work', label, tag: [tag || name.split(' (')[0], setTxt, cpace ? cpace + ' pace' : ''].filter(Boolean).join(' · '), pace: cpace || undefined, secs: per, id: last ? it.id : null, blk }
               : { t: 'reps', label, tag: [tag, setTxt].filter(Boolean).join(' · '), id: last ? it.id : null });
             if (!last && per && gap) segs.push({ t: 'rest', label: 'Recover', secs: gap, blk });
           });
@@ -3038,9 +3032,9 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
           /* RED GATE WARM-UP: 3 rounds of the same 6 moves (30 sec each), faster every round, a short water break between rounds, then a 5-min stretch */
           RG_PACE.forEach((pace, pi) => {
             RG_WARM.forEach((w, wi) => segs.push({ t: 'work', label: w[0], note: w[1], tag: 'Warm-up · Round ' + (pi + 1) + ' of 3 · ' + pace + ' pace', pace, warm: true, secs: 30, id: null }));
-            if (pi === 2) segs.push({ t: 'rest', label: 'Water break', secs: 30 });   // no rest between the 3 rounds, a 30-sec breather before the stretch
+            if (pi === 2) segs.push({ t: 'rest', label: 'Water break', secs: 30 });   // sets 1-2-3 back-to-back, a 30-sec water break only after the MAX set (Darrell, 28 Nov 2026)
           });
-          RG_STRETCH.forEach((s, si) => segs.push({ t: 'work', label: s[0], note: s[2], tag: 'Stretch', warm: true, secs: s[1], id: si === RG_STRETCH.length - 1 ? it.id : null }));
+          RG_STRETCH.forEach((s, si) => segs.push({ t: 'work', label: s[0], note: s[2], tag: 'Stretch', warm: true, secs: s[1], id: si === RG_STRETCH.length - 1 ? it.id : null, intro: si === 0 ? '5-min yoga stretch' : '' }));   // the water break announces the stretch as its own part (Darrell, 28 Nov 2026)
           it._warm = true;
         } else if (rg && it.k === 't' && /^cool down$/i.test(tag) && it.s === 1) {
           /* RED GATE COOL DOWN: an easy walk, then deep stretches and slow breathing (~4 min) */
@@ -3066,8 +3060,8 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
         }
       }
       const after = /rest\s+(\d+)\s*(sec|min)\s+after the/i.exec(it.note) || /rest\s+(\d+)\s*(sec|min)(?!\s*between)/i.exec(it.note || '');   // e.g. "Count your reps, then rest 1 min" (Nov 2026)
-      if (ii < items.length - 1) segs.push(it._warm ? { t: 'rest', label: 'Break', secs: rg ? 30 : 45 }   // after warm-up + stretch: a break, then the workout starts
-        : rg && !rgTest ? { t: 'rest', label: 'Water break', secs: 30 }   // Red Gates: 30-sec water break between circuits (the Gate Test keeps its 1-min rests)
+      if (ii < items.length - 1) segs.push(it._warm ? (rg ? { t: 'rest', label: 'Water break', secs: 30, start: true } : { t: 'rest', label: 'Break', secs: 45 })   // after warm-up + stretch: a break, then the workout starts
+        : rg ? { t: 'rest', label: 'Water break', secs: 30 }   // Red Gates: 30-sec water break between circuits (the Gate Test too since 28 Nov 2026)
         : { t: 'rest', label: after ? 'Recover' : 'Get ready', secs: after ? secsOf(after[1], after[2]) : 20 });
     });
     return segs.length ? [{ t: 'rest', label: 'Get ready', secs: 10 }].concat(segs) : [];
@@ -3175,9 +3169,9 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     if (g.secs) { F.end = Date.now() + g.secs * 1000; F.left = g.secs; }
     if (g.t === 'rest') { const n = nextWork(), ni = F.segs.indexOf(n);
       if (isCoolSeg(n)) speak('Done! Great work. Now, cool down.');
-      else speak((g.label === 'Get ready' ? 'Get ready. ' : g.label === 'Break' ? 'Break. Warm-up done. The workout starts next with ' : 'Next, ') + (isLastWork(ni) ? 'Last exercise! ' : '') + (n ? n.label : 'cool down')); }
+      else speak((g.label === 'Get ready' ? 'Get ready. ' : g.label === 'Break' ? 'Break. Warm-up done. The workout starts next with ' : g.start ? 'Warm-up done. Next, ' : 'Next, ') + (isLastWork(ni) ? 'Last exercise! ' : '') + (n ? n.intro || n.label : 'cool down')); }
     else if (isCoolSeg(g)) { beep(); speak(isCoolSeg(F.segs[F.i - 1]) ? g.label : 'Cool down. ' + g.label); }   // say "Cool down" once, then just the next move (Darrell, 28 Nov 2026)
-    else { beep(); if (g.tag === 'Stretch') speak(F.segs[F.i - 1] && F.segs[F.i - 1].tag === 'Stretch' ? g.label : 'Stretch. ' + g.label); else speak((g.pace ? g.pace + ' pace. ' : '') + (isLastWork(F.i) ? 'Last exercise! ' : '') + 'Go! ' + (g.t === 'reps' && g.reps ? g.label + '. ' + g.reps + ' reps' : g.label)); }   // "Ready... Go!", "Last exercise!", "Done!" like an interval coach (Nov 2026)
+    else { beep(); if (g.tag === 'Stretch') speak(F.segs[F.i - 1] && F.segs[F.i - 1].tag === 'Stretch' ? g.label : (g.intro ? 'Yoga stretch. Keep working, just stretching your muscles. ' : 'Stretch. ') + g.label); else speak((g.pace && !(F.segs[F.i - 1] && F.segs[F.i - 1].pace === g.pace) ? g.pace + ' pace. ' : '') + (isLastWork(F.i) ? 'Last exercise! ' : '') + 'Go! ' + (g.t === 'reps' && g.reps ? g.label + '. ' + g.reps + ' reps' : g.label)); }   // "Ready... Go!", "Last exercise!", "Done!" like an interval coach (Nov 2026)
     fRender();
   }
   /* a set or round is finished: log it like LOG SET, then move on */
@@ -3211,9 +3205,9 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     const steps = F.segs.filter((x) => x.t !== 'rest').length, at = F.segs.slice(0, F.i + 1).filter((x) => x.t !== 'rest').length;
     box.innerHTML = '<div class="fl' + (rest ? ' rest' : '') + '"><div class="fl-top"><span>' + esc(F.qname.toUpperCase()) + '</span><span>MOVE ' + Math.min(at + (rest ? 1 : 0), steps) + '/' + steps + ' · <span id="f-total">' + mmss(timedLeft()) + '</span> LEFT</span></div>' +
       (g.blk ? '<div class="fl-blk"><div class="fl-blk-top"><span>' + esc(g.blk.name.toUpperCase().replace(/ OF /, '/')) + '</span><span id="f-blkt">' + mmss(blockLeft()) + '</span></div><div class="fl-bar blk"><i id="f-blkbar" style="width:' + (100 - blockLeft() / g.blk.secs * 100) + '%"></i></div></div>' : '') +
-      '<div class="fl-phase">' + (rest ? (isCoolSeg(nextWork()) ? 'DONE! · GET READY TO COOL DOWN' : g.label === 'Get ready' ? 'GET READY' : g.label === 'Break' ? 'BREAK · THE WORKOUT STARTS NEXT' : g.label === 'Water break' ? 'WATER BREAK 💧' : 'RECOVER') : isCoolSeg(g) ? (/last stretch/i.test(g.tag) ? 'LAST STRETCH' : 'COOL DOWN') : g.pace ? 'WARM-UP · ' + g.pace.toUpperCase() : g.tag === 'Stretch' ? 'STRETCH' : isLastWork(F.i) ? 'LAST EXERCISE' : g.t === 'reps' ? 'YOUR PACE' : F.cool ? 'STRETCH' : 'WORK') + (F.paused ? ' · PAUSED' : '') + '</div>' +
+      '<div class="fl-phase">' + (rest ? (isCoolSeg(nextWork()) ? (g.label === 'Water break' ? 'DONE! · WATER BREAK & RECOVER 💧' : 'DONE! · GET READY TO COOL DOWN') : g.label === 'Get ready' ? 'GET READY' : g.label === 'Break' ? 'BREAK · THE WORKOUT STARTS NEXT' : g.label === 'Water break' ? 'WATER BREAK & RECOVER 💧' : 'RECOVER') : isCoolSeg(g) ? (/last stretch/i.test(g.tag) ? 'LAST STRETCH' : 'COOL DOWN') : g.pace ? (g.warm ? 'WARM-UP · ' + g.pace.toUpperCase() : g.pace.toUpperCase() + ' PACE') : g.tag === 'Stretch' ? 'STRETCH' : isLastWork(F.i) ? 'LAST EXERCISE' : g.t === 'reps' ? 'YOUR PACE' : F.cool ? 'STRETCH' : 'WORK') + (F.paused ? ' · PAUSED' : '') + '</div>' +
       (rest ? '<div class="fl-tag">UP NEXT</div>' : g.tag ? '<div class="fl-tag">' + esc(g.tag) + '</div>' : '') +
-      '<div class="fl-move">' + esc(rest ? (n ? n.label : 'Cool down') : g.label) + '</div>' + gifTag(figOf(rest ? (n ? n.label : '') : g.label)) + figMove(figOf(rest ? (n ? n.label : '') : g.label), 'fl-fig') + (!rest && g.note ? '<div class="fl-next">' + esc(g.note) + '</div>' : '') +
+      '<div class="fl-move">' + esc(rest ? (n ? n.intro || n.label : 'Cool down') : g.label) + '</div>' + gifTag(figOf(rest ? (n ? n.label : '') : g.label)) + figMove(figOf(rest ? (n ? n.label : '') : g.label), 'fl-fig') + (!rest && g.note ? '<div class="fl-next">' + esc(g.note) + '</div>' : '') +
       (g.secs ? '<div class="fl-time" id="f-time" role="timer">' + mmss(F.paused ? F.left : (F.end - Date.now()) / 1000) + '</div><div class="fl-bar"><i id="f-bar"></i></div>'
         : (g.reps ? '<div class="fl-time reps">' + g.reps + ' REPS</div>' : '') + '<div class="fl-time reps" id="f-up" role="timer">00:00</div><div class="fl-next">Tap DONE when you finish</div>') +
       (!rest && n ? '<div class="fl-next">NEXT: <b>' + esc(n.label) + '</b>' + (n.secs ? ' · ' + mmss(n.secs) : n.reps ? ' · ' + n.reps + ' reps' : '') + '</div>' : '<div class="fl-next">' + (rest && n && n.tag ? esc(n.tag) : '&nbsp;') + '</div>') +
