@@ -894,6 +894,32 @@ button.danger { border-color: var(--red); color: #ffb0b0; }
 /* ---------- TIP BUTTON (Ko-fi) ---------- */
 .tipbtn { flex: 1; display: flex; align-items: center; justify-content: center; padding: 10px 14px; border: 1px solid var(--hi); color: #fff; text-decoration: none; letter-spacing: .08em; background: color-mix(in srgb, var(--blue) 22%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--blue) 55%, transparent); }
 .tipbtn:hover, .tipbtn:focus-visible { background: color-mix(in srgb, var(--blue) 40%, transparent); outline: none; }
+
+/* BLOCK timer (whole wave) above the move timer — interval style (Nov 2026) */
+.fl-blk { margin: 10px 0 0; padding: 8px 10px 4px; border: 1px solid color-mix(in srgb, var(--hi) 60%, transparent); background: color-mix(in srgb, var(--blue) 12%, transparent); }
+.fl-blk-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; font-size: 13px; letter-spacing: .14em; color: var(--hi); }
+.fl-blk-top #f-blkt { color: #fff; font-variant-numeric: tabular-nums; font-size: 18px; }
+.fl-bar.blk { height: 6px; margin: 6px 0 4px; }
+.fl-bar.blk i { background: #ffd166; box-shadow: 0 0 10px #ffb703; }
+
+/* WORKOUT TIMELINE BAR (follow-along) */
+.fl-tlwrap { display: flex; align-items: stretch; gap: 8px; margin: 4px 0 12px; min-width: 0; max-width: 100%; }
+.fl-tlbox { flex: 0 0 auto; min-width: 74px; padding: 4px 8px; border: 1px solid var(--hi); background: color-mix(in srgb, var(--blue) 25%, #02060f); display: flex; flex-direction: column; justify-content: center; box-shadow: 0 0 10px color-mix(in srgb, var(--blue) 50%, transparent); }
+.fl-tlbox small { font-size: 9px; letter-spacing: .2em; color: var(--soft); }
+.fl-tlbox b { font-size: 20px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
+.fl-tl { position: relative; flex: 1 1 0; display: flex; gap: 1px; align-items: center; height: 34px; min-width: 0; overflow: hidden; padding: 0 2px; border: 1px solid color-mix(in srgb, var(--hi) 40%, transparent); background: #02060f; }
+.fl-tl i { display: block; flex-basis: 0; height: 14px; min-width: 0; opacity: .55; }
+.fl-tl i.k { background: #ffd166; } .fl-tl i.r { background: #4fd18b; height: 8px; } .fl-tl i.w { background: #6fb6ff; } .fl-tl i.c { background: #b48cff; }
+.fl-tl i.done { opacity: .18; } .fl-tl i.now { opacity: 1; height: 20px; box-shadow: 0 0 8px currentColor; }
+.fl-tlmark { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; background: #fff; box-shadow: 0 0 8px #fff, 0 0 14px var(--blue); left: 0; transition: left .2s linear; pointer-events: none; }
+
+/* RED GATE PROGRAM week strip */
+.rgp-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin: 6px 0 8px; }
+.rgp-week > div { padding: 5px 3px; min-height: 54px; font-size: 10px; line-height: 1.15; text-align: center; color: var(--ice); border: 1px solid color-mix(in srgb, var(--hi) 35%, transparent); background: color-mix(in srgb, var(--blue) 8%, transparent); word-break: normal; overflow-wrap: break-word; hyphens: auto; }
+.rgp-week > div small { display: block; font-size: 8px; letter-spacing: .08em; color: var(--soft); margin-bottom: 2px; }
+.rgp-week > div.off { opacity: .55; }
+.rgp-week > div.past { opacity: .35; }
+.rgp-week > div.now { border-color: #ff5a6a; color: #fff; background: color-mix(in srgb, #ff3b4e 22%, transparent); box-shadow: 0 0 10px rgba(255, 59, 78, .6); }
 </style>
 </head>
 
@@ -1282,6 +1308,40 @@ button.danger { border-color: var(--red); color: #ffb0b0; }
     ['S-Rank', []]   // days 57 to 60: Rank Test, then three S-rank gates, set in todayQuest
   ];
   const REST60 = [['Easy walk', '20 min', 'VIT'], ['Light stretching', '10 min', 'INT']];
+  /* ---------- RED GATE PROGRAM: 9 weeks (63 days) of Red Gates. Our own plan: a Gate Test every 2 weeks,
+     Thursday is always recovery, a recovery week between the two phases, Phase 2 uses the max gates, Sunday OFF.
+     Each week: Mon..Sun, a HIIT key or null (= rest day). Added Nov 2026. ---------- */
+  const RGP = [
+    ['Phase 1 · Outer Gates', ['gate', 'pure', 'power', 'recovery', 'plyo', 'abs', null]],
+    ['Phase 1 · Outer Gates', ['power', 'plyo', 'pure', 'recovery', 'blitz', 'balance', null]],
+    ['Phase 1 · Outer Gates', ['gate', 'blitz', 'plyo', 'recovery', 'power', 'pure', null]],
+    ['Phase 1 · Outer Gates', ['pure', 'power', 'plyo', 'recovery', 'blitz', 'sports', null]],
+    ['Recovery Week', ['balance', 'abs', 'recovery', 'balance', 'abs', 'recovery', null]],
+    ['Phase 2 · Inner Gates', ['gate', 'maxcircuit', 'maxplyo', 'maxrecovery', 'maxcardio', 'sports', null]],
+    ['Phase 2 · Inner Gates', ['maxcardio', 'maxplyo', 'maxcircuit', 'maxrecovery', 'upper', 'balance', null]],
+    ['Phase 2 · Inner Gates', ['gate', 'maxplyo', 'maxcardio', 'maxrecovery', 'maxcircuit', 'sports', null]],
+    ['Phase 2 · Inner Gates', ['maxcircuit', 'maxcardio', 'maxplyo', 'maxrecovery', 'upper', 'pure', 'gate']]
+  ];
+  const RGP_DAYS = 63;
+  const rgpDay = () => (S.rgp && /^\d{4}-\d{2}-\d{2}$/.test(S.rgp.start) ? Math.floor((new Date(dkey()) - new Date(S.rgp.start)) / 864e5) + 1 : 0);
+  const rgpKey = (n) => (n >= 1 && n <= RGP_DAYS ? RGP[Math.floor((n - 1) / 7)][1][(n - 1) % 7] : undefined);
+  const rgpGateName = (k, n) => (!k ? 'Rest day' : n === RGP_DAYS ? 'Final Gate Test' : HIIT[k] ? HIIT[k][0] : k);
+  let rgpStop = false;
+  function rgpHtml() {
+    const n = rgpDay();
+    if (!S.rgp) return '<div class="section-label">RED GATE PROGRAM</div><div class="sub" style="padding:4px 2px 6px">9 weeks of Red Gates, picked for you each day. A Gate Test every 2 weeks, recovery every Thursday, a recovery week in the middle, then the max gates. Sunday off.</div>' +
+      '<div class="btn-row"><button class="go" data-a="rgp-start">🔴 START THE RED GATE PROGRAM</button></div>';
+    if (n > RGP_DAYS) return '<div class="section-label">RED GATE PROGRAM</div><div class="row"><span>STATUS</span><b>🏆 COMPLETE</b></div><div class="sub" style="padding:4px 2px 6px">You cleared all 63 days. Compare your first and last Gate Test.</div>' +
+      '<div class="btn-row"><button data-a="rgp-start">START AGAIN</button><button data-a="rgp-stop">' + (rgpStop ? 'TAP AGAIN TO END' : 'END PROGRAM') + '</button></div>';
+    const wk = Math.floor((n - 1) / 7), k = rgpKey(n), names = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+    return '<div class="section-label">RED GATE PROGRAM</div>' +
+      '<div class="row"><span>DAY</span><b>' + n + ' / ' + RGP_DAYS + ' · WEEK ' + (wk + 1) + '</b></div>' +
+      '<div class="row"><span>PHASE</span><b>' + esc(RGP[wk][0].toUpperCase()) + '</b></div>' +
+      '<div class="row"><span>TODAY</span><b>' + esc(rgpGateName(k, n)) + '</b></div>' +
+      '<div class="rgp-week" aria-label="This week">' + RGP[wk][1].map((x, i) => { const d = wk * 7 + i + 1; return '<div class="' + (d === n ? 'now' : d < n ? 'past' : '') + (x ? '' : ' off') + '"><small>DAY ' + d + '</small>' + esc(x ? rgpGateName(x, d) : 'OFF') + '</div>'; }).join('') + '</div>' +
+      '<div class="btn-row"><button data-a="rgp-stop">' + (rgpStop ? 'TAP AGAIN TO END THE PROGRAM' : 'END PROGRAM') + '</button></div>';
+  }
+
 
   const MAXLV = 100;   // top level
   /* Color themes. blue = main color, hi = bright lines, mid = labels, soft = small text, ice = body text,
@@ -2541,6 +2601,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     if (!x.streakLost || typeof x.streakLost !== 'object' || typeof x.streakLost.date !== 'string') x.streakLost = null;
     if (typeof x.lateLog !== 'string') x.lateLog = '';
     if (typeof x.remDay !== 'string') x.remDay = '';
+    x.rgp = x.rgp && typeof x.rgp === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(x.rgp.start) ? { start: x.rgp.start } : null;   /* Red Gate Program */
     if (x.hunter !== 'm' && x.hunter !== 'f') x.hunter = 'm';
     x.setup = cleanSetup(x.setup);   /* the 5 setup answers, or null */   /* which Hunter shows in the exercise pictures */
     x.fwTitle = x.fwTitle === true;
@@ -2830,8 +2891,13 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     }
     else if (mode === 'job') { key = 'job'; name = 'The Trial of Shadows'; list = JOB_QUEST.map(fromText); }
     else if (mode === 'hiit') {
-      const hr = HIIT[S.hiit] || HIIT.gate;
-      key = 'hiit' + S.hiit; name = hr[0]; list = hr[2].map(fromText);
+      const pn = rgpDay(), pk = rgpKey(pn);
+      if (S.rgp && pn >= 1 && pn <= RGP_DAYS && pk === null) { key = 'rgp' + pn; name = 'Red Gate Program · Day ' + pn + ' of ' + RGP_DAYS + ' · Rest day'; list = REST60.map(fromText); }
+      else {
+        if (S.rgp && pk && HIIT[pk]) S.hiit = pk;   // the program picks today's gate
+        const hr = HIIT[S.hiit] || HIIT.gate;
+        key = 'hiit' + S.hiit + (S.rgp && pk ? '_rgp' + pn : ''); name = (S.rgp && pk ? 'Day ' + pn + ' · ' + rgpGateName(pk, pn) : hr[0]); list = hr[2].map(fromText);
+      }
     }
     else if (mode === 'build') {
       if (hasCq()) { name = S.cq.name; key = 'build' + S.cq.id; list = S.cq.items.map((a) => a.slice()); }
@@ -2942,14 +3008,28 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
         if (it.k === 'r') {
           const m = /^(.*?)\s*\((\d+)\s*sec each(?:,\s*(\d+)\s*sec rest)?\)/i.exec(name), list = (m ? m[1] : name).split(/,\s*/).filter(Boolean);
           const per = m ? +m[2] : 0, gap = m && m[3] ? +m[3] : 15;
+          const blk = per && list.length > 1 ? { name: [tag || name.split(' (')[0], setTxt].filter(Boolean).join(' · ') } : null;   // a timed wave = one BLOCK with its own timer (Nov 2026)
           if (list.length > 1) list.forEach((mv, mi) => {
             const last = mi === list.length - 1, label = mv.charAt(0).toUpperCase() + mv.slice(1);
-            segs.push(per ? { t: 'work', label, tag: [tag || name.split(' (')[0], setTxt].filter(Boolean).join(' · '), secs: per, id: last ? it.id : null }
+            segs.push(per ? { t: 'work', label, tag: [tag || name.split(' (')[0], setTxt].filter(Boolean).join(' · '), secs: per, id: last ? it.id : null, blk }
               : { t: 'reps', label, tag: [tag, setTxt].filter(Boolean).join(' · '), id: last ? it.id : null });
-            if (!last && per) segs.push({ t: 'rest', label: 'Recover', secs: gap });
+            if (!last && per) segs.push({ t: 'rest', label: 'Recover', secs: gap, blk });
           });
+          if (blk) blk.secs = segs.filter((x) => x.blk === blk).reduce((a, x) => a + (x.secs || 0), 0);
           else segs.push({ t: 'reps', label: name, tag: setTxt, id: it.id });
           if (set < it.s - 1) { const rb = /rest\s+(\d+)\s*(sec|min)\s+between rounds/i.exec(it.note); segs.push({ t: 'rest', label: 'Recover', secs: rb ? secsOf(rb[1], rb[2]) : 60 }); }   // 1 min recovery before the next round (Darrell, Nov 2026)
+        } else if (it.k === 't' && /^entry$/i.test(tag) && it.s === 1 && /jog|jacks|high knees|hops|presses/i.test(name)) {
+          /* WARM-UP in 3 rounds (slow, medium, fast), a short rest, then a stretch with deep breaths (Darrell, Nov 2026) */
+          const third = Math.max(30, Math.round(it.r / 3));
+          ['Slow', 'Medium', 'Fast'].forEach((pace, pi) => segs.push({ t: 'work', label: name, tag: 'Warm-up · ' + pace + ' pace', pace, warm: true, secs: third, id: pi === 2 ? it.id : null }));
+          segs.push({ t: 'rest', label: 'Recover', secs: 30 });
+          segs.push({ t: 'work', label: 'Stretch and deep breaths', tag: 'Stretch', warm: true, secs: 90, id: null });
+          it._warm = true;
+        } else if (it.k === 't' && /^cool down$/i.test(tag) && it.s === 1 && /walk/i.test(name) && it.r >= 120) {
+          /* COOL DOWN: easy walk first, then a last stretch with deep breaths (Darrell, Nov 2026) */
+          const half = Math.round(it.r / 2);
+          segs.push({ t: 'work', label: 'Easy walk', tag: 'Cool down', secs: half, id: null });
+          segs.push({ t: 'work', label: 'Final stretch and deep breaths', tag: 'Cool down · Last stretch', secs: it.r - half, id: it.id });
         } else if (it.k === 't') {
           segs.push({ t: 'work', label: name, tag: [tag, setTxt].filter(Boolean).join(' · '), secs: it.r, id: it.id });
           if (set < it.s - 1) segs.push({ t: 'rest', label: 'Recover', secs: between[1] ? secsOf(between[1], between[2]) : 15 });
@@ -2959,7 +3039,8 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
         }
       }
       const after = /rest\s+(\d+)\s*(sec|min)\s+after the/i.exec(it.note) || /rest\s+(\d+)\s*(sec|min)(?!\s*between)/i.exec(it.note || '');   // e.g. "Count your reps, then rest 1 min" (Nov 2026)
-      if (ii < items.length - 1) segs.push({ t: 'rest', label: after ? 'Recover' : 'Get ready', secs: after ? secsOf(after[1], after[2]) : 20 });
+      if (ii < items.length - 1) segs.push(it._warm ? { t: 'rest', label: 'Break', secs: 45 }   // after warm-up + stretch: a break, then the workout starts
+        : { t: 'rest', label: after ? 'Recover' : 'Get ready', secs: after ? secsOf(after[1], after[2]) : 20 });
     });
     return segs.length ? [{ t: 'rest', label: 'Get ready', secs: 10 }].concat(segs) : [];
   }
@@ -3035,6 +3116,24 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     show();
   }
   /* the Red Gate's last step is "Cool down: ..."; the move just before it is the LAST EXERCISE */
+  /* BLOCK timer: how long is left in the whole wave (all its moves), shown above the move timer */
+  /* WORKOUT TIMELINE BAR: the whole workout as coloured pieces, a glowing marker and the total time left (Nov 2026) */
+  const segLen = (x) => x.secs || 45;   // rep moves: about 45 sec
+  function tlHtml() {
+    const tot = F.segs.reduce((a, x) => a + segLen(x), 0) || 1;
+    return '<div class="fl-tlwrap"><div class="fl-tlbox"><small>LEFT</small><b id="f-tlleft">' + mmss(timedLeft()) + '</b></div><div class="fl-tl" id="f-tl">' +
+      F.segs.map((x, i) => '<i class="' + (x.t === 'rest' ? 'r' : isCoolSeg(x) || x.tag === 'Stretch' ? 'c' : x.warm ? 'w' : 'k') + (i === F.i ? ' now' : i < F.i ? ' done' : '') + '" style="flex-grow:' + segLen(x) + '"></i>').join('') +
+      '<span class="fl-tlmark" id="f-tlmark"></span></div></div>';
+  }
+  function tlTick() {
+    const m = $('#f-tlmark'); if (!m) return;
+    const tot = F.segs.reduce((a, x) => a + segLen(x), 0) || 1, g = F.segs[F.i];
+    const done = F.segs.slice(0, F.i).reduce((a, x) => a + segLen(x), 0);
+    const inSeg = g ? (g.secs ? g.secs - Math.max(0, F.paused ? F.left : (F.end - Date.now()) / 1000) : Math.min(segLen(g), (Date.now() - F.start) / 1000)) : 0;
+    m.style.left = Math.min(100, (done + inSeg) / tot * 100) + '%';
+    const l = $('#f-tlleft'); if (l) l.textContent = mmss(timedLeft());
+  }
+  const blockLeft = () => { const g = F.segs[F.i]; if (!g || !g.blk) return 0; const cur = Math.max(0, F.paused ? F.left : (F.end - Date.now()) / 1000); return cur + F.segs.slice(F.i + 1).filter((x) => x.blk === g.blk).reduce((a, x) => a + (x.secs || 0), 0); };
   const isCoolSeg = (x) => !!x && x.t !== 'rest' && /^cool down/i.test(x.tag || '');
   const isLastWork = (i) => { const g = F.segs[i]; if (!g || g.t === 'rest' || F.cool || isCoolSeg(g)) return false; return F.segs.filter((x) => x.t !== 'rest').length > 1 && !F.segs.slice(i + 1).some((x) => x.t !== 'rest' && !isCoolSeg(x)); };
   function fNext() {
@@ -3044,13 +3143,13 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       speak('Congratulations! Gate cleared!'); closeFollow(); say('[CONGRATULATIONS] Gate cleared, Hunter. 🏆'); return;
     }
     const g = F.segs[F.i];
-    F.paused = false; F.lastBeep = 0; F.start = Date.now();
+    F.paused = false; F.lastBeep = 0; F.remind = false; F.start = Date.now();
     if (g.secs) { F.end = Date.now() + g.secs * 1000; F.left = g.secs; }
     if (g.t === 'rest') { const n = nextWork(), ni = F.segs.indexOf(n);
       if (isCoolSeg(n)) speak('Done! Great work. Now, cool down.');
-      else speak((g.label === 'Get ready' ? 'Get ready. ' : 'Recover. Next, ') + (isLastWork(ni) ? 'Last exercise! ' : '') + (n ? n.label : 'cool down')); }
+      else speak((g.label === 'Get ready' ? 'Get ready. ' : g.label === 'Break' ? 'Break. Warm-up done. The workout starts next with ' : 'Recover. Next, ') + (isLastWork(ni) ? 'Last exercise! ' : '') + (n ? n.label : 'cool down')); }
     else if (isCoolSeg(g)) { beep(); speak('Cool down. ' + g.label); }
-    else { beep(); speak((isLastWork(F.i) ? 'Last exercise! ' : '') + 'Go! ' + (g.t === 'reps' && g.reps ? g.label + '. ' + g.reps + ' reps' : g.label)); }   // "Ready... Go!", "Last exercise!", "Done!" like an interval coach (Nov 2026)
+    else { beep(); if (g.tag === 'Stretch') speak('Stretch. Take four deep breaths.'); else speak((g.pace ? g.pace + ' pace. ' : '') + (isLastWork(F.i) ? 'Last exercise! ' : '') + 'Go! ' + (g.t === 'reps' && g.reps ? g.label + '. ' + g.reps + ' reps' : g.label)); }   // "Ready... Go!", "Last exercise!", "Done!" like an interval coach (Nov 2026)
     fRender();
   }
   /* a set or round is finished: log it like LOG SET, then move on */
@@ -3064,7 +3163,11 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   function fTick() {
     if (!F.on || F.paused) return;
     const g = F.segs[F.i]; if (!g) return;
-    if (!g.secs) { const u = $('#f-up'); if (u) u.textContent = mmss((Date.now() - F.start) / 1000); return; }   // rep moves: a stopwatch
+    tlTick();
+    if (!g.secs) { const el = (Date.now() - F.start) / 1000, u = $('#f-up'); if (u) u.textContent = mmss(el);
+      if (el >= 60 && !F.remind) { F.remind = true; speak('Tap done when you finish.'); }   // rep moves: a reminder after 1 min, move on by itself after 3 min (Nov 2026)
+      if (el >= 180) { const d = $('[data-a="f-done"]'); if (d) d.click(); else fNext(); }
+      return; }   // rep moves: a stopwatch
     const left = (F.end - Date.now()) / 1000;
     if (left <= 0) { if (g.t === 'work') fCredit(g); if (F.on) fNext(); return; }
     const whole = Math.ceil(left);
@@ -3072,18 +3175,21 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     const t = $('#f-time'); if (t) t.textContent = mmss(left);
     const bar = $('#f-bar'); if (bar) bar.style.width = (100 - (left / g.secs) * 100) + '%';
     const tot = $('#f-total'); if (tot) tot.textContent = mmss(timedLeft());
+    if (g.blk) { const bl = blockLeft(), bt = $('#f-blkt'), bb = $('#f-blkbar'); if (bt) bt.textContent = mmss(bl); if (bb) bb.style.width = (100 - (bl / g.blk.secs) * 100) + '%'; }
   }
   function fRender() {
     const box = $('#follow'); if (!box) return;
     const g = F.segs[F.i], n = nextWork(), rest = g.t === 'rest';
     const steps = F.segs.filter((x) => x.t !== 'rest').length, at = F.segs.slice(0, F.i + 1).filter((x) => x.t !== 'rest').length;
     box.innerHTML = '<div class="fl' + (rest ? ' rest' : '') + '"><div class="fl-top"><span>' + esc(F.qname.toUpperCase()) + '</span><span>MOVE ' + Math.min(at + (rest ? 1 : 0), steps) + '/' + steps + ' · <span id="f-total">' + mmss(timedLeft()) + '</span> LEFT</span></div>' +
-      '<div class="fl-phase">' + (rest ? (isCoolSeg(nextWork()) ? 'DONE! · GET READY TO COOL DOWN' : g.label === 'Get ready' ? 'GET READY' : 'RECOVER') : isCoolSeg(g) ? 'COOL DOWN' : isLastWork(F.i) ? 'LAST EXERCISE' : g.t === 'reps' ? 'YOUR PACE' : F.cool ? 'STRETCH' : 'WORK') + (F.paused ? ' · PAUSED' : '') + '</div>' +
+      (g.blk ? '<div class="fl-blk"><div class="fl-blk-top"><span>' + esc(g.blk.name.toUpperCase().replace(/ OF /, '/')) + '</span><span id="f-blkt">' + mmss(blockLeft()) + '</span></div><div class="fl-bar blk"><i id="f-blkbar" style="width:' + (100 - blockLeft() / g.blk.secs * 100) + '%"></i></div></div>' : '') +
+      '<div class="fl-phase">' + (rest ? (isCoolSeg(nextWork()) ? 'DONE! · GET READY TO COOL DOWN' : g.label === 'Get ready' ? 'GET READY' : g.label === 'Break' ? 'BREAK · THE WORKOUT STARTS NEXT' : 'RECOVER') : isCoolSeg(g) ? (/last stretch/i.test(g.tag) ? 'LAST STRETCH' : 'COOL DOWN') : g.pace ? 'WARM-UP · ' + g.pace.toUpperCase() : g.tag === 'Stretch' ? 'STRETCH' : isLastWork(F.i) ? 'LAST EXERCISE' : g.t === 'reps' ? 'YOUR PACE' : F.cool ? 'STRETCH' : 'WORK') + (F.paused ? ' · PAUSED' : '') + '</div>' +
       (rest ? '<div class="fl-tag">UP NEXT</div>' : g.tag ? '<div class="fl-tag">' + esc(g.tag) + '</div>' : '') +
       '<div class="fl-move">' + esc(rest ? (n ? n.label : 'Cool down') : g.label) + '</div>' + gifTag(figOf(rest ? (n ? n.label : '') : g.label)) + figMove(figOf(rest ? (n ? n.label : '') : g.label), 'fl-fig') + (!rest && g.note ? '<div class="fl-next">' + esc(g.note) + '</div>' : '') +
       (g.secs ? '<div class="fl-time" id="f-time" role="timer">' + mmss(F.paused ? F.left : (F.end - Date.now()) / 1000) + '</div><div class="fl-bar"><i id="f-bar"></i></div>'
         : (g.reps ? '<div class="fl-time reps">' + g.reps + ' REPS</div>' : '') + '<div class="fl-time reps" id="f-up" role="timer">00:00</div><div class="fl-next">Tap DONE when you finish</div>') +
       (!rest && n ? '<div class="fl-next">NEXT: <b>' + esc(n.label) + '</b>' + (n.secs ? ' · ' + mmss(n.secs) : n.reps ? ' · ' + n.reps + ' reps' : '') + '</div>' : '<div class="fl-next">' + (rest && n && n.tag ? esc(n.tag) : '&nbsp;') + '</div>') +
+      tlHtml() +
       '<div class="btn-row">' + (g.t === 'reps' ? '<button class="go done-btn" data-a="f-done">DONE ✓</button>' : '') +
       (g.secs ? '<button data-a="f-pause">' + (F.paused ? '▶ RESUME' : 'Ⅱ PAUSE') + '</button>' : '') + '<button data-a="f-skip">SKIP ▶▶</button></div>' +
       '<div class="btn-row"><button data-a="f-voice" aria-pressed="' + !!S.fvoice + '">VOICE ' + (S.fvoice ? 'ON' : 'OFF') + '</button><button class="danger" data-a="f-exit">EXIT</button></div></div>';
@@ -3145,7 +3251,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       if (S.mode === 'hiit') {
         S.shadows.forEach((h) => { if (h.lv < 10) h.lv++; });
         if (S.shadows.length) notice.push('Your shadows grow stronger');
-        const gr = HIIT[S.hiit] && HIIT[S.hiit].rank;
+        const gr = !/Rest day/.test(q.name) && HIIT[S.hiit] && HIIT[S.hiit].rank;
         if (['B', 'A', 'S'].indexOf(gr) >= 0) { S.ext = { date: dkey(), rank: gr, st: gateStat(q), gate: q.name, tries: 0 }; extNote = ''; notice.push('[A SHADOW LINGERS] Open DAILY QUEST to extract it'); }
       }
       popupLines = notice; popupLv = S.lv;
@@ -3487,8 +3593,9 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       h += '<div class="row"><span>TYPE</span><select data-a="train" aria-label="Training type">' + Object.keys(TRAIN).map((k) => '<option value="' + k + '"' + (S.train === k ? ' selected' : '') + '>' + TRAIN[k][0] + '</option>').join('') + '</select></div>' +
         '<div class="sub" style="padding:0 12px 6px">' + esc(TRAIN[S.train][1]) + '</div>';
     }
-    if (S.mode === 'hiit') {
-      h += '<div class="row"><span>ROUTINE</span><select data-a="hiit" aria-label="Red Gate routine">' + Object.keys(HIIT).sort((x, y) => ['TEST', 'E', 'D', 'C', 'B', 'A', 'S'].indexOf(HIIT[x].rank) - ['TEST', 'E', 'D', 'C', 'B', 'A', 'S'].indexOf(HIIT[y].rank)).map((k) => '<option value="' + k + '"' + (S.hiit === k ? ' selected' : '') + '>' + esc(hiitLabel(k)) + '</option>').join('') + '</select></div>' +
+    if (S.mode === 'hiit' && S.rgp && rgpDay() <= RGP_DAYS) { h += rgpHtml(); }
+    else if (S.mode === 'hiit') {
+      h += rgpHtml() + '<div class="row"><span>ROUTINE</span><select data-a="hiit" aria-label="Red Gate routine">' + Object.keys(HIIT).sort((x, y) => ['TEST', 'E', 'D', 'C', 'B', 'A', 'S'].indexOf(HIIT[x].rank) - ['TEST', 'E', 'D', 'C', 'B', 'A', 'S'].indexOf(HIIT[y].rank)).map((k) => '<option value="' + k + '"' + (S.hiit === k ? ' selected' : '') + '>' + esc(hiitLabel(k)) + '</option>').join('') + '</select></div>' +
         '<div class="sub" style="padding:0 12px 6px">' + esc(HIIT[S.hiit][1]) + '</div>';
     }
     if (S.mode === 'named') {
@@ -4012,6 +4119,8 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     if (a === 'nqon') { S.nqOn = !S.nqOn; save(); show(); return; }
     if (a === 'nqshow') { openQuestAlert(true); return; }
     if (a === 'welcome') { openWelcome(true); return; }
+    if (a === 'rgp-start') { S.rgp = { start: dkey() }; rgpStop = false; save(); say('[RED GATE PROGRAM] Day 1 of 63. Today: ' + rgpGateName(rgpKey(1), 1) + '. Arise, Hunter.'); show(); return; }
+    if (a === 'rgp-stop') { if (!rgpStop) { rgpStop = true; show(); return; } rgpStop = false; S.rgp = null; save(); say('[RED GATE PROGRAM] Program ended. You can start again any time.'); show(); return; }
     if (a === 'setup') { openSetup(true); return; }
     if (a === 'sharecard') { openShareCard(); return; }
     if (a === 'how') { howOpen[id] = !howOpen[id]; show(); return; }
