@@ -315,6 +315,27 @@ body.f-open { overflow: hidden; }
 .fl-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; letter-spacing: .12em; color: var(--soft); }
 .fl-phase { margin-top: 14px; font-size: 14px; letter-spacing: .3em; color: var(--mid); }
 .fl.rest .fl-phase { color: #9ff0c4; }
+.fl-break { margin: 14px auto 2px; padding: 10px 8px; border: 2px solid #7fe0a8; font-size: clamp(26px, 7.6vw, 46px); letter-spacing: .06em; line-height: 1.1; color: #eafff3; background: rgba(80, 220, 150, .12); text-shadow: 0 0 12px rgba(80, 220, 150, .9); box-shadow: 0 0 16px rgba(80, 220, 150, .35); }   /* BIG break sign (Darrell, 29 Nov 2026) */
+.fl-break.cool { border-color: var(--hi); color: #eaf4ff; background: color-mix(in srgb, var(--blue) 14%, transparent); text-shadow: 0 0 12px var(--blue); box-shadow: 0 0 16px color-mix(in srgb, var(--blue) 40%, transparent); }
+@media (max-height: 800px) {   /* small phones: shrink the picture and timer so every button fits (29 Nov 2026) */
+  .fl { padding: 10px 12px; }
+  .fl-fig, .fl .gifpic { max-width: 150px; }
+  .fl-fig svg, .fl-fig img, .fl .gifpic { max-height: 120px; width: auto; margin-left: auto; margin-right: auto; }
+  .fl-small svg, .fl-small img { max-height: 60px; }
+  .fl-phase { letter-spacing: .18em; font-size: 12px; }
+  .fl-move { font-size: clamp(20px, 6vw, 28px); }
+  .fl-small { max-width: 80px; }
+  .fl-time { font-size: clamp(48px, 15vw, 72px); margin: 2px 0; }
+  .fl-break { margin-top: 8px; padding: 6px; font-size: clamp(22px, 6.6vw, 34px); }
+  .fl-phase { margin-top: 8px; }
+  .fl-next { margin: 2px 0 6px; }
+  .fl .btn-row button { min-height: 42px; }
+}
+.fl-break-s { margin-top: 4px; font-size: .45em; letter-spacing: .3em; color: #9ff0c4; }
+.fl.rest .fl-phase { margin-top: 6px; }
+.fl-small { max-width: 110px; margin: 0 auto 6px; opacity: .75; }
+.fl-small * { max-width: 100%; }
+.fl.rest .fl-time { color: #eafff3; text-shadow: 0 0 16px rgba(80, 220, 150, .9); }
 .fl-tag { margin-top: 4px; font-size: 13px; color: var(--soft); }
 .fl-move { margin: 6px 0 2px; font-size: clamp(24px, 7vw, 34px); color: #fff; text-shadow: 0 0 10px var(--blue); line-height: 1.15; }
 .fl-time { margin: 6px 0; font-size: clamp(64px, 20vw, 104px); line-height: 1; color: #fff; text-shadow: 0 0 16px var(--blue); font-variant-numeric: tabular-nums; }
@@ -3209,12 +3230,13 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     const steps = F.segs.filter((x) => x.t !== 'rest').length, at = F.segs.slice(0, F.i + 1).filter((x) => x.t !== 'rest').length;
     box.innerHTML = '<div class="fl' + (rest ? ' rest' : '') + '"><div class="fl-top"><span>' + esc(F.qname.toUpperCase()) + '</span><span>MOVE ' + Math.min(at + (rest ? 1 : 0), steps) + '/' + steps + ' · <span id="f-total">' + mmss(timedLeft()) + '</span> LEFT</span></div>' +
       (g.blk ? '<div class="fl-blk"><div class="fl-blk-top"><span>' + esc(g.blk.name.toUpperCase().replace(/ OF /, '/')) + '</span><span id="f-blkt">' + mmss(blockLeft()) + '</span></div><div class="fl-bar blk"><i id="f-blkbar" style="width:' + (100 - blockLeft() / g.blk.secs * 100) + '%"></i></div></div>' : '') +
-      '<div class="fl-phase">' + (rest ? (isCoolSeg(nextWork()) ? (g.label === 'Water break' ? 'DONE! · WATER BREAK & RECOVER 💧' : 'DONE! · GET READY TO COOL DOWN') : g.label === 'Get ready' ? 'GET READY' : g.label === 'Break' ? 'BREAK · THE WORKOUT STARTS NEXT' : g.label === 'Water break' ? 'WATER BREAK & RECOVER 💧' : 'RECOVER') : isCoolSeg(g) ? (/last stretch/i.test(g.tag) ? 'LAST STRETCH' : 'COOL DOWN') : g.pace ? (g.warm ? 'WARM-UP · ' + g.pace.toUpperCase() : g.pace.toUpperCase() + ' PACE') : g.tag === 'Stretch' ? 'STRETCH' : isLastWork(F.i) ? 'LAST EXERCISE' : g.t === 'reps' ? 'YOUR PACE' : F.cool ? 'STRETCH' : 'WORK') + (F.paused ? ' · PAUSED' : '') + '</div>' +
-      (rest ? '<div class="fl-tag">UP NEXT</div>' : g.tag ? '<div class="fl-tag">' + esc(g.tag) + '</div>' : '') +
-      '<div class="fl-move">' + esc(rest ? (n ? n.intro || n.label : 'Cool down') : g.label) + '</div>' + figOrGif(figOf(rest ? (n ? n.label : '') : g.label), 'fl-fig') + (!rest && g.note ? '<div class="fl-next">' + esc(g.note) + '</div>' : '') +
+      (rest ? '<div class="fl-break">' + (isCoolSeg(n) ? 'WORKOUT DONE!<br>💧 WATER BREAK' : g.label === 'Water break' ? 'RECOVER &amp;<br>💧 WATER BREAK' : g.label === 'Get ready' ? 'GET READY' : g.label === 'Break' ? 'BREAK' : 'RECOVER') + (g.secs ? '<div class="fl-break-s">' + g.secs + ' SEC</div>' : '') + '</div>' : isCoolSeg(g) ? '<div class="fl-break cool">🧘 COOL DOWN</div>' : '') +   /* big COOL DOWN sign while stretching (Darrell, 29 Nov 2026) */
+      '<div class="fl-phase">' + (rest ? (isCoolSeg(nextWork()) ? (g.label === 'Water break' ? 'DRINK WATER · BREATHE' : 'DONE! · GET READY TO COOL DOWN') : g.label === 'Get ready' ? 'GET READY' : g.label === 'Break' ? 'BREAK · THE WORKOUT STARTS NEXT' : g.label === 'Water break' ? 'DRINK WATER · BREATHE' : 'RECOVER') : isCoolSeg(g) ? (/last stretch/i.test(g.tag) ? 'LAST STRETCH' : 'STRETCH &amp; BREATHE') : g.pace ? (g.warm ? 'WARM-UP · ' + g.pace.toUpperCase() : g.pace.toUpperCase() + ' PACE') : g.tag === 'Stretch' ? 'STRETCH' : isLastWork(F.i) ? 'LAST EXERCISE' : g.t === 'reps' ? 'YOUR PACE' : F.cool ? 'STRETCH' : 'WORK') + (F.paused ? ' · PAUSED' : '') + '</div>' +
+      (rest ? '' : g.tag ? '<div class="fl-tag">' + esc(g.tag) + '</div>' : '') +
+      (rest ? '' : '<div class="fl-move">' + esc(g.label) + '</div>' + figOrGif(figOf(g.label), 'fl-fig')) + (!rest && g.note ? '<div class="fl-next">' + esc(g.note) + '</div>' : '') +
       (g.secs ? '<div class="fl-time" id="f-time" role="timer">' + mmss(F.paused ? F.left : (F.end - Date.now()) / 1000) + '</div><div class="fl-bar"><i id="f-bar"></i></div>'
         : (g.reps ? '<div class="fl-time reps">' + g.reps + ' REPS</div>' : '') + '<div class="fl-time reps" id="f-up" role="timer">00:00</div><div class="fl-next">Tap DONE when you finish</div>') +
-      (!rest && n ? '<div class="fl-next">NEXT: <b>' + esc(n.label) + '</b>' + (n.secs ? ' · ' + mmss(n.secs) : n.reps ? ' · ' + n.reps + ' reps' : '') + '</div>' : '<div class="fl-next">' + (rest && n && n.tag ? esc(n.tag) : '&nbsp;') + '</div>') +
+      (!rest && n ? '<div class="fl-next">NEXT: <b>' + esc(n.label) + '</b>' + (n.secs ? ' · ' + mmss(n.secs) : n.reps ? ' · ' + n.reps + ' reps' : '') + '</div>' : rest ? '<div class="fl-next">NEXT: <b>' + (isCoolSeg(n) ? 'Cool down &amp; stretch' : esc(n ? n.intro || n.label : 'Cool down')) + '</b></div><div class="fl-small">' + figOrGif(figOf(n ? n.label : ''), 'fl-fig') + '</div>' : '<div class="fl-next">&nbsp;</div>')   /* break screen: sign + timer first, the next move small below (Darrell, 29 Nov 2026) */ +
       tlHtml() +
       '<div class="btn-row">' + (g.t === 'reps' ? '<button class="go done-btn" data-a="f-done">DONE ✓</button>' : '') +
       (g.secs ? '<button data-a="f-pause">' + (F.paused ? '▶ RESUME' : 'Ⅱ PAUSE') + '</button>' : '') + '<button data-a="f-skip">SKIP ▶▶</button></div>' +
@@ -3757,7 +3779,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 29 Nov #11</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
