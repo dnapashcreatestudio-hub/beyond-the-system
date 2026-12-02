@@ -723,6 +723,19 @@ button.danger { border-color: var(--red); color: #ffb0b0; }
 .aw.quick .aw-skip { display: none; }
 @media (prefers-reduced-motion: reduce) { .aw.title .aw-title { animation: none; opacity: 1; } .aw.title::after, .aw-tap { animation: none; } }
 
+/* ---------- GLOWING RAILS (Darrell's bar from ChatGPT, 2 Dec 2026, FAN first) ----------
+   A metal light-bar on top and bottom of a window with a light that streams along it.
+   The glow filter is only on the still bar; the moving light is a separate strip (transform only) so phones don't flicker. */
+.rl { position: absolute; left: -4px; right: -4px; height: 24px; pointer-events: none; z-index: 6; }
+.rl-t { top: 2px; } .rl-b { bottom: 2px; transform: scaleY(-1); }
+.rl svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 0 4px var(--mid)) drop-shadow(0 0 10px var(--blue)); }
+.rl-s { position: absolute; left: 2%; right: 2%; top: 3px; height: 3px; overflow: hidden; border-radius: 2px; box-shadow: 0 0 6px var(--hi), 0 0 14px var(--blue); }
+.rl-s::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 200%; will-change: transform; animation: rlFlow 2.5s linear infinite;
+  background: linear-gradient(90deg, transparent 0%, var(--blue) 10%, var(--hi) 20%, #fff 25%, var(--hi) 30%, var(--blue) 40%, transparent 50%, var(--blue) 60%, var(--hi) 70%, #fff 75%, var(--hi) 80%, var(--blue) 90%, transparent 100%); }
+@keyframes rlFlow { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+.dqwin.rlwin { position: relative; padding-top: 24px; padding-bottom: 22px; margin-top: 16px; margin-bottom: 22px; }
+.dqwin.rlwin .rl-t { top: -10px; } .dqwin.rlwin .rl-b { bottom: -10px; }
+@media (prefers-reduced-motion: reduce) { .rl-s::before { animation: none; } }
 /* ---------- NEW QUEST AVAILABLE window (Darrell's design) ---------- */
 .nq { position: fixed; inset: 0; z-index: 55; display: flex; justify-content: center; align-items: center; background: radial-gradient(ellipse at center, color-mix(in srgb, var(--blue) 24%, #000) 0%, color-mix(in srgb, var(--blue) 8%, #000) 45%, #000 100%); font-family: Georgia, "Times New Roman", serif; animation: wfade .35s ease-out both; }
 .nq.out { animation: wout .28s ease-in both; }
@@ -3346,12 +3359,23 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   const cheerFor = (lv) => MILESTONE_CHEERS[lv] || CHEERS[lv % CHEERS.length];
   /* ---- level-up notification: opens inside the SYSTEM window, then jumps to the status screen ---- */
   let popupLines = null, popupLv = 0;
+  /* GLOWING RAIL: the bar shape (top or bottom) for windows; each one gets its own gradient id */
+  let rlN = 0;
+  function railHtml(pos) {
+    const g = 'rlg' + (++rlN), st = (o, c) => '<stop offset="' + o + '" style="stop-color:' + c + '"/>';
+    return '<div class="rl rl-' + pos + '" aria-hidden="true"><svg viewBox="0 0 650 30" preserveAspectRatio="none"><defs><linearGradient id="' + g + '" x1="0" y1="0" x2="0" y2="1">' +
+      st(0, 'color-mix(in srgb, var(--blue) 35%, #000)') + st(.25, 'var(--blue)') + st(.48, 'var(--hi)') + st(.55, '#eaffff') + st(.7, 'var(--blue)') + st(1, 'color-mix(in srgb, var(--blue) 25%, #000)') + '</linearGradient></defs>' +
+      '<path d="M0 2 H650 L639 18 H445 L431 28 H219 L205 18 H11 Z" style="fill:color-mix(in srgb, var(--blue) 22%, #000);stroke:var(--blue)"/>' +
+      '<path d="M3 3 H647 L637 12 H441 L427 22 H223 L209 12 H13 Z" style="fill:url(#' + g + ');stroke:var(--mid)"/>' +
+      '<path d="M7 5 H643" style="stroke:var(--hi);stroke-width:2.5"/><path d="M14 10 H210 L225 20 H425 L440 10 H636" style="fill:none;stroke:var(--mid);stroke-width:3"/>' +
+      '<path d="M18 15 H207 L221 25 H429 L443 15 H632" style="fill:none;stroke:var(--blue);stroke-width:2.5"/></svg><div class="rl-s"></div></div>';
+  }
   function popup(lines, lv) {
     stopTimer();
     const old = $('#sysnote'); if (old) old.remove();
     const box = document.createElement('div');
     box.id = 'sysnote'; box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-label', 'Level up');
-    box.innerHTML = '<div class="note efx"><i class="en en-t"></i><i class="en en-b"></i><i class="en-s en-l"></i><i class="en-s en-r"></i><i class="spk s1"></i><i class="spk s2"></i><i class="spk s3"></i><div class="glass"><div class="note-head"><span class="note-i">!</span><span>NOTIFICATION</span></div>' +
+    box.innerHTML = '<div class="note efx">' + railHtml('t') + railHtml('b') + '<i class="en-s en-l"></i><i class="en-s en-r"></i><i class="spk s1"></i><i class="spk s2"></i><i class="spk s3"></i><div class="glass"><div class="note-head"><span class="note-i">!</span><span>NOTIFICATION</span></div>' +
       (avatarSrc() ? '<img class="note-av" src="' + avatarSrc() + '" alt="">' : '') + '<div class="note-lv">LV ' + lv + '</div>' + (S.name ? '<p class="note-name">PLAYER · ' + esc(S.name.toUpperCase()) + '</p>' : '') +
       lines.map((l, i) => '<p class="' + (i === 0 ? 'note-title' : /LEVEL UP/.test(l) ? 'note-up' : '') + '">' + esc(l) + '</p>').join('') +
       '<p class="note-cheer' + (MILESTONE_CHEERS[lv] ? ' mile' : '') + '">' + esc(cheerFor(lv)) + '</p>' +
@@ -3405,7 +3429,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     }
     const row = (label, n, max, id, unit) => '<div class="row"><span>' + label + '</span><span class="cluster"><span class="dq-n' + (n >= max ? ' ok' : '') + '">[' + n + '/' + max + unit + ']' + (n >= max ? ' ✓' : '') + '</span>' +
       (d.done ? '' : '<button data-a="dq" data-id="' + id + '" aria-label="Remove from ' + label + '">−' + (id === 'km' ? 1 : 10) + '</button><button data-a="dq" data-id="' + id + '+" aria-label="Add to ' + label + '">+' + (id === 'km' ? 1 : 10) + '</button>') + '</span></div>';
-    return '<div class="dqwin" role="region" aria-label="Daily Quest"><div class="dq-head"><span class="dq-i">!</span>QUEST INFO' + (full ? '' : '<button class="dq-fold" data-a="dq-toggle" aria-expanded="true" aria-label="Fold the Daily Quest">▴ FOLD</button>') + '</div>' +
+    return '<div class="dqwin rlwin" role="region" aria-label="Daily Quest">' + railHtml('t') + railHtml('b') + '<div class="dq-head"><span class="dq-i">!</span>QUEST INFO' + (full ? '' : '<button class="dq-fold" data-a="dq-toggle" aria-expanded="true" aria-label="Fold the Daily Quest">▴ FOLD</button>') + '</div>' +
       '<p class="dq-title">[Daily Quest: Strength Training has arrived.]</p>' + (easeStep() < 1 ? '<p class="sub">[RETURN MODE] Day ' + (daysSince(S.dqEase.start) + 1) + ' of ' + S.dqEase.days + '. Goals start light and climb back to normal.</p>' : '') + '<div class="dq-goals">GOALS</div>' +
       DQ_GOALS.map((g) => row(g[1], d[g[0]], goal, g[0], '')).join('') + row('Run or walk', km, kg, 'km', ' km') +
       (d.done ? '<p class="dq-done">[COMPLETE] Reward received. The next Daily Quest arrives tomorrow.</p>'
@@ -3797,7 +3821,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 2 Dec #14</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 2 Dec #15</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
