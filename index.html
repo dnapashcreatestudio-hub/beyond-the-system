@@ -1610,7 +1610,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* Every exercise the builder can offer, as [exercise, key]. Built-in keys are numbers, yours start with "c" */
   const allEx = () => EXDB.map((x, i) => [x, String(i)]).concat(S.mine.map((x) => [mineEx(x), 'c' + x.id]));
   /* Your own exercises always show for their muscle, whatever equipment is selected */
-  const matches = (m) => allEx().filter((p) => p[0].m === m && (p[0].mine || p[0].eq === 'body' || S.bld.equip.indexOf(p[0].eq) >= 0));
+  const matches = (m) => allEx().filter((p) => p[0].m === m && (p[0].mine || p[0].eq === 'body' || S.bld.equip.indexOf(p[0].eq) >= 0) && (!rgStyle() || rgOk(p[0])));
   /* Training goal for Gate Forge. Changes sets, reps and rest for the built-in exercises (your own exercises keep your numbers).
      [label, short description, sets, reps for weights, rest in seconds] */
   const FORGE_GOALS = {
@@ -1713,6 +1713,8 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* RED GATE STYLE (Darrell, 2 Dec 2026): the switch turns the forged moves into Red Gate circuits:
      warm-up 3 rounds + 5-min yoga stretch → circuits of up to 4 moves, 45 sec each, SLOW → MEDIUM → MAX rounds with 30-sec water breaks → cool down */
   const rgStyle = () => !!S.bld.rg;
+  const rgOk = (x) => x.eq === 'body' && x.k !== 'w';   // Red Gate style = BODYWEIGHT ONLY, no weight lifting (Darrell, 2 Dec 2026)
+  const RG_BODY = ['chest', 'quads', 'abs', 'glutes', 'triceps', 'calves', 'obliques', 'shoulders', 'hamstrings', 'lowerback', 'traps'];   // FULL BODY mix: upper, lower, core in turn
   const rgChunks = (arr) => { const n = Math.ceil(arr.length / 4), out = []; let k = 0; for (let c = 0; c < n; c++) { const size = Math.ceil((arr.length - k) / (n - c)); out.push(arr.slice(k, k + size)); k += size; } return out; };
   const rgMins = () => Math.round(15.5 + rgChunks((B.plan || []).map(exByKey).filter(Boolean)).reduce((t, c) => t + (3 * c.length * 45 + 90) / 60, 0) + 4.5);
   const rgName = (n) => String(n).replace(/[,:·()]/g, ' ').replace(/\s+/g, ' ').trim();   // commas and colons would break the circuit text
@@ -1720,11 +1722,12 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   const gateRank = () => { const sets = (B.plan || []).map(exByKey).filter(Boolean).reduce((t, x) => t + forgeAmt(x).s, 0) + (forgeGoal() === 'strength' ? 4 : 0);
     return sets < 8 ? 'E' : sets < 12 ? 'D' : sets < 16 ? 'C' : sets < 22 ? 'B' : sets < 30 ? 'A' : 'S'; };
   function forge() {
-    const sel = S.bld.muscles.filter((m) => MUS[m]), pools = {}, plan = [];
-    if (!sel.length) { B.plan = []; return; }
+    const sel0 = S.bld.muscles.filter((m) => MUS[m]), pools = {}, plan = [];
+    if (!sel0.length) { B.plan = []; return; }
+    const sel = rgStyle() ? sel0.concat(RG_BODY.filter((m) => MUS[m] && sel0.indexOf(m) < 0)).filter((m) => matches(m).length) : sel0;   // Red Gate style: your targets first, then the rest of the body
     sel.forEach((m) => { pools[m] = matches(m).map((p) => p[1]).sort(() => Math.random() - 0.5); });
     const avg = 4 * (45 + (FORGE_GOALS[forgeGoal()][4] || S.rest || 60)) / 60;
-    const want = rgStyle() ? Math.max(Math.min(sel.length, 12), Math.min(12, Math.max(4, Math.round((forgeMins() - 20) / 2.5)))) : Math.max(sel.length, Math.min(10, Math.round((forgeMins() - 7) / avg)));
+    const want = rgStyle() ? Math.min(12, Math.max(4, Math.round((forgeMins() - 20) / 2.5))) : Math.max(sel.length, Math.min(10, Math.round((forgeMins() - 7) / avg)));
     for (let k = 0; plan.length < want && k < 60; k++) {
       const m = sel[k % sel.length], key = pools[m].shift();
       if (key && plan.indexOf(key) < 0) plan.push(key);
@@ -1747,7 +1750,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     } else {
       if (!B.plan) forge();
       h += '<div class="section-label">STYLE</div><div class="mode" role="group" aria-label="Workout style"><button data-a="b-style" data-id="classic" aria-pressed="' + !rgStyle() + '">⚔ CLASSIC SETS</button><button data-a="b-style" data-id="rg" aria-pressed="' + rgStyle() + '">🔴 RED GATE STYLE</button></div>' +
-        '<div class="sub" style="padding:0 2px 6px">' + (rgStyle() ? 'Warm-up and yoga stretch, then your moves in circuits: 45 sec each, SLOW → MEDIUM → MAX rounds, 30-sec water breaks, then a cool down. Takes about 30 min or more.' : 'Sets, reps and rest for each move, one move after the other.') + '</div>' +
+        '<div class="sub" style="padding:0 2px 6px">' + (rgStyle() ? 'Full body, bodyweight only (no weights). Warm-up and yoga stretch, then circuits: 45 sec each, SLOW → MEDIUM → MAX rounds, 30-sec water breaks, then a cool down. Takes about 30 min or more.' : 'Sets, reps and rest for each move, one move after the other.') + '</div>' +
         (rgStyle() ? '' : '<div class="section-label">GOAL</div><div class="mode" role="group" aria-label="Training goal">' +
         Object.keys(FORGE_GOALS).map((k) => '<button data-a="b-goal" data-id="' + k + '" aria-pressed="' + (forgeGoal() === k) + '">' + FORGE_GOALS[k][0] + '</button>').join('') + '</div>' +
         '<div class="sub" style="padding:0 2px 6px">' + esc(FORGE_GOALS[forgeGoal()][1]) + '</div>') +
@@ -1764,7 +1767,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
           (alts.length > 1 ? '<select class="swap" data-a="b-swap" data-i="' + i + '" aria-label="Change ' + esc(x.n) + '">' + alts.map((q) => '<option value="' + q[1] + '"' + (q[1] === p[0] ? ' selected' : '') + '>' + (q[1] === p[0] ? 'CHANGE MOVE…' : esc(q[0].n)) + '</option>').join('') + '</select>' : '') + '</span>' +
           '<span class="cluster"><button data-a="b-rm" data-id="' + i + '" aria-label="Remove ' + esc(x.n) + '">✕</button></span></div>';
       });
-      const more = allEx().filter((q) => sel.indexOf(q[0].m) >= 0 && (q[0].mine || q[0].eq === 'body' || S.bld.equip.indexOf(q[0].eq) >= 0) && B.plan.indexOf(q[1]) < 0);
+      const more = allEx().filter((q) => (rgStyle() ? rgOk(q[0]) : sel.indexOf(q[0].m) >= 0) && (q[0].mine || q[0].eq === 'body' || S.bld.equip.indexOf(q[0].eq) >= 0) && B.plan.indexOf(q[1]) < 0);
       if (!moves.length) h += '<div class="row"><span class="sub">No moves for these targets with your equipment. Go back to the ARMOURY, or add your own below.</span></div>';
       h += (rgStyle() ? '<div class="row"><span><span class="wave">EXIT</span> Cool down: walk + deep stretch</span><span class="sub">4 min</span></div>' : '<div class="row"><span><span class="wave">EXIT</span> Stretch</span><span class="sub">3 min</span></div>') +
         '<div class="btn-row"><button data-a="b-reforge">⟳ REFORGE</button>' + (more.length ? '<select class="swap add" data-a="b-add" aria-label="Add a move"><option value="">+ ADD MOVE…</option>' + more.map((q) => '<option value="' + q[1] + '">' + esc(q[0].n) + ' · ' + MUS[q[0].m] + '</option>').join('') + '</select>' : '') + '</div>';
@@ -3794,7 +3797,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 2 Dec #13</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 2 Dec #14</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
