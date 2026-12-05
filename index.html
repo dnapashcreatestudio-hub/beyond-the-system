@@ -2520,8 +2520,10 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     if (my && my.pic) h += '<img class="pic" src="' + my.pic + '" alt="How to do ' + esc(it.n) + '">';
     else if (!noPic[file]) h += '<img class="pic" data-pic="' + esc(file) + '" src="' + esc(file) + '" alt="How to do ' + esc(it.n) + '">';
     h += gifTag(figOf(it.n));
-    if (m && m[3].length > 1 && !reduceMotion()) h += figMove(figOf(it.n), 'how-move') + '<div class="move-cap">' + m[2].join(' ⇄ ') + '</div>';
-    if (m) h += '<div class="figs' + (m[3].length > 1 && !reduceMotion() ? ' mini' : '') + '">' + poseSet(m[3]).map((svg, i) => '<figure>' + svg + '<figcaption>' + m[2][i] + '</figcaption></figure>').join('') + '</div><div class="sub"><b>' + m[0] + '.</b> ' + esc(m[1]) + '</div>';
+    const gk = figOf(it.n), gOk = !!(gk && picOk[gifFile(gk)]);   // a moving picture is showing: no drawn Hunter strip under it (#16, 2 Dec 2026)
+    if (m && !gOk && m[3].length > 1 && !reduceMotion()) h += figMove(gk, 'how-move') + '<div class="move-cap">' + m[2].join(' ⇄ ') + '</div>';
+    if (m && !gOk) h += '<div class="figs' + (m[3].length > 1 && !reduceMotion() ? ' mini' : '') + '">' + poseSet(m[3]).map((svg, i) => '<figure>' + svg + '<figcaption>' + m[2][i] + '</figcaption></figure>').join('') + '</div>';
+    if (m) h += '<div class="sub"><b>' + m[0] + '.</b> ' + esc(m[1]) + '</div>';
     const ft = FORM_TIPS[String(it.n).toLowerCase()];
     if (ft) h += '<div class="sub"><b>Form tip.</b> ' + esc(ft) + '</div>';
     if (my && my.tip) h += '<div class="sub mytip"><b>Your tip.</b> ' + esc(my.tip) + '</div>';
@@ -2530,7 +2532,8 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   };
   /* Optional moving pictures from ChatGPT: pics/<move>-he.webp or pics/<move>-she.webp next to the app.
      If the file is there it plays instead of the drawn Hunter; if not, the drawn Hunter shows as normal. */
-  const gifFile = (key) => 'pics/' + key + '-' + (figSex() === 'f' ? 'she' : 'he') + '.webp';
+  const gifFile = (key) => { const me = (figSex() === 'f' || (typeof S !== 'undefined' && S && S.mode === 'women')) ? 'she' : 'he',   /* VALKYRIE always shows the WOMAN pics first (Darrell, 5 Dec 2026 #17) */ a = 'pics/' + key + '-' + me + '.webp', b = 'pics/' + key + '-' + (me === 'she' ? 'he' : 'she') + '.webp';
+    return noPic[a] && !noPic[b] ? b : a; };   // no picture for your Hunter? show the other one (HE or SHE) instead (#16, 2 Dec 2026)
   const gifTag = (key) => { if (!key) return ''; const file = gifFile(key);
     return noPic[file] ? '' : '<img class="pic gifpic" data-pic="' + file + '" data-gif="1" src="' + file + '" alt=""' + (picOk[file] ? '' : ' hidden') + '>'; };
   const figOrGif = (key, cls) => gifTag(key) + (key && picOk[gifFile(key)] ? '' : figMove(key, cls));   // a loaded moving picture replaces the drawn Hunter right away
@@ -3180,7 +3183,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then((l) => { F.lock = l; }).catch(() => {}); } catch (e) { /* screen may sleep */ }
     Object.assign(F, { on: true, segs, i: -1, paused: false, qname: q.name });
     /* load every moving picture of this workout in advance, so each new move shows its picture at once (no blink, 28 Nov 2026) */
-    segs.forEach((x) => { const k = figOf(x.label || ''), f = k && gifFile(k); if (!f || noPic[f] || picOk[f]) return; const im = new Image(); im.onload = () => { picOk[f] = true; }; im.onerror = () => { noPic[f] = true; }; im.src = f; });
+    segs.forEach((x) => { const k = figOf(x.label || ''), f = k && gifFile(k); if (!f || noPic[f] || picOk[f]) return; const im = new Image(); im.onload = () => { picOk[f] = true; }; im.onerror = () => { noPic[f] = true; const g = gifFile(k); if (g !== f && !noPic[g] && !picOk[g]) { const j = new Image(); j.onload = () => { picOk[g] = true; }; j.onerror = () => { noPic[g] = true; }; j.src = g; } }; im.src = f; });
     const box = document.createElement('div'); box.id = 'follow'; document.body.classList.add('f-open'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Follow along');
     document.body.appendChild(box);
     clearInterval(F.iv); F.iv = setInterval(fTick, 200);
@@ -3821,7 +3824,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 2 Dec #15</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 5 Dec #17</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
@@ -4285,12 +4288,14 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* a ChatGPT moving picture loaded: show it and hide the drawn Hunter next to it */
   document.addEventListener('load', (e) => {
     const t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset.gif) return;
-    t.hidden = false; picOk[t.dataset.pic] = true; const box = t.parentElement; if (box) box.querySelectorAll('.figanim').forEach((x) => { x.style.display = 'none'; });
+    t.hidden = false; picOk[t.dataset.pic] = true; const box = t.parentElement; if (box) box.querySelectorAll('.figanim' + (box.classList.contains('how') ? ', .move-cap, .figs' : '')).forEach((x) => { x.style.display = 'none'; });
   }, true);
   /* a missing Canva picture: hide it, remember it, and say so if there is no other guide */
   document.addEventListener('error', (e) => {
     const t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset.pic) return;
-    noPic[t.dataset.pic] = true; const how = t.closest('.how'); t.remove();
+    noPic[t.dataset.pic] = true;
+    if (t.dataset.gif) { const alt = t.dataset.pic.replace(/-(he|she)\.webp$/, (x, w) => '-' + (w === 'he' ? 'she' : 'he') + '.webp'); if (alt !== t.dataset.pic && !noPic[alt]) { t.dataset.pic = alt; t.src = alt; return; } }   // try the other Hunter's picture first (#16)
+    const how = t.closest('.how'); t.remove();
     if (how && !how.querySelector('.figs, .mytip')) how.insertAdjacentHTML('beforeend', '<div class="sub">No picture for this exercise yet.</div>');
   }, true);
 
