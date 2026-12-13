@@ -2361,6 +2361,8 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       [{ t: 158, aN: [94, 94], aF: [90, 90], lN: [140, 30], lF: [136, 26], fN: 120, fF: 120, lift: 2 }, { t: -170, aN: [-60, 100], aF: [-64, 96], lN: [90, 90], lF: [88, 88], fN: 180, fF: 180, lift: 2 }]],
     bike: ['Cycle', 'Seat at hip height. Keep a smooth steady pace with relaxed shoulders.', ['RIDE'],
       [{ t: 140, hd: 130, aN: [110, 92], aF: [106, 88], lN: [100, 20], lF: [50, -30], pr: [['wheel', -12, 25, 7], ['wheel', 22, 25, 7], ['pad', -3, 2, 3, 2]] }]],
+    sidestretch: ['Side lunge stretch', 'Feet wide, toes forward. Bend one knee and shift your hips to that side, the other leg straight. Hands on the bent knee, chest up. Switch sides.', ['HOLD'],
+      [{ t: 172, aN: [176, 176], aF: [172, 172], lN: [25, 0], lF: [-25, 0] }]],   // side lunge stretch, inner thighs (#24, 13 Dec 2026)
     stretch: ['Stretch', 'Move slowly into the stretch until you feel gentle tension, breathe, and never bounce.', ['HOLD'],
       [{ t: 172, aN: [176, 176], aF: [172, 172], lN: [3, 0], lF: [-3, 0] }]],
     quad: ['Quad stretch', 'Stand tall, hold one ankle behind you, knees together, and push your hip forward gently.', ['HOLD'],
@@ -2450,6 +2452,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     [/burpee/, 'burpee'], [/mountain climber/, 'climber'], [/jump rope|skipping/, 'rope'], [/high knees|a-skip/, 'knees'], [/jumping jack|jacks/, 'jacks'],
     [/hanging (knee|leg)/, 'hang'], [/dead hang/, 'deadhang'], [/pull-?ups?|chin-?ups?/, 'pullup'], [/\bdips?\b/, 'dip'],
     [/knee push|push-ups \(knees/, 'kneepush'], [/pike push/, 'pike'], [/push-?ups?/, 'pushup'],
+    [/side lunge stretch|groin stretch|adductor stretch/, 'sidestretch'],   // side lunge stretch (#24)
     [/side plank/, 'sideplank'], [/plank/, 'plank'], [/bulgarian|split squat/, 'split'], [/tuck jumps?/, 'tuck'], [/broad jumps?/, 'broad'], [/squat jumps?|jump squats?/, 'squatjump'], [/split jump/, 'lunge'],   // squat jumps show the jumping Hunter, not a plain squat (Nov 2026)
     [/lateral lunge/, 'skater'], [/lunge/, 'lunge'], [/thruster/, 'thruster'], [/goblet/, 'goblet'], [/back squat|barbell squat|smith machine squat|front squat/, 'backsquat'], [/wall sit/, 'wallsit'], [/chair pose/, 'chair'], [/squat/, 'squat'],
     [/single-?leg (rdl|romanian)/, 'slrdl'], [/romanian|\brdl\b|stiff/, 'rdl'], [/good morning/, 'goodmorning'], [/deadlift/, 'deadlift'],
@@ -2561,6 +2564,8 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* VALKYRIE WEEK (was Guild Week): a seven-day schedule. Day 1 is Monday and Day 7 is Sunday. */
   /* VALKYRIE rest days: a full guided stretch instead of 'Gentle stretching' (Darrell, 13 Dec 2026 #23) */
   const STRETCH = [
+    ['Standing quad stretch', '2 × 30 sec', 'AGI', 'One set per side · hold your ankle behind you, knees together'],
+    ['Side lunge stretch', '2 × 30 sec', 'AGI', 'One set per side · feet wide, bend one knee, other leg straight'],
     ['Cat-Cow Stretch', '1 × 10', 'PER', 'Slow breath cycles · round up, then arch gently'],
     ['Hip flexor stretch', '2 × 30 sec', 'AGI', 'One set per side · squeeze your glute, hips forward'],
     ['Hamstring stretch', '2 × 30 sec', 'AGI', 'One set per side · long back, reach from the hips'],
@@ -3184,7 +3189,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   }
 
   /* COOL DOWN: a guided 4-minute stretch after the workout, played in the Follow Along player */
-  const COOL = [['Slow walk or march on the spot', 60, 'Let your breathing slow down'], ['Quad stretch · left leg', 30, 'Hold your ankle behind you, knees together'], ['Quad stretch · right leg', 30, 'Hold your ankle behind you, knees together'],
+  const COOL = [['Slow walk or march on the spot', 60, 'Let your breathing slow down'], ['Quad stretch · left leg', 30, 'Hold your ankle behind you, knees together'], ['Quad stretch · right leg', 30, 'Hold your ankle behind you, knees together'], ['Side lunge stretch', 40, 'Feet wide, bend one knee, other leg straight. Switch sides halfway'],
     ['Hamstring stretch', 40, 'Straight legs, reach for your toes, no bouncing'], ['Child’s pose', 40, 'Sit back on your heels, arms long'], ['Chest and shoulder stretch', 30, 'Hands behind you, open the chest'], ['Deep breathing', 30, 'In for 4, out for 6']];
   function openCooldown() {
     stopTimer();
