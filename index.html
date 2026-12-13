@@ -3092,6 +3092,12 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   function timeline(q, r) {
     const rg = (S.mode === 'hiit' && S.hiit !== 'quick') || (S.mode === 'build' && hasCq() && !!S.cq.rg), rgTest = rg && S.hiit === 'gate';
     const segs = [], items = q.items.filter((it) => it.k !== 'run' && (r.sets[it.id] || 0) < it.s);
+    /* STRETCH FLOW like Red Gate (Darrell, 13 Dec 2026 #25, ALL modes since #26): stretches play back to back,
+       left side then right side, with no RECOVER / GET READY screens in between (they made the screen flicker).
+       Strength holds (boat, bridge, chair, crow, plank) and long flows keep their normal rests. */
+    const flowMode = !rg;
+    const isStr = (x) => !!(flowMode && x && (x.k === 't' || x.k === 'r') && /stretch|pose|cat-cow|opener|figure-?4|savasana|fold|spinal twist|seated twist|lunge twist|pigeon|low lunge|downward|warrior|triangle|child|legs up the wall|breathing|meditation|neck and shoulder|wrist warm|hip circles|butterfly|lizard|cobra|hip switches/i.test(x.n)
+      && !/walk|warm-up|entry|cool down|boat|bridge|chair|crow|plank|chaturanga|salutation|flow|yoga/i.test(x.n));
     items.forEach((it, ii) => {
       const parts = it.n.split(': '), tag = parts.length > 1 ? parts[0] : '', name0 = parts.length > 1 ? parts.slice(1).join(': ') : it.n, name = name0.charAt(0).toUpperCase() + name0.slice(1);
       const between = (/(?:rest\s+)?(\d+)\s*(sec|min)\s*(?:rest\s+)?between(?!\s+rounds)/i.exec(it.note) || []);
@@ -3136,6 +3142,9 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
           const half = Math.round(it.r / 2);
           segs.push({ t: 'work', label: 'Easy walk', tag: 'Cool down', secs: half, id: null });
           segs.push({ t: 'work', label: 'Final stretch and deep breaths', tag: 'Cool down · Last stretch', secs: it.r - half, id: it.id });
+        } else if (isStr(it)) {
+          const side = it.s === 2 && /per side|each side/i.test(it.note || '');
+          segs.push({ t: 'work', label: name + (side ? (set ? ' · right side' : ' · left side') : ''), note: it.note, tag: 'Stretch' + (setTxt && !side ? ' · ' + setTxt : ''), secs: it.r, id: it.id });
         } else if (it.k === 't') {
           segs.push({ t: 'work', label: name, tag: [tag, setTxt].filter(Boolean).join(' · '), secs: it.r, id: it.id });
           if (set < it.s - 1) segs.push({ t: 'rest', label: 'Recover', secs: between[1] ? secsOf(between[1], between[2]) : 15 });
@@ -3145,7 +3154,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
         }
       }
       const after = /rest\s+(\d+)\s*(sec|min)\s+after the/i.exec(it.note) || /rest\s+(\d+)\s*(sec|min)(?!\s*between)/i.exec(it.note || '');   // e.g. "Count your reps, then rest 1 min" (Nov 2026)
-      if (ii < items.length - 1) segs.push(it._warm ? (rg ? { t: 'rest', label: 'Water break', secs: 30, start: true } : { t: 'rest', label: 'Break', secs: 45 })   // after warm-up + stretch: a break, then the workout starts
+      if (ii < items.length - 1 && !(isStr(it) && isStr(items[ii + 1]))) segs.push(it._warm ? (rg ? { t: 'rest', label: 'Water break', secs: 30, start: true } : { t: 'rest', label: 'Break', secs: 45 })   // after warm-up + stretch: a break, then the workout starts
         : rg ? { t: 'rest', label: 'Water break', secs: 30 }   // Red Gates: 30-sec water break between circuits (the Gate Test too since 28 Nov 2026)
         : { t: 'rest', label: after ? 'Recover' : 'Get ready', secs: after ? secsOf(after[1], after[2]) : 20 });
     });
@@ -3859,7 +3868,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #24</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #26</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
