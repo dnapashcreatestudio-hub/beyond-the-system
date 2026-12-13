@@ -2549,7 +2549,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     return noPic[a] && !noPic[b] ? b : a; };   // no picture for your Hunter? show the other one (HE or SHE) instead (#16, 2 Dec 2026)
   const gifTag = (key) => { if (!key) return ''; const file = gifFile(key);
     return noPic[file] ? '' : '<img class="pic gifpic" data-pic="' + file + '" data-gif="1" src="' + file + '" alt=""' + (picOk[file] ? '' : ' hidden') + '>'; };
-  const STORY = { up: 'powerup', water: 'water', done: 'finish' };   // story moments: GET READY = power up, WATER BREAK = drink + towel, gate cleared = victory (#19)
+  const STORY = { up: 'powerup', water: 'water', done: 'finish', rest: 'breathe' };   // RECOVER and BREAK = breathing picture (#24, 13 Dec 2026) · story moments: GET READY = power up, WATER BREAK = drink + towel, gate cleared = victory (#19)
   const storyPic = (key) => key ? '<div class="fl-story">' + gifTag(key) + '</div>' : '';
   const figOrGif = (key, cls) => gifTag(key) + (key && picOk[gifFile(key)] ? '' : figMove(key, cls));   // a loaded moving picture replaces the drawn Hunter right away
   const howOpen = {};
@@ -2559,6 +2559,14 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     home: { 1: 'Shadow Sovereign Calisthenics', 2: 'Orc Warlord’s Power', 3: 'Crimson Knight’s Vanguard Strength', 4: 'Swarm King’s Cardio', 5: 'Beast King’s Fury', 6: 'The “Rise” Awakening' }
   };
   /* VALKYRIE WEEK (was Guild Week): a seven-day schedule. Day 1 is Monday and Day 7 is Sunday. */
+  /* VALKYRIE rest days: a full guided stretch instead of 'Gentle stretching' (Darrell, 13 Dec 2026 #23) */
+  const STRETCH = [
+    ['Cat-Cow Stretch', '1 × 10', 'PER', 'Slow breath cycles · round up, then arch gently'],
+    ['Hip flexor stretch', '2 × 30 sec', 'AGI', 'One set per side · squeeze your glute, hips forward'],
+    ['Hamstring stretch', '2 × 30 sec', 'AGI', 'One set per side · long back, reach from the hips'],
+    ['Figure-4 glute stretch', '2 × 30 sec', 'INT', 'One set per side · breathe out and sink deeper'],
+    ['Chest and shoulder opener', '60 sec', 'INT', 'Hands clasped behind your back, chest tall'],
+    ['Child’s Pose', '60 sec', 'PER', 'Slow, deep breaths · let your back relax']];
   const REC = [['Child’s Pose to Cobra Flow', '1 × 5', 'PER', 'Slow transitions, breathe out as you fold back'], ['90/90 Hip Switches', '1 × 8', 'AGI', 'Each side · builds deep hip socket mobility'], ['Cat-Cow Stretch', '1 × 10', 'PER', 'Slow breath cycles']];
   const GUILD = {
     1: ['Day 1 · The Valkyrie’s Charge', 'Explosive lower body power, speed and lateral agility.', [
@@ -2574,11 +2582,11 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     4: ['Day 4 · Healer’s Rest', 'Joint recovery, mobility and parasympathetic relaxation.', REC],
     5: ['Day 5 · Storm of the Valkyries', 'Relentless high-volume conditioning, muscular endurance and stamina.', [
       ['Storm circuit', '4 rounds', 'VIT', 'Do all four in a row: 1) Dumbbell Thrusters (squat to overhead press) 15 reps · 2) Mountain Climbers 20 per leg · 3) Dumbbell Romanian Deadlifts 15 reps · 4) Burpees or Push-ups 10 reps. Rest 2 full minutes only after all four.']]],
-    6: ['Day 6 · Rest / Active Recovery', 'Keep moving gently so the body repairs.', [['Easy walk', '20 min', 'VIT', 'Relaxed pace'], ['Gentle stretching', '10 min', 'PER', 'Hips, hamstrings, shoulders']]],
-    7: ['Day 7 · Rest / Active Recovery', 'Keep moving gently so the body repairs.', [['Easy walk', '20 min', 'VIT', 'Relaxed pace'], ['Gentle stretching', '10 min', 'PER', 'Hips, hamstrings, shoulders']]]
+    6: ['Day 6 · Rest / Active Recovery', 'Keep moving gently so the body repairs.', [['Easy walk', '20 min', 'VIT', 'Relaxed pace']].concat(STRETCH)],
+    7: ['Day 7 · Rest / Active Recovery', 'Keep moving gently so the body repairs.', [['Easy walk', '20 min', 'VIT', 'Relaxed pace']].concat(STRETCH)]
   };
   /* VALKYRIE WEEK on gym machines: the same week, built for a commercial gym */
-  const RECM = [['Easy walk', '20 min', 'VIT', 'Relaxed pace · treadmill or outside'], ['Gentle stretching', '10 min', 'PER', 'Hips, hamstrings, shoulders, back']];
+  const RECM = [['Easy walk', '20 min', 'VIT', 'Relaxed pace · treadmill or outside']].concat(STRETCH);
   const GUILDM = {
     1: ['Day 1 · The Valkyrie’s Charge', 'Quads, glutes, hamstrings and explosive lower body tracking, all on machines.', [
       ['Leg Press Machine', '4 × 10', 'STR', '8–10 reps · 2 reps in reserve · rest 90 sec · feet shoulder-width in the centre of the sled, lower until knees reach 90 degrees, keep your lower back on the pad'],
@@ -3198,7 +3206,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then((l) => { F.lock = l; }).catch(() => {}); } catch (e) { /* screen may sleep */ }
     Object.assign(F, { on: true, segs, i: -1, paused: false, qname: q.name });
     /* load every moving picture of this workout in advance, so each new move shows its picture at once (no blink, 28 Nov 2026) */
-    [STORY.up, STORY.water, STORY.done].map((k) => ({ label: '', _k: k })).concat(segs).forEach((x) => { const k = x._k || figOf(x.label || ''), f = k && gifFile(k); if (!f || noPic[f] || picOk[f]) return; const im = new Image(); im.onload = () => { picOk[f] = true; }; im.onerror = () => { noPic[f] = true; const g = gifFile(k); if (g !== f && !noPic[g] && !picOk[g]) { const j = new Image(); j.onload = () => { picOk[g] = true; }; j.onerror = () => { noPic[g] = true; }; j.src = g; } }; im.src = f; });
+    [STORY.up, STORY.water, STORY.done, STORY.rest].map((k) => ({ label: '', _k: k })).concat(segs).forEach((x) => { const k = x._k || figOf(x.label || ''), f = k && gifFile(k); if (!f || noPic[f] || picOk[f]) return; const im = new Image(); im.onload = () => { picOk[f] = true; }; im.onerror = () => { noPic[f] = true; const g = gifFile(k); if (g !== f && !noPic[g] && !picOk[g]) { const j = new Image(); j.onload = () => { picOk[g] = true; }; j.onerror = () => { noPic[g] = true; }; j.src = g; } }; im.src = f; });
     const box = document.createElement('div'); box.id = 'follow'; document.body.classList.add('f-open'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Follow along');
     document.body.appendChild(box);
     clearInterval(F.iv); F.iv = setInterval(fTick, 200);
@@ -3286,7 +3294,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     const steps = F.segs.filter((x) => x.t !== 'rest').length, at = F.segs.slice(0, F.i + 1).filter((x) => x.t !== 'rest').length;
     box.innerHTML = '<div class="fl' + (rest ? ' rest' : '') + '"><div class="fl-top"><span>' + esc(F.qname.toUpperCase()) + '</span><span>MOVE ' + Math.min(at + (rest ? 1 : 0), steps) + '/' + steps + ' · <span id="f-total">' + mmss(timedLeft()) + '</span> LEFT</span></div>' +
       (g.blk ? '<div class="fl-blk"><div class="fl-blk-top"><span>' + esc(g.blk.name.toUpperCase().replace(/ OF /, '/')) + '</span><span id="f-blkt">' + mmss(blockLeft()) + '</span></div><div class="fl-bar blk"><i id="f-blkbar" style="width:' + (100 - blockLeft() / g.blk.secs * 100) + '%"></i></div></div>' : '') +
-      (rest ? '<div class="fl-break">' + (isCoolSeg(n) ? 'WORKOUT DONE!<br>💧 WATER BREAK' : g.label === 'Water break' ? 'RECOVER &amp;<br>💧 WATER BREAK' : g.label === 'Get ready' ? 'GET READY' : g.label === 'Break' ? 'BREAK' : 'RECOVER') + (g.secs ? '<div class="fl-break-s">' + g.secs + ' SEC</div>' : '') + '</div>' + storyPic(g.label === 'Get ready' ? STORY.up : (g.label === 'Water break' || isCoolSeg(n)) ? STORY.water : '') : isCoolSeg(g) ? '<div class="fl-break cool">🧘 COOL DOWN</div>' : '') +   /* big COOL DOWN sign while stretching (Darrell, 29 Nov 2026) */
+      (rest ? '<div class="fl-break">' + (isCoolSeg(n) ? 'WORKOUT DONE!<br>💧 WATER BREAK' : g.label === 'Water break' ? 'RECOVER &amp;<br>💧 WATER BREAK' : g.label === 'Get ready' ? 'GET READY' : g.label === 'Break' ? 'BREAK' : 'RECOVER') + (g.secs ? '<div class="fl-break-s">' + g.secs + ' SEC</div>' : '') + '</div>' + storyPic(g.label === 'Get ready' ? STORY.up : (g.label === 'Water break' || isCoolSeg(n)) ? STORY.water : STORY.rest) : isCoolSeg(g) ? '<div class="fl-break cool">🧘 COOL DOWN</div>' : '') +   /* big COOL DOWN sign while stretching (Darrell, 29 Nov 2026) */
       '<div class="fl-phase">' + (rest ? (isCoolSeg(nextWork()) ? (g.label === 'Water break' ? 'DRINK WATER · BREATHE' : 'DONE! · GET READY TO COOL DOWN') : g.label === 'Get ready' ? 'GET READY' : g.label === 'Break' ? 'BREAK · THE WORKOUT STARTS NEXT' : g.label === 'Water break' ? 'DRINK WATER · BREATHE' : 'RECOVER') : isCoolSeg(g) ? (/last stretch/i.test(g.tag) ? 'LAST STRETCH' : 'STRETCH &amp; BREATHE') : g.pace ? (g.warm ? 'WARM-UP · ' + g.pace.toUpperCase() : g.pace.toUpperCase() + ' PACE') : g.tag === 'Stretch' ? 'STRETCH' : isLastWork(F.i) ? 'LAST EXERCISE' : g.t === 'reps' ? 'YOUR PACE' : F.cool ? 'STRETCH' : 'WORK') + (F.paused ? ' · PAUSED' : '') + '</div>' +
       (rest ? '' : g.tag ? '<div class="fl-tag">' + esc(g.tag) + '</div>' : '') +
       (rest ? '' : '<div class="fl-move">' + esc(g.label) + '</div>' + figOrGif(figOf(g.label), 'fl-fig')) + (!rest && g.note ? '<div class="fl-next">' + esc(g.note) + '</div>' : '') +
@@ -3846,7 +3854,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #22</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #24</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
