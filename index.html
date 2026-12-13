@@ -2319,6 +2319,12 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       [PZ(FRONT, { aL: [10, 6] }), PZ(FRONT, { aL: [150, 160], lL: [24, 24] })]],
     jump: ['Jump', 'Swing your arms, explode up or forward, and land softly with bent knees.', ['LOAD', 'JUMP'],
       [PZ(SQ, { aN: [-40, -30], aF: [-44, -34] }), { t: 176, aN: [170, 172], aF: [166, 168], lN: [100, 10], lF: [96, 6], lift: 10, fN: 60, fF: 60 }]],
+    tuck: ['Tuck jump', 'Jump straight up, pull both knees to your chest, and land softly on the same spot.', ['LOAD', 'JUMP'],
+      [PZ(SQ, { aN: [-40, -30], aF: [-44, -34] }), { t: 176, aN: [170, 172], aF: [166, 168], lN: [100, 10], lF: [96, 6], lift: 10, fN: 60, fF: 60 }]],
+    broad: ['Broad jump', 'Swing your arms back, jump forward as far as you can, land softly with bent knees, then walk back.', ['LOAD', 'JUMP'],
+      [PZ(SQ, { aN: [-40, -30], aF: [-44, -34] }), { t: 176, aN: [170, 172], aF: [166, 168], lN: [100, 10], lF: [96, 6], lift: 10, fN: 60, fF: 60 }]],
+    squatjump: ['Squat jump', 'Squat down, jump straight up fast, land softly and go right back into the squat.', ['LOAD', 'JUMP'],
+      [PZ(SQ, { aN: [-40, -30], aF: [-44, -34] }), { t: 176, aN: [170, 172], aF: [166, 168], lN: [100, 10], lF: [96, 6], lift: 10, fN: 60, fF: 60 }]],
     skater: ['Skater', 'Leap sideways from one leg to the other, landing softly, back leg sweeping behind.', ['LEFT', 'RIGHT'],
       [{ fv: 1, t: -20, aL: [30, 40], aR: [60, 40], lL: [20, 10], lR: [-30, -50] }, { fv: 1, t: 20, aL: [60, 40], aR: [30, 40], lL: [-30, -50], lR: [20, 10] }]],
     box: ['Shadow boxing', 'Guard up, knees soft. Throw fast straight punches and move your feet.', ['GUARD', 'PUNCH'],
@@ -2442,7 +2448,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     [/burpee/, 'burpee'], [/mountain climber/, 'climber'], [/jump rope|skipping/, 'rope'], [/high knees|a-skip/, 'knees'], [/jumping jack|jacks/, 'jacks'],
     [/hanging (knee|leg)/, 'hang'], [/dead hang/, 'deadhang'], [/pull-?ups?|chin-?ups?/, 'pullup'], [/\bdips?\b/, 'dip'],
     [/knee push|push-ups \(knees/, 'kneepush'], [/pike push/, 'pike'], [/push-?ups?/, 'pushup'],
-    [/side plank/, 'sideplank'], [/plank/, 'plank'], [/bulgarian|split squat/, 'split'], [/squat jumps?|jump squats?|tuck jumps?|broad jumps?/, 'jump'], [/split jump/, 'lunge'],   // squat jumps show the jumping Hunter, not a plain squat (Nov 2026)
+    [/side plank/, 'sideplank'], [/plank/, 'plank'], [/bulgarian|split squat/, 'split'], [/tuck jumps?/, 'tuck'], [/broad jumps?/, 'broad'], [/squat jumps?|jump squats?/, 'squatjump'], [/split jump/, 'lunge'],   // squat jumps show the jumping Hunter, not a plain squat (Nov 2026)
     [/lateral lunge/, 'skater'], [/lunge/, 'lunge'], [/thruster/, 'thruster'], [/goblet/, 'goblet'], [/back squat|barbell squat|smith machine squat|front squat/, 'backsquat'], [/wall sit/, 'wallsit'], [/chair pose/, 'chair'], [/squat/, 'squat'],
     [/single-?leg (rdl|romanian)/, 'slrdl'], [/romanian|\brdl\b|stiff/, 'rdl'], [/good morning/, 'goodmorning'], [/deadlift/, 'deadlift'],
     [/incline (dumbbell|barbell)? ?press|incline press/, 'incline'], [/floor press|bench press|chest press/, 'bench'], [/\bfly\b|pec deck/, 'fly'],
@@ -3837,7 +3843,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #20</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #21</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
@@ -4316,7 +4322,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     noPic[t.dataset.pic] = true;
     if (t.dataset.gif) { const alt = t.dataset.pic.replace(/-(he|she)\.webp$/, (x, w) => '-' + (w === 'he' ? 'she' : 'he') + '.webp'); if (alt !== t.dataset.pic && !noPic[alt]) { t.dataset.pic = alt; t.src = alt; return; } }   // try the other Hunter's picture first (#16)
     const how = t.closest('.how'); t.remove();
-    if (how && !how.querySelector('.figs, .mytip')) how.insertAdjacentHTML('beforeend', '<div class="sub">No picture for this exercise yet.</div>');
+    if (how && !how.querySelector('.figs, .mytip, img.gifpic')) how.insertAdjacentHTML('beforeend', '<div class="sub">No picture for this exercise yet.</div>');
   }, true);
 
   /* remember which machine zones are open, because the screen redraws after every tap */
