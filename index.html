@@ -3837,7 +3837,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 9 Dec #19</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #20</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
@@ -4231,7 +4231,13 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     if (a === 'rgp-stop') { if (!rgpStop) { rgpStop = true; show(); return; } rgpStop = false; S.rgp = null; save(); say('[RED GATE PROGRAM] Program ended. You can start again any time.'); show(); return; }
     if (a === 'setup') { openSetup(true); return; }
     if (a === 'sharecard') { openShareCard(); return; }
-    if (a === 'how') { howOpen[id] = !howOpen[id]; show(); return; }
+    if (a === 'how') { if (howOpen[id]) { howOpen[id] = false; show(); return; }   /* HOW FLASH FIX (#20, 13 Dec 2026): load the moving picture FIRST, then open, so the drawn Hunter never pops in and out */
+      const q = todayQuest(S.mode), it = q.items.filter((x) => x.id === id)[0], k = it && figOf(it.n); let opened = false;
+      const open = () => { if (opened) return; opened = true; howOpen[id] = true; show(); };
+      const f = k && gifFile(k); if (!f || noPic[f] || picOk[f]) { open(); return; }
+      const im = new Image(); im.onload = () => { picOk[f] = true; open(); };
+      im.onerror = () => { noPic[f] = true; const g = gifFile(k); if (g === f || noPic[g] || picOk[g]) { open(); return; } const j = new Image(); j.onload = () => { picOk[g] = true; open(); }; j.onerror = () => { noPic[g] = true; open(); }; j.src = g; };
+      im.src = f; setTimeout(open, 2500); return; }
     if (a === 'dist') { S.dist = id; save(); show(); return; }
     if (a === 'mach') {
       const list = S.extra[dkey()] = S.extra[dkey()] || [], i = list.indexOf(id);
