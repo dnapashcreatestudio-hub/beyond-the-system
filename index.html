@@ -2415,6 +2415,8 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       [{ t: -90, hd: -90, aN: [86, 90], aF: [88, 92], lN: [180, 180], lF: [178, 178], fN: 270, fF: 270, pr: [['wall', 3]] }]],
     butterfly: ['Reclined butterfly', 'Lie on your back, soles of your feet together, knees falling open. Arms relaxed.', ['REST'],
       [{ t: -90, hd: -90, aN: [86, 90], aF: [88, 92], lN: [125, -45], lF: [118, -40], fN: 120, fF: 120 }]],
+    hip90: ['90/90 hip switches', 'Sit tall, hands on the floor behind you, both knees bent at 90 degrees. Lift both knees and let them fall to the other side, slow and smooth.', ['SWITCH'],
+      [{ t: -90, hd: -90, aN: [86, 90], aF: [88, 92], lN: [125, -45], lF: [118, -40], fN: 120, fF: 120 }]],   // 90/90 hip switches, Valkyrie Healer’s Rest (#22, 13 Dec 2026)
     figure4: ['Figure-4 stretch', 'Lie on your back, ankle across the opposite knee. Pull the bottom thigh in gently.', ['HOLD'],
       [{ t: -90, hd: -90, aN: [160, 40], aF: [156, 36], lN: [150, 90], lF: [178, 92], fN: 180, fF: 180 }]],
     thread: ['Thread the needle', 'On all fours, slide one arm under your body and rest your shoulder down. Breathe into your upper back.', ['HOLD'],
@@ -2468,6 +2470,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     [/sun salutation/, 'sunsal'], [/cat-?cow/, 'cat'], [/child.s pose/, 'child'], [/downward/, 'dog'], [/cobra/, 'cobra'], [/low lunge/, 'lowlunge'], [/king pigeon/, 'pigeon'], [/pigeon/, 'pigeon'],
     [/savasana|corpse/, 'savasana'], [/tree pose/, 'tree'], [/warrior/, 'warrior'], [/triangle/, 'triangle'], [/boat pose/, 'boat'], [/crow pose|bakasana/, 'crow'],
     [/seated forward fold|paschimottanasana|seated twist/, 'seatfold'], [/forward fold|wide-legged/, 'fold'], [/spinal twist|supine twist/, 'twistlie'], [/happy baby/, 'happy'],
+    [/90\/90/, 'hip90'],   // 90/90 hip switches (#22)
     [/legs.up.the.wall/, 'wallegs'], [/butterfly/, 'butterfly'], [/figure-?4/, 'figure4'], [/thread the needle/, 'thread'], [/lizard/, 'lizard'], [/dance/, 'dancer'],
     [/headstand|forearm balance/, 'headstand'], [/dolphin/, 'dolphin'], [/hip circles/, 'fours'], [/knees-to-chest/, 'kneechest'],
     [/hamstring walkout|walkout/, 'walkout'], [/world.s greatest/, 'worlds'], [/hamstring stretch/, 'hamstring'], [/hip flexor/, 'hipflex'], [/quad stretch/, 'quad'], [/chest (and shoulder )?(opener|stretch)/, 'chest'],
@@ -3843,7 +3846,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #21</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #22</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
