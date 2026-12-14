@@ -11,6 +11,8 @@
   <meta name="application-name" content="Beyond">
   <meta name="apple-mobile-web-app-title" content="Beyond">
   <meta name="theme-color" content="#02040c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
   <style>
 /* =====================================================
    SYSTEM MENU STYLES
@@ -4061,7 +4063,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #37</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 14 Dec #38</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
@@ -5112,6 +5114,12 @@ function openWelcome(again) {
   if (!$('#message').textContent) say('[Daily Quest: ' + MODES[S.mode][0] + ' has arrived.]');
 })();
 
+</script>
+<script>
+/* INSTALL + OFFLINE: register the service worker (only works online at https, not from a file) */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
 </script>
 </body>
 
