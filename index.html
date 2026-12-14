@@ -3283,10 +3283,10 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
        every move once, back to back, then ONE RECOVER, next round. A workout gets 2–3 breaks, not one after every set.
        GYM (weights need rest), YOGA and RED GATE keep their own way. */
     const heavyQ = q.items.some((x) => /barbell|cable|machine|smith|leg press|leg extension|leg curl|pulldown|pull-down|deadlift|bench press|back squat|front squat|hip thrust|chest press|pushdown|ez[- ]bar|trap bar|weighted/i.test(x.n));   // the most-logged heavy gym lifts (StrengthLog top 10) (#30)
-    const circuitMode = !rg && ['home', 'women', 'train', 'named', 'job'].indexOf(S.mode) >= 0 && !(S.mode === 'women' && (S.goal === 'guildm' || S.equip === 'gym'))
+    const circuitMode = !rg && ['home', 'women', 'train', 'named', 'job', 'plan60'].indexOf(S.mode) >= 0 && !(S.mode === 'women' && (S.goal === 'guildm' || S.equip === 'gym'))
       && !heavyQ;   // the most-logged heavy gym lifts (StrengthLog top 10: bench, squat, deadlift, pulldown, press, row, leg press, leg extension, hip thrust…) (#30)   // any heavy gym lift in the quest (Hunter Quest C/B-Rank…) = normal sets with rest, like the gym
     const partsOf = (x) => { const p = x.n.split(': '), n0 = p.length > 1 ? p.slice(1).join(': ') : x.n; return [p.length > 1 ? p[0] : '', n0.charAt(0).toUpperCase() + n0.slice(1)]; };
-    const isMain = (x) => circuitMode && x.s > 1 && (x.k === 'b' || x.k === 'w' || x.k === 't') && !isStr(x) && !/^(entry|cool down)$/i.test(partsOf(x)[0]) && !/gentle warm-up|\bwalk\b|\brun\b|\bjog\b|\bride\b|cycle|rowing machine|treadmill/i.test(x.n);   // cardio pieces stay on their own
+    const isMain = (x) => circuitMode && x.s > 1 && (x.k === 'b' || x.k === 'w' || x.k === 't') && !isStr(x) && !/^(entry|cool down)$/i.test(partsOf(x)[0]) && !/gentle warm-up|\bwalk\b|\brun\b|\bjog\b|\bride\b|\bcycle\b|cycling|rowing machine|treadmill/i.test(x.n);   // 'bicycle crunches' is NOT cardio (#37)   // cardio pieces stay on their own
     /* RED GATE WAVES (Darrell, 13 Dec 2026 #31): the moves of one wave take turns (squats, bridges, squats, bridges…) with NO break,
        then ONE water break before the next wave. Before, every set had its own break (Safe Zone had 16). */
     const waveOf = (x) => (rg && x.s > 1 && x.k !== 'r' && /^wave \d+/i.test(partsOf(x)[0]) ? partsOf(x)[0].toLowerCase() : '');
@@ -4061,7 +4061,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #36</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #37</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
