@@ -3925,6 +3925,12 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     if (S.mode === 'build' && !hasCq()) return h + vBuild();
     h += '<div class="sub" style="padding:0 12px 4px">ROUTINE · ' + esc(routineName()) + '</div>';
     h += '<p class="quest-intro">[Daily Quest: <b>' + MODES[S.mode][0] + ' · ' + esc(q.name) + '</b> has arrived.]</p>';
+    if (/rest day|rest \/ active recovery|healer.s rest|sanctuary/i.test(q.name)) {   // REST DAY NOTE so nobody wonders where the weights went (Darrell, 13 Dec 2026 #34)
+      const sch = MODES[S.mode] && MODES[S.mode][1], DN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      let nx = '';
+      if (sch) for (let k = 1; k < 7; k++) { const d = (new Date().getDay() + k) % 7; if (sch[d] && !/rest/i.test(sch[d][0])) { nx = ' Next training: <b>' + DN[d] + ' · ' + esc(sch[d][0]) + '</b>.'; break; } }
+      h += '<p class="sub">[REST DAY] No heavy training today. Muscles grow while you rest: an easy walk and a guided stretch.' + (nx || ' Training comes back tomorrow.') + '</p>';
+    }
     if (!(S.mode === 'hiit' && S.hiit === 'quick') && S.lastDone !== dkey()) h += '<div class="btn-row"><button data-a="quickgate">⚡ SHORT ON TIME? QUICK GATE · 15 MIN</button></div>';
     if (q.items.some((it) => it.k !== 'run' && (r.sets[it.id] || 0) < it.s)) h += '<div class="btn-row"><button class="go follow-btn" data-a="follow">▶ FOLLOW ALONG</button></div><p class="sub" style="text-align:center;margin:4px 0 10px">One timer runs the whole workout for you. Sets are logged as you go.</p>';
     if (T.kind) {
@@ -4047,7 +4053,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #33</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #34</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
