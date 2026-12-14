@@ -3319,12 +3319,22 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     /* YOGA: no break after every hold — only 3 short breaks, at 1/4, 1/2 and 3/4 of the session (Darrell, 13 Dec 2026 #32).
        A break never splits one pose (left/right or its sets) and never sits right before the final rest. */
     if (S.mode === 'yoga' && segs.length) {
-      const work = segs.filter((x) => x.t !== 'rest'), est = (x) => x.secs || 30, total = work.reduce((a, x) => a + est(x), 0) - (/savasana|legs.up|corpse/i.test(work[work.length - 1].label) ? est(work[work.length - 1]) : 0), marks = [0.25, 0.5, 0.75].map((f) => f * total);
-      const out = []; let acc = 0, k = 0;
-      work.forEach((x, i) => {
-        out.push(x); acc += est(x);
-        if (k < 3 && acc >= marks[k] && i < work.length - 1 && !/ · right side/i.test(work[i + 1].label) && work[i + 1].label !== x.label && !/savasana|legs.up|corpse/i.test(work[i + 1].label)) { out.push({ t: 'rest', label: 'Recover', secs: 20 }); k++; while (k < 3 && acc >= marks[k]) k++; }
+      /* #33: a break comes right AFTER the hard flows (sun salutations, plank to chaturanga) — Darrell's screenshots;
+         any quarter mark with no hard flow nearby gets a break by time, like before. */
+      const work = segs.filter((x) => x.t !== 'rest'), est = (x) => x.secs || 30;
+      const total = work.reduce((a, x) => a + est(x), 0) - (/savasana|legs.up|corpse/i.test(work[work.length - 1].label) ? est(work[work.length - 1]) : 0);
+      const ok = (i) => i < work.length - 1 && !/ · right side/i.test(work[i + 1].label) && work[i + 1].label !== work[i].label && !/savasana|legs.up|corpse/i.test(work[i + 1].label);
+      const endAt = []; work.reduce((a, x, i) => (endAt[i] = a + est(x)), 0);
+      const brk = new Set();
+      work.forEach((x, i) => { if (/salutation|chaturanga/i.test(x.label) && ok(i)) brk.add(i); });
+      [0.25, 0.5, 0.75].forEach((f) => {
+        const m = f * total;
+        if ([...brk].some((i) => Math.abs(endAt[i] - m) <= total * 0.15)) return;   // a hard-flow break is already close to this mark
+        let i = work.findIndex((x, k) => endAt[k] >= m && ok(k) && !brk.has(k));
+        if (i < 0) for (let k = work.length - 1; k >= 0; k--) if (endAt[k] < m && ok(k) && !brk.has(k)) { i = k; break; }   // near the end: take the last good spot before it
+        if (i >= 0) brk.add(i);
       });
+      const out = []; work.forEach((x, i) => { out.push(x); if (brk.has(i)) out.push({ t: 'rest', label: 'Recover', secs: 20 }); });
       segs.length = 0; out.forEach((x) => segs.push(x));
     }
     return segs.length ? [{ t: 'rest', label: 'Get ready', secs: 10 }].concat(segs) : [];
@@ -4037,7 +4047,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #32</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #33</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
