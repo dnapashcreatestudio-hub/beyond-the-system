@@ -1079,8 +1079,8 @@ button.danger { border-color: var(--red); color: #ffb0b0; }
      Each exercise: [name, sets, reps or seconds, stat, kind]
      kind: w = weighted, b = bodyweight, t = timed (the number is seconds) */
   const GYM = {
-    1: ['PUSH', [['Bench press', 4, 6, 'STR', 'w'], ['Incline dumbbell press', 3, 10, 'STR', 'w'], ['Overhead press', 3, 8, 'STR', 'w'], ['Lateral raise', 3, 12, 'AGI', 'w'], ['Triceps pushdown', 3, 12, 'STR', 'w']]],
-    2: ['PULL', [['Deadlift', 3, 5, 'STR', 'w'], ['Pull-up', 3, 8, 'AGI', 'b'], ['Lat pulldown', 3, 10, 'STR', 'w'], ['Seated cable row', 3, 10, 'STR', 'w'], ['Dumbbell curl', 3, 12, 'STR', 'w']]],
+    1: ['PUSH', [['Bench press', 4, 6, 'STR', 'w'], ['Incline dumbbell press', 3, 10, 'STR', 'w'], ['Overhead press', 3, 8, 'STR', 'w'], ['Lateral raise', 3, 12, 'AGI', 'w'], ['Weighted dips', 3, 8, 'STR', 'w', 'Dip belt or a dumbbell between your feet · new to dips? Do them with no weight first'], ['Triceps pushdown', 3, 12, 'STR', 'w']]],
+    2: ['PULL', [['Deadlift', 3, 5, 'STR', 'w'], ['Weighted pull-up', 3, 6, 'AGI', 'w', 'Dip belt or a dumbbell between your feet · can’t do 8 clean pull-ups yet? Do them with no weight'], ['Lat pulldown', 3, 10, 'STR', 'w'], ['Seated cable row', 3, 10, 'STR', 'w'], ['Dumbbell curl', 3, 12, 'STR', 'w']]],
     3: ['LEGS', [['Back squat', 4, 6, 'VIT', 'w'], ['Romanian deadlift', 3, 8, 'VIT', 'w'], ['Leg press', 3, 10, 'VIT', 'w'], ['Leg curl', 3, 12, 'VIT', 'w'], ['Calf raise', 4, 15, 'AGI', 'b']]],
     4: ['UPPER BODY', [['Barbell row', 3, 8, 'STR', 'w'], ['Dumbbell bench press', 3, 10, 'STR', 'w'], ['Pull-up', 3, 8, 'AGI', 'b'], ['Dumbbell shoulder press', 3, 10, 'STR', 'w'], ['Hanging knee raise', 3, 12, 'PER', 'b']]],
     5: ['FULL BODY', [['Back squat', 3, 5, 'VIT', 'w'], ['Bench press', 3, 5, 'STR', 'w'], ['Barbell row', 3, 8, 'STR', 'w'], ['Overhead press', 3, 8, 'STR', 'w'], ['Plank', 3, 45, 'PER', 't']]],
@@ -2550,10 +2550,13 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     goodreach: ['Good morning + reach', 'Reach both arms up. Soft knees, flat back, hinge forward from your hips, then rise and reach again.', ['REACH'], FIGS.goodmorning[3]],
     lungetwist: ['Reverse lunge + twist', 'Step one foot back into a lunge and twist your chest toward the front knee. Stand up and switch legs.', ['TWIST'], FIGS.lunge[3]],
     hiprot: ['Hip rotations', 'Stand on one leg. Lift the other knee up, open it out to the side like a gate and lower it. Switch legs.', ['OPEN'], FIGS.knees[3]],
+    wdip: ['Weighted dips', 'Dip belt with a plate. Arms straight on the bars, lean a little forward, lower until your upper arms are level, then press up.', ['DIP'], FIGS.dip[3]],
+    wpullup: ['Weighted pull-up', 'Dip belt with a plate. Hang with long arms, pull until your chin is over the bar, lower slowly.', ['PULL'], FIGS.pullup[3]],
     pikeleg: ['Pike + leg extension', 'Downward dog with hips high. Lift one leg straight up behind you, lower it, then the other leg.', ['LIFT'], FIGS.dog[3]]
   });
   /* which picture for which exercise: first match wins */
   const FIG_RULES = [
+    [/weighted dips?/, 'wdip'], [/weighted pull-?ups?/, 'wpullup'],   // Iron Dungeon weighted moves with the dip belt (#36)
     [/hip shift/, 'hipshift'], [/inner thigh stretch \+ rotation/, 'thighrot'], [/quad stretch \+ hinge/, 'quadhinge'], [/good morning \+ reach/, 'goodreach'],
     [/reverse lunge \+ twist/, 'lungetwist'], [/hip rotations/, 'hiprot'], [/pike \+ leg/, 'pikeleg'], [/inchworm/, 'walkout'], [/runner stretch/, 'worlds'],
     [/hip flexor stretch \+ reach/, 'hipflex'],   // Full Body Recovery moves (#29) — kept FIRST so they beat squat / lunge / good morning
@@ -3279,7 +3282,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     /* CIRCUITS like Red Gate (Darrell, 13 Dec 2026 #30): in bodyweight / home modes, moves with several sets play as ROUNDS —
        every move once, back to back, then ONE RECOVER, next round. A workout gets 2–3 breaks, not one after every set.
        GYM (weights need rest), YOGA and RED GATE keep their own way. */
-    const heavyQ = q.items.some((x) => /barbell|cable|machine|smith|leg press|leg extension|leg curl|pulldown|pull-down|deadlift|bench press|back squat|front squat|hip thrust|chest press|pushdown|ez[- ]bar|trap bar/i.test(x.n));   // the most-logged heavy gym lifts (StrengthLog top 10) (#30)
+    const heavyQ = q.items.some((x) => /barbell|cable|machine|smith|leg press|leg extension|leg curl|pulldown|pull-down|deadlift|bench press|back squat|front squat|hip thrust|chest press|pushdown|ez[- ]bar|trap bar|weighted/i.test(x.n));   // the most-logged heavy gym lifts (StrengthLog top 10) (#30)
     const circuitMode = !rg && ['home', 'women', 'train', 'named', 'job'].indexOf(S.mode) >= 0 && !(S.mode === 'women' && (S.goal === 'guildm' || S.equip === 'gym'))
       && !heavyQ;   // the most-logged heavy gym lifts (StrengthLog top 10: bench, squat, deadlift, pulldown, press, row, leg press, leg extension, hip thrust…) (#30)   // any heavy gym lift in the quest (Hunter Quest C/B-Rank…) = normal sets with rest, like the gym
     const partsOf = (x) => { const p = x.n.split(': '), n0 = p.length > 1 ? p.slice(1).join(': ') : x.n; return [p.length > 1 ? p[0] : '', n0.charAt(0).toUpperCase() + n0.slice(1)]; };
@@ -4058,7 +4061,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #35</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #36</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
