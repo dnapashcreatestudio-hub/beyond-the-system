@@ -3192,7 +3192,8 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     ['Triangle pose · left', 25, 'Long legs, reach down and up'], ['Triangle pose · right', 25, 'Long legs, reach down and up'],
     ['Chair pose', 30, 'Sit back, arms up, weight in your heels'], ['Tree pose · left', 30, 'Foot on calf or thigh, never on the knee'], ['Tree pose · right', 30, 'Foot on calf or thigh, never on the knee']];   // 5-min STANDING YOGA flow before the workout, short holds to stay warm (Darrell, 28 Nov 2026)
   function timeline(q, r) {
-    const rg = (S.mode === 'hiit' && S.hiit !== 'quick') || (S.mode === 'build' && hasCq() && !!S.cq.rg), rgTest = rg && S.hiit === 'gate';
+    const rg = (S.mode === 'hiit' && S.hiit !== 'quick') || (S.mode === 'build' && hasCq() && !!S.cq.rg)
+      || (S.mode === 'plan60' && q.items.some((x) => /^entry: warm-up/i.test(x.n))), rgTest = rg && S.hiit === 'gate';   // Ascension days that use a Red Gate run like a Red Gate (#31)
     const segs = [], items = q.items.filter((it) => it.k !== 'run' && (r.sets[it.id] || 0) < it.s);
     /* STRETCH FLOW like Red Gate (Darrell, 13 Dec 2026 #25, ALL modes since #26): stretches play back to back,
        left side then right side, with no RECOVER / GET READY screens in between (they made the screen flicker).
@@ -3282,7 +3283,24 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       && !q.items.some((x) => /barbell|cable|machine|smith|leg press|leg extension|leg curl|pulldown|pull-down|deadlift|bench press|back squat|front squat|hip thrust|chest press|pushdown|ez[- ]bar|trap bar/i.test(x.n));   // the most-logged heavy gym lifts (StrengthLog top 10: bench, squat, deadlift, pulldown, press, row, leg press, leg extension, hip thrust…) (#30)   // any heavy gym lift in the quest (Hunter Quest C/B-Rank…) = normal sets with rest, like the gym
     const partsOf = (x) => { const p = x.n.split(': '), n0 = p.length > 1 ? p.slice(1).join(': ') : x.n; return [p.length > 1 ? p[0] : '', n0.charAt(0).toUpperCase() + n0.slice(1)]; };
     const isMain = (x) => circuitMode && x.s > 1 && (x.k === 'b' || x.k === 'w' || x.k === 't') && !isStr(x) && !/^(entry|cool down)$/i.test(partsOf(x)[0]) && !/gentle warm-up|\bwalk\b|\brun\b|\bjog\b|\bride\b|cycle|rowing machine|treadmill/i.test(x.n);   // cardio pieces stay on their own
+    /* RED GATE WAVES (Darrell, 13 Dec 2026 #31): the moves of one wave take turns (squats, bridges, squats, bridges…) with NO break,
+       then ONE water break before the next wave. Before, every set had its own break (Safe Zone had 16). */
+    const waveOf = (x) => (rg && x.s > 1 && x.k !== 'r' && /^wave \d+/i.test(partsOf(x)[0]) ? partsOf(x)[0].toLowerCase() : '');
     for (let ii = 0; ii < items.length;) {
+      const wv = waveOf(items[ii]);
+      if (wv) {
+        let w = ii; while (w < items.length && waveOf(items[w]) === wv) w++;
+        if (w - ii >= 2) {
+          const blk = items.slice(ii, w), left = blk.map((x) => x.s - (r.sets[x.id] || 0)), rounds = Math.max.apply(null, left);
+          for (let rd = 0; rd < rounds; rd++) blk.forEach((x, bi) => {
+            if (rd >= left[bi]) return;
+            const pn = partsOf(x), side = x.s === 2 && /per side|per leg/i.test(x.note || ''), tg = [pn[0], side ? (rd ? 'Right side' : 'Left side') : 'Round ' + (rd + 1) + ' of ' + rounds].join(' · ');
+            segs.push(x.k === 't' ? { t: 'work', label: pn[1], note: x.note, tag: tg, secs: x.r, id: x.id } : { t: 'reps', label: pn[1], note: x.note, tag: tg, reps: x.r, id: x.id });
+          });
+          if (w < items.length) segs.push({ t: 'rest', label: 'Water break', secs: 30 });
+          ii = w; continue;
+        }
+      }
       let j = ii; while (j < items.length && isMain(items[j])) j++;
       if (j - ii >= 2) {
         const blk = items.slice(ii, j), left = blk.map((x) => x.s - (r.sets[x.id] || 0)), rounds = Math.max.apply(null, left);
@@ -4008,7 +4026,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #30</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #31</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
