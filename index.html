@@ -3130,6 +3130,11 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       const between = (/(?:rest\s+)?(\d+)\s*(sec|min)\s*(?:rest\s+)?between(?!\s+rounds)/i.exec(it.note) || []);
       for (let set = r.sets[it.id] || 0; set < it.s; set++) {
         const setTxt = it.s > 1 ? (it.k === 'r' ? 'Round ' : 'Set ') + (set + 1) + ' of ' + it.s : '';
+        if (isStr(it) && it.k === 'r') {
+          /* a stretch counted in slow rounds (Cat-Cow '8 rounds'): ONE timed stretch, ~7 sec a round, no RECOVER between rounds (Darrell, 13 Dec 2026 #28) */
+          if (set === (r.sets[it.id] || 0)) segs.push({ t: 'work', label: name, note: it.note, tag: 'Stretch · ' + (it.s - set) + ' slow rounds', secs: Math.max(30, Math.round((it.s - set) * 7 / 5) * 5), id: it.id, all: true });
+          continue;
+        }
         if (it.k === 'r') {
           const m = /^(.*?)\s*\((\d+)\s*sec each(?:,\s*(?:then\s+)?(\d+)\s*sec rest|,\s*(no) rest)?\)/i.exec(name), list = (m ? m[1] : name).split(/,\s*/).filter(Boolean);
           /* RED GATE CIRCUITS like the warm-up: round 1 slow, round 2 medium, round 3 MAX with 1-2 extra moves (Darrell, 28 Nov 2026) */
@@ -3145,7 +3150,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
           });
           if (blk) blk.secs = segs.filter((x) => x.blk === blk).reduce((a, x) => a + (x.secs || 0), 0);
           else segs.push({ t: 'reps', label: name, tag: setTxt, id: it.id });
-          if (set < it.s - 1) { const rb = /rest\s+(\d+)\s*(sec|min)\s+between rounds/i.exec(it.note); segs.push(rg ? { t: 'rest', label: 'Water break', secs: 30 } : { t: 'rest', label: 'Recover', secs: rb ? secsOf(rb[1], rb[2]) : 60 }); }   // 1 min recovery before the next round (Darrell, Nov 2026)
+          if (set < it.s - 1) { const rb = /rest\s+(\d+)\s*(sec|min)\s+between rounds/i.exec(it.note); segs.push(rg ? { t: 'rest', label: 'Water break', secs: 30 } : { t: 'rest', label: 'Recover', secs: rb ? secsOf(rb[1], rb[2]) : S.mode === 'yoga' ? 15 : 60 }); }   // yoga rounds (sun salutations): 15-sec breath, not 1 min (#28)   // 1 min recovery before the next round (Darrell, Nov 2026)
         } else if (rg && it.k === 't' && /^entry$/i.test(tag) && it.s === 1) {
           /* RED GATE WARM-UP: 3 rounds of the same 6 moves (30 sec each), faster every round, a short water break between rounds, then a 5-min stretch */
           RG_PACE.forEach((pace, pi) => {
@@ -3313,7 +3318,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     if (!g.id) return;
     const q = todayQuest(S.mode), it = q.items.filter((x) => x.id === g.id)[0];
     if (!it || (rec(q).sets[g.id] || 0) >= it.s) return;
-    logSet(g.id, true);
+    for (let k = g.all ? it.s - (rec(q).sets[g.id] || 0) : 1; k > 0; k--) logSet(g.id, true);   // g.all = one segment counts every round (#28)
     if (rec(todayQuest(S.mode)).complete) fDone();   // show the victory picture; CONTINUE closes it (#19)
   }
   function fTick() {
@@ -3899,7 +3904,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #27</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #28</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
