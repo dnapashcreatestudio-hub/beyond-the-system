@@ -337,7 +337,7 @@ body.f-open { overflow: hidden; }
 .fl.rest .fl-phase { margin-top: 6px; }
 .fl-small { max-width: 110px; margin: 0 auto 6px; opacity: .75; }
 .fl-story { max-width: 260px; margin: 6px auto 0; }
-.fl-story .gifpic { max-width: 100%; max-height: 190px; width: auto; margin: 0 auto; }   /* story moments: power up, water break, finish (9 Dec 2026 #19) */
+.fl-story .gifpic { max-width: 100%; max-height: 190px; width: auto; height: auto; margin: 0 auto; }   /* story moments: power up, water break, finish (9 Dec 2026 #19) */
 .fl-done { display: grid; gap: 10px; justify-items: center; text-align: center; }
 .fl-done .go { min-height: 48px; min-width: 200px; }
 .fl-small * { max-width: 100%; }
@@ -2668,7 +2668,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   const gifFile = (key) => { const me = (figSex() === 'f' || (typeof S !== 'undefined' && S && S.mode === 'women')) ? 'she' : 'he',   /* VALKYRIE always shows the WOMAN pics first (Darrell, 5 Dec 2026 #17) */ a = 'pics/' + key + '-' + me + '.webp', b = 'pics/' + key + '-' + (me === 'she' ? 'he' : 'she') + '.webp';
     return noPic[a] && !noPic[b] ? b : a; };   // no picture for your Hunter? show the other one (HE or SHE) instead (#16, 2 Dec 2026)
   const gifTag = (key) => { if (!key) return ''; const file = gifFile(key);
-    return noPic[file] ? '' : '<img class="pic gifpic" data-pic="' + file + '" data-gif="1" src="' + file + '" alt=""' + (picOk[file] ? '' : ' hidden') + '>'; };
+    return noPic[file] ? '' : '<img class="pic gifpic" data-pic="' + file + '" data-gif="1" src="' + file + '" width="800" height="600" decoding="sync" alt=""' + (picOk[file] ? '' : ' hidden') + '>'; };
   const STORY = { up: 'powerup', water: 'water', done: 'finish', rest: 'water' };   // RECOVER and BREAK = the towel guy / water picture (Darrell, #29, 13 Dec 2026) · story moments: GET READY = power up, WATER BREAK = drink + towel, gate cleared = victory (#19)
   const storyPic = (key) => key ? '<div class="fl-story">' + gifTag(key) + '</div>' : '';
   const figOrGif = (key, cls) => gifTag(key) + (key && picOk[gifFile(key)] ? '' : figMove(key, cls));   // a loaded moving picture replaces the drawn Hunter right away
@@ -4074,7 +4074,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 14 Dec #39</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 14 Dec #40</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
