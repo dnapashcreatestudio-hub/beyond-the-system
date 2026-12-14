@@ -3200,15 +3200,16 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     const flowMode = !rg;
     const isStr = (x) => !!(flowMode && x && (x.k === 't' || x.k === 'r') && /stretch|pose|cat-cow|opener|figure-?4|savasana|fold|spinal twist|seated twist|lunge twist|pigeon|low lunge|downward|warrior|triangle|child|legs up the wall|breathing|meditation|neck and shoulder|wrist warm|hip circles|butterfly|lizard|cobra|hip switches/i.test(x.n)
       && !/walk|warm-up|entry|cool down|boat|bridge|chair|crow|plank|chaturanga|salutation|flow|yoga/i.test(x.n)
-      || flowMode && x && (x.k === 't' || x.k === 'r') && /thread the needle|happy baby|child.s pose to cobra|^round \d: /i.test(x.n));
-    items.forEach((it, ii) => {
+      || flowMode && x && (x.k === 't' || x.k === 'r') && /thread the needle|happy baby|child.s pose to cobra|^round \d: /i.test(x.n)
+      || flowMode && x && x.k === 'r' && S.mode === 'yoga');   // yoga flows counted in rounds (sun salutations, chaturanga) = one smooth 40-sec flow (#30)
+    const handle = (it, ii) => {
       const parts = it.n.split(': '), tag = parts.length > 1 ? parts[0] : '', name0 = parts.length > 1 ? parts.slice(1).join(': ') : it.n, name = name0.charAt(0).toUpperCase() + name0.slice(1);
       const between = (/(?:rest\s+)?(\d+)\s*(sec|min)\s*(?:rest\s+)?between(?!\s+rounds)/i.exec(it.note) || []);
       for (let set = r.sets[it.id] || 0; set < it.s; set++) {
         const setTxt = it.s > 1 ? (it.k === 'r' ? 'Round ' : 'Set ') + (set + 1) + ' of ' + it.s : '';
         if (isStr(it) && it.k === 'r') {
           /* a stretch counted in slow rounds (Cat-Cow '8 rounds'): ONE timed stretch, ~7 sec a round, no RECOVER between rounds (Darrell, 13 Dec 2026 #28) */
-          if (set === (r.sets[it.id] || 0)) segs.push({ t: 'work', label: name, note: it.note, tag: 'Stretch · ' + (it.s - set) + ' slow rounds', secs: S.mode !== 'yoga' ? 30 : Math.max(30, Math.round((it.s - set) * 7 / 5) * 5), id: it.id, all: true });
+          if (set === (r.sets[it.id] || 0)) segs.push({ t: 'work', label: name, note: it.note, tag: S.mode === 'yoga' ? 'Flow' : 'Stretch', secs: S.mode !== 'yoga' ? 30 : 40, id: it.id, all: true });   // Darrell: 'more like once, 30 or 40 secs' (#30)
           continue;
         }
         if (it.k === 'r') {
@@ -3273,7 +3274,30 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       if (ii < items.length - 1 && !(isStr(it) && isStr(items[ii + 1]))) segs.push(it._warm ? (rg ? { t: 'rest', label: 'Water break', secs: 30, start: true } : { t: 'rest', label: 'Break', secs: 45 })   // after warm-up + stretch: a break, then the workout starts
         : rg ? { t: 'rest', label: 'Water break', secs: 30 }   // Red Gates: 30-sec water break between circuits (the Gate Test too since 28 Nov 2026)
         : { t: 'rest', label: after ? 'Recover' : 'Get ready', secs: after ? secsOf(after[1], after[2]) : 20 });
-    });
+    };
+    /* CIRCUITS like Red Gate (Darrell, 13 Dec 2026 #30): in bodyweight / home modes, moves with several sets play as ROUNDS —
+       every move once, back to back, then ONE RECOVER, next round. A workout gets 2–3 breaks, not one after every set.
+       GYM (weights need rest), YOGA and RED GATE keep their own way. */
+    const circuitMode = !rg && ['home', 'women', 'train', 'named', 'job'].indexOf(S.mode) >= 0 && !(S.mode === 'women' && (S.goal === 'guildm' || S.equip === 'gym'))
+      && !q.items.some((x) => /barbell|cable|machine|smith|leg press|leg extension|leg curl|pulldown|pull-down|deadlift|bench press|back squat|front squat|hip thrust|chest press|pushdown|ez[- ]bar|trap bar/i.test(x.n));   // the most-logged heavy gym lifts (StrengthLog top 10: bench, squat, deadlift, pulldown, press, row, leg press, leg extension, hip thrust…) (#30)   // any heavy gym lift in the quest (Hunter Quest C/B-Rank…) = normal sets with rest, like the gym
+    const partsOf = (x) => { const p = x.n.split(': '), n0 = p.length > 1 ? p.slice(1).join(': ') : x.n; return [p.length > 1 ? p[0] : '', n0.charAt(0).toUpperCase() + n0.slice(1)]; };
+    const isMain = (x) => circuitMode && x.s > 1 && (x.k === 'b' || x.k === 'w' || x.k === 't') && !isStr(x) && !/^(entry|cool down)$/i.test(partsOf(x)[0]) && !/gentle warm-up|\bwalk\b|\brun\b|\bjog\b|\bride\b|cycle|rowing machine|treadmill/i.test(x.n);   // cardio pieces stay on their own
+    for (let ii = 0; ii < items.length;) {
+      let j = ii; while (j < items.length && isMain(items[j])) j++;
+      if (j - ii >= 2) {
+        const blk = items.slice(ii, j), left = blk.map((x) => x.s - (r.sets[x.id] || 0)), rounds = Math.max.apply(null, left);
+        for (let rd = 0; rd < rounds; rd++) {
+          blk.forEach((x, bi) => {
+            if (rd >= left[bi]) return;
+            const pn = partsOf(x), tg = [pn[0], 'Round ' + (rd + 1) + ' of ' + rounds].filter(Boolean).join(' · ');
+            segs.push(x.k === 't' ? { t: 'work', label: pn[1], tag: tg, secs: x.r, id: x.id } : { t: 'reps', label: pn[1], tag: tg, reps: x.r, id: x.id });
+          });
+          if (rd < rounds - 1) segs.push({ t: 'rest', label: 'Recover', secs: Math.max(60, restFor() || 60) });
+        }
+        if (j < items.length) segs.push({ t: 'rest', label: 'Get ready', secs: 20 });
+        ii = j;
+      } else { handle(items[ii], ii); ii++; }
+    }
     return segs.length ? [{ t: 'rest', label: 'Get ready', secs: 10 }].concat(segs) : [];
   }
   function speak(text) {
@@ -3984,7 +4008,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #29</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #30</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
