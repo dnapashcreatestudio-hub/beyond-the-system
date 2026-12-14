@@ -3409,11 +3409,22 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then((l) => { F.lock = l; }).catch(() => {}); } catch (e) { /* screen may sleep */ }
     Object.assign(F, { on: true, segs, i: -1, paused: false, qname: q.name });
     /* load every moving picture of this workout in advance, so each new move shows its picture at once (no blink, 28 Nov 2026) */
-    [STORY.up, STORY.water, STORY.done, STORY.rest].map((k) => ({ label: '', _k: k })).concat(segs).forEach((x) => { const k = x._k || figOf(x.label || ''), f = k && gifFile(k); if (!f || noPic[f] || picOk[f]) return; const im = new Image(); im.onload = () => { picOk[f] = true; }; im.onerror = () => { noPic[f] = true; const g = gifFile(k); if (g !== f && !noPic[g] && !picOk[g]) { const j = new Image(); j.onload = () => { picOk[g] = true; }; j.onerror = () => { noPic[g] = true; }; j.src = g; } }; im.src = f; });
+    /* load every moving picture of this workout in advance (no blink, 28 Nov 2026).
+       START BLINK FIX (#39, 14 Dec 2026): wait until the first pictures are ready (max 2.5 sec), THEN show the first move,
+       so the drawn Hunter never flashes before the moving picture. Saved pictures load almost at once. */
+    const loadPic = (k) => new Promise((done) => {
+      const f = k && gifFile(k); if (!f || noPic[f] || picOk[f]) { done(); return; }
+      const im = new Image(); im.onload = () => { picOk[f] = true; done(); };
+      im.onerror = () => { noPic[f] = true; const g = gifFile(k); if (g === f || noPic[g] || picOk[g]) { done(); return; } const j = new Image(); j.onload = () => { picOk[g] = true; done(); }; j.onerror = () => { noPic[g] = true; done(); }; j.src = g; };
+      im.src = f; });
+    const keys = [STORY.up, STORY.water, STORY.done, STORY.rest].concat(segs.map((x) => figOf(x.label || '')));
+    const first = keys.slice(0, 1).concat(keys.slice(4, 7)).map(loadPic);   // get-ready picture + the first 3 moves
+    keys.forEach(loadPic);
     const box = document.createElement('div'); box.id = 'follow'; document.body.classList.add('f-open'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Follow along');
     document.body.appendChild(box);
-    clearInterval(F.iv); F.iv = setInterval(fTick, 200);
-    fNext();
+    let started = false;
+    const go = () => { if (started || !F.on) return; started = true; clearInterval(F.iv); F.iv = setInterval(fTick, 200); fNext(); };
+    Promise.all(first).then(go); setTimeout(go, 2500);
   }
   function closeFollow() {
     clearInterval(F.iv); F.on = false;
@@ -4063,7 +4074,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 14 Dec #38</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 14 Dec #39</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
