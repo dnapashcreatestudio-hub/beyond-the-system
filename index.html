@@ -1008,35 +1008,64 @@ button.danger { border-color: var(--red); color: #ffb0b0; }
   const STAT_NAMES = { STR: 'Strength', VIT: 'Vitality', AGI: 'Agility', INT: 'Intelligence', PER: 'Perception' };
   const RANKS = [['E', 1], ['D', 5], ['C', 10], ['B', 20], ['A', 35], ['S', 50]];
 
-  /* VALKYRIE rest days: 4 DIFFERENT stretch sessions, no stretch repeats in the week (Darrell, 13 Dec 2026 #27).
-     Day 2 = spine + hips (floor), Day 4 = deep hips, Day 6 = legs after the walk, Day 7 = full body unwind after the walk. */
+  /* VALKYRIE rest days: 4 DIFFERENT 10-MIN stretch sessions, a new pose every 30 sec, nothing twice in the same day (Darrell, 13 Dec 2026 #27/#29).
+     A = spine + hips (floor), B = deep hips, C = legs after the walk, D = full body unwind. Also used by the other modes' recovery days. */
   const REC_A = [
-    ['Cat-Cow Stretch', '60 sec', 'PER', 'Slow breath cycles · round up, then arch gently'],
-    ['Child’s Pose to Cobra Flow', '60 sec', 'PER', 'Slow transitions, breathe out as you fold back'],
+    ['Neck and shoulder rolls', '30 sec', 'PER', 'Slow circles · drop your shoulders away from your ears'],
+    ['Cat-Cow Stretch', '30 sec', 'PER', 'Slow breath cycles · round up, then arch gently'],
+    ['Child’s Pose to Cobra Flow', '30 sec', 'PER', 'Slow transitions, breathe out as you fold back'],
     ['Thread the Needle', '2 × 30 sec', 'AGI', 'One set per side · arm slides UNDER your body, shoulder to the floor'],
-    ['90/90 Hip Switches', '60 sec', 'AGI', 'Switch sides slowly · builds deep hip socket mobility'],
-    ['Knees-to-chest stretch', '60 sec', 'PER', 'Lie on your back, hug both knees, rock gently']];
-  const REC_B = [
-    ['World’s greatest stretch', '2 × 30 sec', 'AGI', 'One set per side · lunge, elbow to the floor, then reach up'],
+    ['90/90 Hip Switches', '2 × 30 sec', 'AGI', 'One set per side · both knees bent at 90, tall back'],
+    ['Chest and shoulder opener', '30 sec', 'INT', 'Hands clasped behind your back, chest tall'],
+    ['Downward-facing dog', '30 sec', 'AGI', 'Pedal your heels, long spine'],
+    ['Dolphin pose', '30 sec', 'AGI', 'Forearms down, hips high, breathe'],
     ['Low lunge', '2 × 30 sec', 'AGI', 'One set per side · back knee down, hips forward'],
-    ['Pigeon pose', '2 × 45 sec', 'AGI', 'One set per side · square your hips, breathe into the glute'],
-    ['Butterfly stretch', '60 sec', 'AGI', 'Soles together, knees fall open, tall back'],
+    ['Butterfly stretch', '30 sec', 'AGI', 'Soles together, knees fall open, tall back'],
+    ['Seated forward fold', '30 sec', 'AGI', 'Long back, reach for your shins or feet'],
     ['Supine spinal twist', '2 × 30 sec', 'PER', 'One set per side · knees fall to one side, shoulders stay down'],
-    ['Legs up the wall', '2 min', 'PER', 'Slow breathing · let your legs rest']];
+    ['Knees-to-chest stretch', '30 sec', 'PER', 'Hug both knees, rock gently'],
+    ['Happy Baby', '30 sec', 'PER', 'Hold your feet, rock side to side'],
+    ['Savasana', '60 sec', 'PER', 'Lie still, slow breathing · rest and recover']];
+  const REC_B = [
+    ['Neck and shoulder rolls', '30 sec', 'PER', 'Slow circles, then gentle head tilts'],
+    ['Standing forward fold', '30 sec', 'AGI', 'Soft knees, let your head and arms hang'],
+    ['World’s greatest stretch', '2 × 30 sec', 'AGI', 'One set per side · lunge, elbow to the floor, then reach up'],
+    ['Standing quad stretch', '2 × 30 sec', 'AGI', 'One set per side · hold your ankle behind you, knees together'],
+    ['Lizard pose', '2 × 30 sec', 'AGI', 'One set per side · hands inside your front foot, hips low'],
+    ['Side lunge stretch', '2 × 30 sec', 'AGI', 'One set per side · feet wide, bend one knee, other leg straight'],
+    ['Pigeon pose', '2 × 30 sec', 'AGI', 'One set per side · square your hips, breathe into the glute'],
+    ['Figure-4 glute stretch', '2 × 30 sec', 'INT', 'One set per side · breathe out and sink deeper'],
+    ['Hamstring stretch', '2 × 30 sec', 'AGI', 'One set per side · long back, reach from the hips'],
+    ['Dolphin pose', '30 sec', 'AGI', 'Forearms down, hips high, breathe'],
+    ['Child’s Pose', '30 sec', 'PER', 'Slow, deep breaths · let your back relax'],
+    ['Legs up the wall', '60 sec', 'PER', 'Slow breathing · let your legs rest']];
   const STRETCH = [
+    ['Standing forward fold', '30 sec', 'AGI', 'Soft knees, let your head hang'],
     ['Standing quad stretch', '2 × 30 sec', 'AGI', 'One set per side · hold your ankle behind you, knees together'],
     ['Side lunge stretch', '2 × 30 sec', 'AGI', 'One set per side · feet wide, bend one knee, other leg straight'],
+    ['Warrior 2 stretch', '2 × 30 sec', 'AGI', 'One set per side · front knee over ankle, arms long'],
+    ['Triangle pose', '2 × 30 sec', 'AGI', 'One set per side · long legs, reach down and up'],
     ['Hip flexor stretch', '2 × 30 sec', 'AGI', 'One set per side · squeeze your glute, hips forward'],
     ['Hamstring stretch', '2 × 30 sec', 'AGI', 'One set per side · long back, reach from the hips'],
     ['Figure-4 glute stretch', '2 × 30 sec', 'INT', 'One set per side · breathe out and sink deeper'],
-    ['Chest and shoulder opener', '60 sec', 'INT', 'Hands clasped behind your back, chest tall']];
+    ['Butterfly stretch', '30 sec', 'AGI', 'Soles together, knees fall open'],
+    ['Chest and shoulder opener', '30 sec', 'INT', 'Hands clasped behind your back, chest tall'],
+    ['Seated forward fold', '30 sec', 'AGI', 'Long back, reach for your feet'],
+    ['Savasana', '60 sec', 'PER', 'Lie still, slow breathing · rest and recover']];
   const STRETCH_B = [
-    ['Neck and shoulder rolls', '60 sec', 'PER', 'Slow circles · drop your shoulders away from your ears'],
-    ['Downward-facing dog', '2 × 30 sec', 'AGI', 'Pedal your heels, long spine'],
-    ['Lizard pose', '2 × 30 sec', 'AGI', 'One set per side · hands inside your front foot, hips low'],
-    ['Seated forward fold', '60 sec', 'AGI', 'Long back, reach for your shins or feet'],
-    ['Happy Baby', '60 sec', 'PER', 'Hold your feet, rock side to side'],
-    ['Savasana', '2 min', 'PER', 'Lie still, slow breathing · rest and recover']];
+    ['Neck and shoulder rolls', '30 sec', 'PER', 'Slow circles · drop your shoulders away from your ears'],
+    ['Chest and shoulder opener', '30 sec', 'INT', 'Hands clasped behind your back, chest tall'],
+    ['Tree pose', '2 × 30 sec', 'PER', 'One set per side · foot on calf or thigh, never on the knee'],
+    ['World’s greatest stretch', '2 × 30 sec', 'AGI', 'One set per side · lunge, elbow to the floor, then reach up'],
+    ['Low lunge', '2 × 30 sec', 'AGI', 'One set per side · back knee down, hips forward'],
+    ['Downward-facing dog', '30 sec', 'AGI', 'Pedal your heels, long spine'],
+    ['Cobra pose', '30 sec', 'PER', 'Elbows soft, shoulders away from your ears'],
+    ['Cat-Cow Stretch', '30 sec', 'PER', 'Round up, then arch gently'],
+    ['Thread the Needle', '2 × 30 sec', 'AGI', 'One set per side · arm slides UNDER your body'],
+    ['Pigeon pose', '2 × 30 sec', 'AGI', 'One set per side · square your hips, breathe into the glute'],
+    ['Supine spinal twist', '2 × 30 sec', 'PER', 'One set per side · knees fall to one side, shoulders stay down'],
+    ['Happy Baby', '30 sec', 'PER', 'Hold your feet, rock side to side'],
+    ['Savasana', '60 sec', 'PER', 'Lie still, slow breathing · rest and recover']];
   const REC = REC_A;
   /* RECOVERY DAYS in every mode, like Red Gate: WARM-UP first (an easy walk, or this gentle warm-up), then real guided stretches (#27) */
   const RECWARM_ITEM = ['Gentle warm-up', '4 min', 'VIT', 'March, arm circles, side bends, twists, hip circles · easy pace'];
@@ -1149,7 +1178,7 @@ button.danger { border-color: var(--red); color: #ffb0b0; }
   /* Yoga routines. Each pose: [name, amount, stat, tip]. About 6 seconds = 1 breath. */
   const YOGA_ROUTINES = {
     beginner: ['Beginner Foundations · 20 min', 'Opening warm-up, gentle stretches, then a calm close. Mobility and breath.', [
-      ['Easy Seated Breathing', '2 min', 'INT', 'Opening · sit tall, breathe in for 4, out for 6'],
+      ['Easy Seated Breathing', '30 sec', 'INT', 'Opening · sit tall, breathe in for 4, out for 6'],
       ['Neck and Shoulder Rolls', '1 min', 'PER', 'Opening · 5 slow circles each way'],
       ['Cat-Cow Stretch', '8 rounds', 'INT', 'Opening · inhale arch your back, exhale round it'],
       ['Child’s Pose (Balasana)', '60 sec', 'INT', '5–10 deep breaths · opens hips and lower back'],
@@ -1160,7 +1189,7 @@ button.danger { border-color: var(--red); color: #ffb0b0; }
       ['Supine Spinal Twist', '2 × 45 sec', 'INT', 'Closing · knees to one side, look the other way'],
       ['Savasana (Corpse Pose)', '3 min', 'INT', 'Closing · flat on your back, fully relaxed']]],
     intermediate: ['Intermediate Full-Body Flow · 30 min', 'Warm-up, a strong flow with stretches between the hard parts, then a full cool down.', [
-      ['Easy Seated Breathing', '1 min', 'INT', 'Opening · slow breaths, settle in'],
+      ['Easy Seated Breathing', '30 sec', 'INT', 'Opening · slow breaths, settle in'],
       ['Neck and Shoulder Rolls', '1 min', 'PER', 'Opening · 5 slow circles each way'],
       ['Cat-Cow Stretch', '8 rounds', 'INT', 'Opening · warm up the spine'],
       ['Hip Circles on All Fours', '1 min', 'AGI', 'Opening · big slow circles, both directions'],
@@ -1177,7 +1206,7 @@ button.danger { border-color: var(--red); color: #ffb0b0; }
       ['Supine Spinal Twist', '2 × 45 sec', 'INT', 'Closing · one per side'],
       ['Savasana (Corpse Pose)', '4 min', 'INT', 'Closing · full rest']]],
     advanced: ['Advanced Power & Balance · 35–40 min', 'Long warm-up first, recovery stretches after every hard pose, and a full cool down. Never cold into inversions.', [
-      ['Easy Seated Breathing', '1 min', 'INT', 'Opening · slow breaths, settle in'],
+      ['Easy Seated Breathing', '30 sec', 'INT', 'Opening · slow breaths, settle in'],
       ['Neck and Shoulder Rolls', '1 min', 'PER', 'Opening · protects the neck before inversions'],
       ['Wrist Warm-up', '1 min', 'PER', 'Opening · circles and gentle stretches, ready for Crow'],
       ['Cat-Cow Stretch', '10 rounds', 'INT', 'Opening · warm up the whole spine'],
@@ -1214,7 +1243,41 @@ button.danger { border-color: var(--red); color: #ffb0b0; }
       ['Reclined Butterfly', '90 sec', 'INT', 'Hips open, arms relaxed'],
       ['Supine Spinal Twist', '2 × 90 sec', 'INT', 'One per side'],
       ['Happy Baby Pose (Ananda Balasana)', '45 sec', 'AGI', 'Rock gently side to side'],
-      ['Legs-Up-the-Wall (Viparita Karani)', '5 min', 'INT', 'Closing · eyes closed, slow breaths']]]
+      ['Legs-Up-the-Wall (Viparita Karani)', '5 min', 'INT', 'Closing · eyes closed, slow breaths']]],
+    fullrecovery: ['Full Body Recovery · 22 min', 'Like a follow-along video: a new move every 30 sec. 2 rounds of moving stretches, then a slow floor stretch.', [
+      ['Easy Seated Breathing', '30 sec', 'INT', 'Opening · sit tall, slow breaths'],
+      ['Neck and Shoulder Rolls', '30 sec', 'PER', 'Opening · slow circles each way'],
+      ['Round 1: Squat + hip shift', '30 sec', 'AGI', 'Mobility round 1 of 2 · deep squat, shift your hips side to side'],
+      ['Round 1: Inner thigh stretch + rotation', '30 sec', 'AGI', 'Mobility round 1 of 2 · wide feet, hand down, other arm up · switch sides'],
+      ['Round 1: Quad stretch + hinge', '2 × 30 sec', 'AGI', 'Mobility round 1 of 2 · one per side · hold your ankle, tip forward, stand tall'],
+      ['Round 1: Good morning + reach', '30 sec', 'PER', 'Mobility round 1 of 2 · reach up, flat back, hinge forward'],
+      ['Round 1: Reverse lunge + twist', '30 sec', 'AGI', 'Mobility round 1 of 2 · step back, twist toward the front knee · switch legs'],
+      ['Round 1: Hip rotations', '30 sec', 'AGI', 'Mobility round 1 of 2 · knee up, open it out like a gate · switch legs'],
+      ['Round 1: Inchworms', '30 sec', 'STR', 'Mobility round 1 of 2 · walk your hands out to a plank and back'],
+      ['Round 1: Pike + leg extension', '30 sec', 'STR', 'Mobility round 1 of 2 · hips high, lift one leg, then the other'],
+      ['Round 1: Runner stretch + rotation', '2 × 30 sec', 'AGI', 'Mobility round 1 of 2 · one per side · lunge, hand down, twist and reach up'],
+      ['Round 1: Child’s Pose to Cobra Flow', '30 sec', 'PER', 'Mobility round 1 of 2 · slow transitions with your breath'],
+      ['Round 2: Squat + hip shift', '30 sec', 'AGI', 'Mobility round 2 of 2 · deep squat, shift your hips side to side'],
+      ['Round 2: Inner thigh stretch + rotation', '30 sec', 'AGI', 'Mobility round 2 of 2 · wide feet, hand down, other arm up · switch sides'],
+      ['Round 2: Quad stretch + hinge', '2 × 30 sec', 'AGI', 'Mobility round 2 of 2 · one per side · hold your ankle, tip forward, stand tall'],
+      ['Round 2: Good morning + reach', '30 sec', 'PER', 'Mobility round 2 of 2 · reach up, flat back, hinge forward'],
+      ['Round 2: Reverse lunge + twist', '30 sec', 'AGI', 'Mobility round 2 of 2 · step back, twist toward the front knee · switch legs'],
+      ['Round 2: Hip rotations', '30 sec', 'AGI', 'Mobility round 2 of 2 · knee up, open it out like a gate · switch legs'],
+      ['Round 2: Inchworms', '30 sec', 'STR', 'Mobility round 2 of 2 · walk your hands out to a plank and back'],
+      ['Round 2: Pike + leg extension', '30 sec', 'STR', 'Mobility round 2 of 2 · hips high, lift one leg, then the other'],
+      ['Round 2: Runner stretch + rotation', '2 × 30 sec', 'AGI', 'Mobility round 2 of 2 · one per side · lunge, hand down, twist and reach up'],
+      ['Round 2: Child’s Pose to Cobra Flow', '30 sec', 'PER', 'Mobility round 2 of 2 · slow transitions with your breath'],
+      ['Hip flexor stretch + reach', '2 × 30 sec', 'AGI', 'Floor · one per side · back knee down, same-side arm reaches up'],
+      ['Lizard pose', '2 × 30 sec', 'AGI', 'Floor · one per side · hands inside your front foot, hips low'],
+      ['Pigeon pose', '2 × 30 sec', 'AGI', 'Floor · one per side · square your hips, breathe into the glute'],
+      ['Cobra pose', '30 sec', 'PER', 'Floor · elbows soft, shoulders down'],
+      ['Butterfly stretch', '30 sec', 'AGI', 'Floor · soles together, knees fall open'],
+      ['Seated forward fold', '30 sec', 'AGI', 'Floor · long back, reach for your feet'],
+      ['Reclined Figure-4 Hip Stretch', '2 × 30 sec', 'AGI', 'Floor · one per side · ankle over the opposite knee'],
+      ['Supine spinal twist', '2 × 30 sec', 'INT', 'Floor · one per side · knees to one side, look the other way'],
+      ['Happy Baby', '30 sec', 'PER', 'Floor · hold your feet, rock gently'],
+      ['Knees-to-chest stretch', '30 sec', 'PER', 'Floor · hug both knees'],
+      ['Legs up the wall', '60 sec', 'INT', 'Closing · slow breathing, let your legs rest']]]
   };
   /* Training types (no equipment). Each: [label, description, exercises as [name, amount, stat, tip]] */
   const TRAIN = {
@@ -1371,7 +1434,7 @@ button.danger { border-color: var(--red); color: #ffb0b0; }
     6: [['Long steady cardio', '45 min', 'VIT'], ['Cool-down walk', '10 min', 'VIT']],
     0: [['Easy walk', '30 min', 'VIT']]
   };
-  const GENTLE = [['Easy walk', '20 min', 'VIT']].concat(REC_A, [['Slow breathing', '5 min', 'INT']]);   // low-energy day: walk, then real stretches (#27)
+  const GENTLE = [['Easy walk', '20 min', 'VIT']].concat(REC_A, [['Slow breathing', '1 min', 'INT']]);   // low-energy day: walk, then real stretches (#27)
   const GOALS = { glutes: 'Valkyrie’s Ascent · Glutes & Legs', muscle: 'Build muscle', toning: 'Toning', fatloss: 'Weight loss', running: 'Running', guild: 'Valkyrie Week', guildm: 'Valkyrie Week · Machines' };
   const EQUIP = { home: 'Home, no equipment', bands: 'Bands and dumbbells', gym: 'Gym' };
 
@@ -2479,8 +2542,21 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     roll: ['Foam rolling', 'Lie on the roller and roll slowly over tight muscles. Pause on sore spots and breathe.', ['ROLL'],
       [{ t: -100, hd: -96, aN: [-20, 10], aF: [-24, 6], lN: [56, 56], lF: [54, 54], fN: 180, fF: 180, pr: [['roll', 0]] }]]
   };
+  /* new mobility pictures for Full Body Recovery (Darrell, 13 Dec 2026 #29): drawn poses borrowed from similar moves */
+  Object.assign(FIGS, {
+    hipshift: ['Squat + hip shift', 'Sit in a deep wide squat, hands at your chest. Shift your hips slowly to one side, then the other.', ['SHIFT'], FIGS.squat[3]],
+    thighrot: ['Inner thigh stretch + rotation', 'Feet very wide. Bend one knee, reach the opposite hand down and open the other arm to the sky. Switch sides.', ['REACH'], FIGS.triangle[3]],
+    quadhinge: ['Quad stretch + hinge', 'Hold one ankle behind you, reach the other arm forward and tip your chest forward. Stand back up tall.', ['HINGE'], FIGS.quad[3]],
+    goodreach: ['Good morning + reach', 'Reach both arms up. Soft knees, flat back, hinge forward from your hips, then rise and reach again.', ['REACH'], FIGS.goodmorning[3]],
+    lungetwist: ['Reverse lunge + twist', 'Step one foot back into a lunge and twist your chest toward the front knee. Stand up and switch legs.', ['TWIST'], FIGS.lunge[3]],
+    hiprot: ['Hip rotations', 'Stand on one leg. Lift the other knee up, open it out to the side like a gate and lower it. Switch legs.', ['OPEN'], FIGS.knees[3]],
+    pikeleg: ['Pike + leg extension', 'Downward dog with hips high. Lift one leg straight up behind you, lower it, then the other leg.', ['LIFT'], FIGS.dog[3]]
+  });
   /* which picture for which exercise: first match wins */
   const FIG_RULES = [
+    [/hip shift/, 'hipshift'], [/inner thigh stretch \+ rotation/, 'thighrot'], [/quad stretch \+ hinge/, 'quadhinge'], [/good morning \+ reach/, 'goodreach'],
+    [/reverse lunge \+ twist/, 'lungetwist'], [/hip rotations/, 'hiprot'], [/pike \+ leg/, 'pikeleg'], [/inchworm/, 'walkout'], [/runner stretch/, 'worlds'],
+    [/hip flexor stretch \+ reach/, 'hipflex'],   // Full Body Recovery moves (#29) — kept FIRST so they beat squat / lunge / good morning
     [/wrist curl|upright row|inverted row|lateral walk|rotary torso/, ''],   // no matching figure: these show a written tip instead (Nov 2026)
     [/butt kick/, 'run'], [/arm circles|torso twist|leg swing|standing hip circles/, 'stretch'], [/^march/, 'walk'], [/side shuffle/, 'skater'], [/heel tap/, 'crunch'], [/knee drive/, 'knees'], [/star jump/, 'jacks'], [/step jump|180° jumps?/, 'jump'],   // closest picture for the new Red Gate moves (28 Nov 2026)
     [/low lunge/, 'lowlunge'], [/single-leg stand|balance/, 'tree'], [/quick feet|steady cardio/, 'run'], [/hiit finisher|storm circuit|survival circuit/, 'burpee'], [/pilates core|core finisher/, 'hollow'], [/arm and core/, 'plank'],
@@ -2588,7 +2664,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     return noPic[a] && !noPic[b] ? b : a; };   // no picture for your Hunter? show the other one (HE or SHE) instead (#16, 2 Dec 2026)
   const gifTag = (key) => { if (!key) return ''; const file = gifFile(key);
     return noPic[file] ? '' : '<img class="pic gifpic" data-pic="' + file + '" data-gif="1" src="' + file + '" alt=""' + (picOk[file] ? '' : ' hidden') + '>'; };
-  const STORY = { up: 'powerup', water: 'water', done: 'finish', rest: 'breathe' };   // RECOVER and BREAK = breathing picture (#24, 13 Dec 2026) · story moments: GET READY = power up, WATER BREAK = drink + towel, gate cleared = victory (#19)
+  const STORY = { up: 'powerup', water: 'water', done: 'finish', rest: 'water' };   // RECOVER and BREAK = the towel guy / water picture (Darrell, #29, 13 Dec 2026) · story moments: GET READY = power up, WATER BREAK = drink + towel, gate cleared = victory (#19)
   const storyPic = (key) => key ? '<div class="fl-story">' + gifTag(key) + '</div>' : '';
   const figOrGif = (key, cls) => gifTag(key) + (key && picOk[gifFile(key)] ? '' : figMove(key, cls));   // a loaded moving picture replaces the drawn Hunter right away
   const howOpen = {};
@@ -3124,7 +3200,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     const flowMode = !rg;
     const isStr = (x) => !!(flowMode && x && (x.k === 't' || x.k === 'r') && /stretch|pose|cat-cow|opener|figure-?4|savasana|fold|spinal twist|seated twist|lunge twist|pigeon|low lunge|downward|warrior|triangle|child|legs up the wall|breathing|meditation|neck and shoulder|wrist warm|hip circles|butterfly|lizard|cobra|hip switches/i.test(x.n)
       && !/walk|warm-up|entry|cool down|boat|bridge|chair|crow|plank|chaturanga|salutation|flow|yoga/i.test(x.n)
-      || flowMode && x && (x.k === 't' || x.k === 'r') && /thread the needle|happy baby|child.s pose to cobra/i.test(x.n));
+      || flowMode && x && (x.k === 't' || x.k === 'r') && /thread the needle|happy baby|child.s pose to cobra|^round \d: /i.test(x.n));
     items.forEach((it, ii) => {
       const parts = it.n.split(': '), tag = parts.length > 1 ? parts[0] : '', name0 = parts.length > 1 ? parts.slice(1).join(': ') : it.n, name = name0.charAt(0).toUpperCase() + name0.slice(1);
       const between = (/(?:rest\s+)?(\d+)\s*(sec|min)\s*(?:rest\s+)?between(?!\s+rounds)/i.exec(it.note) || []);
@@ -3132,7 +3208,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
         const setTxt = it.s > 1 ? (it.k === 'r' ? 'Round ' : 'Set ') + (set + 1) + ' of ' + it.s : '';
         if (isStr(it) && it.k === 'r') {
           /* a stretch counted in slow rounds (Cat-Cow '8 rounds'): ONE timed stretch, ~7 sec a round, no RECOVER between rounds (Darrell, 13 Dec 2026 #28) */
-          if (set === (r.sets[it.id] || 0)) segs.push({ t: 'work', label: name, note: it.note, tag: 'Stretch · ' + (it.s - set) + ' slow rounds', secs: Math.max(30, Math.round((it.s - set) * 7 / 5) * 5), id: it.id, all: true });
+          if (set === (r.sets[it.id] || 0)) segs.push({ t: 'work', label: name, note: it.note, tag: 'Stretch · ' + (it.s - set) + ' slow rounds', secs: S.mode !== 'yoga' ? 30 : Math.max(30, Math.round((it.s - set) * 7 / 5) * 5), id: it.id, all: true });
           continue;
         }
         if (it.k === 'r') {
@@ -3179,8 +3255,12 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
           RECWARM.forEach((w, wi) => segs.push({ t: 'work', label: w[0], note: w[2], tag: 'Warm-up · easy pace', warm: true, secs: w[1], id: wi === RECWARM.length - 1 ? it.id : null }));
           it._warm = true;
         } else if (isStr(it)) {
-          const side = it.s === 2 && /per side|each side/i.test(it.note || '');
-          segs.push({ t: 'work', label: name + (side ? (set ? ' · right side' : ' · left side') : ''), note: it.note, tag: 'Stretch' + (setTxt && !side ? ' · ' + setTxt : ''), secs: it.r, id: it.id });
+          /* EVERY 30 SEC A NEW POSE (Darrell, 13 Dec 2026 #29): outside Yoga mode each stretch is max 30 sec, left then right,
+             no second set of the same pose. Only the final rest (savasana, legs up the wall, breathing) stays longer. Yoga keeps its longer holds. */
+          const side = it.s === 2 && /per side|each side/i.test(it.note || ''), fast = S.mode !== 'yoga', calm = /savasana|legs up the wall|breathing/i.test(it.n);
+          const secs = fast ? Math.min(it.r, calm ? 60 : 30) : it.r;
+          if (fast && !side && it.s > 1) { if (set === (r.sets[it.id] || 0)) segs.push({ t: 'work', label: name, note: it.note, tag: 'Stretch', secs, id: it.id, all: true }); continue; }
+          segs.push({ t: 'work', label: name + (side ? (set ? ' · right side' : ' · left side') : ''), note: it.note, tag: 'Stretch' + (setTxt && !side ? ' · ' + setTxt : ''), secs, id: it.id });
         } else if (it.k === 't') {
           segs.push({ t: 'work', label: name, tag: [tag, setTxt].filter(Boolean).join(' · '), secs: it.r, id: it.id });
           if (set < it.s - 1) segs.push({ t: 'rest', label: 'Recover', secs: between[1] ? secsOf(between[1], between[2]) : 15 });
@@ -3904,7 +3984,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #28</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 13 Dec #29</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
