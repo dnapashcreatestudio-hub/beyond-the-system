@@ -2630,6 +2630,31 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
      If the picture file is missing, it is skipped and remembered in noPic so the app stops asking for it. */
   const slug = (n) => String(n).toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   const mineByName = (n) => S.mine.filter((x) => x.n.toLowerCase() === String(n).toLowerCase())[0];
+  /* SAVE ALL PICTURES (#42, 14 Dec 2026) — ADD NEW PICTURE NAMES TO PIC_FILES when new pics are uploaded. Puts every moving picture in the phone's picture store (the same one sw.js uses), so nothing downloads mid-workout */
+  const PIC_FILES = 'abduct-he abduct-she backext-he backext-she backsquat-he backsquat-she ballcurl-he ballcurl-she bbrow-he bbrow-she bench-he bench-she bike-he bike-she birddog-he birddog-she boat-he boat-she box-he box-she breathe-he breathe-she bridge-he bridge-she broad-he broad-she burpee-he burpee-she butterfly-he butterfly-she cablekick-he cablekick-she cablerow-he cablerow-she calf-he calf-she carry-he carry-she cat-he cat-she chair-he chair-she chest-he chest-she child-he child-she climber-he climber-she cobra-he cobra-she crow-he crow-she crunch-he crunch-she curl-he curl-she dancer-he dancer-she deadbug-he deadbug-she deadhang-he deadhang-she deadlift-he deadlift-she dip-he dip-she dog-he dog-she dolphin-he dolphin-she facepull-he facepull-she figure4-he figure4-she finish-he finish-she fly-he fly-she fold-he fold-she fours-he fours-she frog-he frog-she goblet-he goblet-she goodmorning-he goodmorning-she goodreach-she hamstring-he hamstring-she hang-he hang-she happy-he happy-she headstand-he headstand-she highpull-he highpull-she hip90-he hip90-she hipflex-he hipflex-she hiprot-she hipshift-she hollow-he hollow-she incline-he incline-she jacks-he jacks-she jump-he jump-she kickback-he kickback-she kneechest-he kneechest-she kneepush-he kneepush-she knees-he knees-she lateral-he lateral-she legcurl-he legcurl-she legext-he legext-she legpress-he legpress-she legraise-he legraise-she lizard-he lizard-she lowlunge-he lowlunge-she lunge-he lunge-she lungetwist-she neck-he neck-she ohext-he ohext-she pallof-he pallof-she pigeon-he pigeon-she pike-he pike-she pikeleg-she plank-he plank-she powerup-he powerup-she press-he press-she pulldown-he pulldown-she pullthrough-he pullthrough-she pullup-he pullup-she pushdown-he pushdown-she pushup-he pushup-she quad-he quad-she quadhinge-she rdl-he rdl-she roll-he roll-she rope-he rope-she row-he row-she rower-he rower-she run-he run-she savasana-he savasana-she seatcurl-he seatcurl-she seatfold-he seatfold-she shrug-he shrug-she sidebend-he sidebend-she sideleg-he sideleg-she sideplank-he sideplank-she sidestretch-he sidestretch-she sidewalk-he sidewalk-she situp-he situp-she skater-he skater-she skull-he skull-she slrdl-he slrdl-she split-he split-she squat-he squat-she squatjump-he squatjump-she stepup-he stepup-she straightpull-he straightpull-she stretch-he stretch-she sunsal-he sunsal-she superman-he superman-she swing-he swing-she thighrot-she thread-he thread-she thrust-he thrust-she thruster-he thruster-she tree-he tree-she triangle-he triangle-she tuck-he tuck-she twist-he twist-she twistlie-he twistlie-she walk-he walk-she walkout-he walkout-she wallegs-he wallegs-she wallsit-he wallsit-she warrior-he warrior-she water-he water-she wdip-he wdip-she woodchop-he woodchop-she worlds-he worlds-she wpullup-he wpullup-she yraise-he yraise-she'.split(' ');
+  let savingPics = '';
+  function saveAllPics() {
+    if (savingPics) return;
+    if (!('caches' in window)) { say('[SYSTEM] Open the app from its online link (or the installed app) to save pictures.'); return; }
+    const names = {}; PIC_FILES.forEach((n) => { names[n] = 1; });
+    const list = Object.keys(names).map((n) => 'pics/' + n + '.webp');
+    let done = 0, got = 0, bad = 0, i = 0;
+    const btn = () => { const b = document.querySelector('[data-a="savepics"]'); if (b) b.textContent = 'SAVING… ' + savingPics; };
+    savingPics = '0/' + list.length; show();
+    caches.open('bts-pics-1').then((c) => {
+      const next = () => {
+        if (i >= list.length) return Promise.resolve();
+        const u = list[i++];
+        return c.match(u, { ignoreSearch: true }).then((hit) => hit ? (got++, null) : fetch(u).then((r) => { if (r.ok) { got++; return c.put(u, r); } if (r.status !== 404) bad++; }))
+          .catch(() => { bad++; })
+          .then(() => { done++; savingPics = done + '/' + list.length; btn(); return next(); });
+      };
+      return Promise.all([next(), next(), next(), next()]);
+    }).then(() => {
+      savingPics = ''; show();
+      say(bad ? '[SYSTEM] Saved ' + got + ' pictures. ' + bad + ' failed (check your internet) — tap SAVE ALL PICTURES again.' : '[SYSTEM] All ' + got + ' pictures saved on this device. Workouts load instantly, even offline. 💙');
+    }).catch(() => { savingPics = ''; show(); say('[SYSTEM] Could not save pictures. Try again on Wi-Fi.'); });
+  }
   const picPool = {};   // MOVE-CHANGE FLICKER FIX (#41, 14 Dec 2026): the already-loaded picture objects, reused on every new move
   const noPic = {}, picOk = {};   // picOk: moving pictures already loaded once, so redraws show them at once (no blink, 28 Nov 2026)
   /* Extra form tips for moves whose figure is close but not exact, or that have no figure (added Nov 2026) */
@@ -4075,6 +4100,9 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       '<div class="sub">Or copy and paste a backup by hand:</div>' +
       '<textarea id="io" aria-label="Backup data"></textarea>' +
       '<div class="btn-row"><button data-a="copy">COPY BACKUP</button><button data-a="export">SHOW BACKUP</button><button data-a="import">RESTORE FROM BOX</button></div>' +
+      '<div class="section-label">OFFLINE PICTURES</div>' +
+      '<div class="sub">Save every moving picture on this device (about 51 MB, use Wi-Fi). Then no workout flickers the first time, and they all work offline.</div>' +
+      '<div class="btn-row"><button class="go" data-a="savepics"' + (savingPics ? ' disabled' : '') + '>' + (savingPics ? 'SAVING… ' + savingPics : '⬇ SAVE ALL PICTURES') + '</button></div>' +
       '<div class="section-label">SUPPORT THE APP</div><div class="sub" style="padding:4px 2px 6px">Beyond the System is free, with no ads. If it helps you, a small tip keeps it going. 💙</div><div class="btn-row"><a class="tipbtn" href="https://ko-fi.com/beyondthesystem" target="_blank" rel="noopener">💙 SUPPORT THE APP</a></div>' +
       '<div class="section-label">YOUR SETUP</div>' + setupRows() +
       '<div class="section-label">WELCOME</div><div class="btn-row"><button data-a="welcome">SHOW THE WELCOME SCREEN</button><button data-a="walways" aria-pressed="' + S.wAlways + '">' + (S.wAlways ? 'SHOW ON EVERY OPEN: ON' : 'SHOW ON EVERY OPEN: OFF') + '</button></div>' +
@@ -4090,7 +4118,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 14 Dec #41</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 14 Dec #42</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
@@ -4501,6 +4529,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     if (a === 'gentle') { S.gentle = S.gentle === dkey() ? null : dkey(); save(); show(); return; }
     if (a === 'restart60') { S.insStart = dkey(); save(); say('[ASCENSION] Restarted at Day 1, E-Rank.'); show(); return; }
     if (a === 'unit') { S.unit = id; save(); show(); return; }
+    if (a === 'savepics') { saveAllPics(); return; }
     if (a === 'export') { $('#io').value = JSON.stringify(S); $('#io').select(); say('Backup shown. Copy it from the box.'); return; }
     if (a === 'import') {
       try { const x = JSON.parse($('#io').value); if (!x || !x.stats || !x.lv) throw 0; S = clean(Object.assign(fresh(), x)); save(); stopTimer(); say('[RESTORED] Backup loaded.'); show(); } catch (err) { say('[ERROR] That is not a valid backup.'); }
