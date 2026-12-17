@@ -310,8 +310,11 @@ button:disabled {
 .shade-rank { display: inline-grid; place-items: center; min-width: 26px; height: 26px; margin-right: 8px; border: 1px solid #b98cff; color: #e2d4ff; font-size: 13px; }
 /* FOLLOW ALONG player: one continuous timer that runs the whole workout */
 .follow-btn { width: 100%; min-height: 52px; font-size: 17px; letter-spacing: .14em; }
-#follow { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 14px; background: #01040c; min-height: 100vh; min-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; }   /* solid: the main page no longer shows or flickers behind (Nov 2026, phones) */
+#follow { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 14px; background: #01040c; transform: translateZ(0); isolation: isolate; contain: paint; min-height: 100vh; min-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; }   /* solid: the main page no longer shows or flickers behind (Nov 2026, phones) */
 body.f-open { overflow: hidden; }
+body.f-open .sys-water { visibility: hidden; }   /* OPEN FLICKER FIX (#43, 17 Dec 2026): hide + pause the water while the follow-along is open */
+.fl-wait { padding: 30px 16px; }
+.fl-wait .fl-break { animation: none; }
 .fl { width: 100%; max-width: 520px; padding: 16px; border: 1px solid var(--hi); background: color-mix(in srgb, var(--blue) 10%, #02060f); box-shadow: 0 0 18px color-mix(in srgb, var(--blue) 50%, transparent), inset 0 0 18px color-mix(in srgb, var(--blue) 25%, transparent); text-align: center; }
 .fl.rest { border-color: #7fe0a8; box-shadow: 0 0 18px rgba(80, 220, 150, .45), inset 0 0 18px rgba(80, 220, 150, .2); }
 .fl-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; letter-spacing: .12em; color: var(--soft); }
@@ -3449,6 +3452,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     const first = keys.slice(0, 1).concat(keys.slice(4, 7)).map(loadPic);   // get-ready picture + the first 3 moves
     keys.forEach(loadPic);
     const box = document.createElement('div'); box.id = 'follow'; document.body.classList.add('f-open'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Follow along');
+    box.innerHTML = '<div class="fl rest fl-wait"><div class="fl-top"><span>' + esc(String(q.name || '').toUpperCase()) + '</span><span></span></div><div class="fl-break">GET READY</div><div class="fl-phase">LOADING YOUR GATE…</div></div>';   /* OPEN FLICKER FIX (#43): never an empty black screen while pictures load */
     document.body.appendChild(box);
     let started = false;
     const go = () => { if (started || !F.on) return; started = true; clearInterval(F.iv); F.iv = setInterval(fTick, 200); fNext(); };
@@ -4118,7 +4122,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 14 Dec #42</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 17 Dec #43</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
@@ -4623,7 +4627,9 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     const gl = c && c.getContext('webgl');
     if (!gl) return;                                   // no WebGL: the plain glass background stays
     let WU, WT;
+    let wPend = false; const fOpen = () => document.body.classList.contains('f-open');
     const resize = () => {
+      if (fOpen()) { wPend = true; return; }   /* #43: resizing clears the canvas to black, so wait until the follow-along closes */
       const D = Math.min(1.25, window.devicePixelRatio || 1), p = c.parentNode;   // lower density = smoother and kinder to the battery
       c.width = p.clientWidth * D; c.height = p.clientHeight * D;
       gl.viewport(0, 0, c.width, c.height); gl.uniform2f(WU, c.width, c.height);
@@ -4666,7 +4672,7 @@ gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
     if (window.ResizeObserver) new ResizeObserver(resize).observe(c.parentNode); addEventListener('resize', resize);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const frame = (ms) => {
-      gl.uniform1f(WT, ms * 0.00035); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (!fOpen()) { if (wPend) { wPend = false; resize(); } gl.uniform1f(WT, ms * 0.00035); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }   /* #43: paused under the follow-along */
       if (!still) requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
