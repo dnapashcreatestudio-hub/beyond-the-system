@@ -313,7 +313,7 @@ button:disabled {
 #follow { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 14px; background: #01040c; transform: translateZ(0); isolation: isolate; contain: paint; min-height: 100vh; min-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; }   /* solid: the main page no longer shows or flickers behind (Nov 2026, phones) */
 body.f-open { overflow: hidden; }
 body.f-open .sys-water { visibility: hidden; }   /* OPEN FLICKER FIX (#43, 17 Dec 2026): hide + pause the water while the follow-along is open */
-.fl-wait { padding: 30px 16px; }
+.fl-wait { padding: 30px 16px; min-height: calc(100vh - 28px); min-height: calc(100dvh - 28px); display: flex; flex-direction: column; justify-content: center; }   /* #44: full size, so no jump to the real screen */
 .fl-wait .fl-break { animation: none; }
 .fl { width: 100%; max-width: 520px; padding: 16px; border: 1px solid var(--hi); background: color-mix(in srgb, var(--blue) 10%, #02060f); box-shadow: 0 0 18px color-mix(in srgb, var(--blue) 50%, transparent), inset 0 0 18px color-mix(in srgb, var(--blue) 25%, transparent); text-align: center; }
 .fl.rest { border-color: #7fe0a8; box-shadow: 0 0 18px rgba(80, 220, 150, .45), inset 0 0 18px rgba(80, 220, 150, .2); }
@@ -3451,12 +3451,14 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     const keys = [STORY.up, STORY.water, STORY.done, STORY.rest].concat(segs.map((x) => figOf(x.label || '')));
     const first = keys.slice(0, 1).concat(keys.slice(4, 7)).map(loadPic);   // get-ready picture + the first 3 moves
     keys.forEach(loadPic);
-    const box = document.createElement('div'); box.id = 'follow'; document.body.classList.add('f-open'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Follow along');
-    box.innerHTML = '<div class="fl rest fl-wait"><div class="fl-top"><span>' + esc(String(q.name || '').toUpperCase()) + '</span><span></span></div><div class="fl-break">GET READY</div><div class="fl-phase">LOADING YOUR GATE…</div></div>';   /* OPEN FLICKER FIX (#43): never an empty black screen while pictures load */
-    document.body.appendChild(box);
-    let started = false;
-    const go = () => { if (started || !F.on) return; started = true; clearInterval(F.iv); F.iv = setInterval(fTick, 200); fNext(); };
-    Promise.all(first).then(go); setTimeout(go, 2500);
+    /* OPEN FLICKER FIX #44 (17 Dec 2026): the screen opens ONCE. Saved pictures are ready in a moment, so the first move shows straight away.
+       Only if pictures are slow (first run) does a FULL-SIZE "GET READY" card show after 0.25 sec. */
+    let box = null, started = false;
+    const open = () => { if (box || !F.on) return; box = document.createElement('div'); box.id = 'follow'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Follow along');
+      box.innerHTML = '<div class="fl rest fl-wait"><div class="fl-top"><span>' + esc(String(q.name || '').toUpperCase()) + '</span><span></span></div><div class="fl-break">GET READY</div><div class="fl-phase">LOADING YOUR GATE…</div></div>';   /* OPEN FLICKER FIX (#43): never an empty black screen while pictures load */
+      document.body.appendChild(box); document.body.classList.add('f-open'); };
+    const go = () => { if (started || !F.on) return; started = true; if (!box) { open(); box.innerHTML = ''; } clearInterval(F.iv); F.iv = setInterval(fTick, 200); fNext(); };
+    Promise.all(first).then(go); setTimeout(() => { if (!started) open(); }, 250); setTimeout(go, 2500);
   }
   function closeFollow() {
     clearInterval(F.iv); F.on = false;
@@ -4122,7 +4124,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 17 Dec #43</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 17 Dec #44</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
@@ -4420,7 +4422,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       catch (err) { if (box) box.select(); say('Backup shown in the box. Copy it from there.'); }
       return;
     }
-    if (a === 'follow') { openFollow(); return; }
+    if (a === 'follow') { if (!(F.on && !$('#follow'))) openFollow(); return; }   // #44: a 2nd tap while it opens does nothing
     if (a === 'cool') { openCooldown(); return; }
     if (a === 'fw-toggle') { if (S.fw) { S.fw.open = !S.fw.open; save(); show(); } return; }
     if (a === 'fw-start') { fwStart(); save(); tab = 'quest'; say('[SYSTEM] The First Week Trials have begun. Trial 1 is waiting.'); show(); return; }
