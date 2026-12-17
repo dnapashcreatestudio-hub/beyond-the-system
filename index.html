@@ -3426,25 +3426,12 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     const segs = [{ t: 'rest', label: 'Get ready', secs: 5 }];
     COOL.forEach((c, i) => { segs.push({ t: 'work', label: c[0], tag: 'COOL DOWN · ' + (i + 1) + ' of ' + COOL.length, note: c[2], secs: c[1], id: null }); });
     Object.assign(F, { on: true, segs, i: -1, paused: false, qname: 'Cool down', cool: true });
-    const box = document.createElement('div'); box.id = 'follow'; document.body.classList.add('f-open'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Cool down');
-    document.body.appendChild(box); fxPause(true);
-    clearInterval(F.iv); F.iv = setInterval(fTick, 200);
-    fNext();
+    fStart(segs, 'Cool down', 'Cool down');   /* #46: cool down pictures load first too */
   }
   /* #45: stop the main window's SVG electric animations while the follow-along covers it */
   function fxPause(on) { document.querySelectorAll('#system-window svg').forEach((v) => { try { if (on) v.pauseAnimations(); else v.unpauseAnimations(); } catch (e) { /* ignore */ } }); }
-  function openFollow() {
-    F.cool = false;
-    const q = todayQuest(S.mode), segs = timeline(q, rec(q));
-    if (!segs.length) { say('[FOLLOW ALONG] Nothing left to do today.'); return; }
-    stopTimer();
-    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.resume) ac.resume(); } catch (e) { /* no sound */ }
-    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then((l) => { F.lock = l; }).catch(() => {}); } catch (e) { /* screen may sleep */ }
-    Object.assign(F, { on: true, segs, i: -1, paused: false, qname: q.name });
-    /* load every moving picture of this workout in advance, so each new move shows its picture at once (no blink, 28 Nov 2026) */
-    /* load every moving picture of this workout in advance (no blink, 28 Nov 2026).
-       START BLINK FIX (#39, 14 Dec 2026): wait until the first pictures are ready (max 2.5 sec), THEN show the first move,
-       so the drawn Hunter never flashes before the moving picture. Saved pictures load almost at once. */
+  /* open the follow-along screen: load the first pictures, then show the first move (#39, #43-#46). Used by workouts AND cool down (#46) */
+  function fStart(segs, label, aria) {
     const loadPic = (k) => new Promise((done) => {
       const f = k && gifFile(k); if (!f || noPic[f]) { done(); return; }
       if (picOk[f] && picPool[f]) { done(); return; }
@@ -3458,11 +3445,25 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     /* OPEN FLICKER FIX #44 (17 Dec 2026): the screen opens ONCE. Saved pictures are ready in a moment, so the first move shows straight away.
        Only if pictures are slow (first run) does a FULL-SIZE "GET READY" card show after 0.25 sec. */
     let box = null, started = false;
-    const open = () => { if (box || !F.on) return; box = document.createElement('div'); box.id = 'follow'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Follow along');
-      box.innerHTML = '<div class="fl rest fl-wait"><div class="fl-top"><span>' + esc(String(q.name || '').toUpperCase()) + '</span><span></span></div><div class="fl-break">GET READY</div><div class="fl-phase">LOADING YOUR GATE…</div></div>';   /* OPEN FLICKER FIX (#43): never an empty black screen while pictures load */
+    const open = () => { if (box || !F.on) return; box = document.createElement('div'); box.id = 'follow'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', aria || 'Follow along');
+      box.innerHTML = '<div class="fl rest fl-wait"><div class="fl-top"><span>' + esc(String(label || '').toUpperCase()) + '</span><span></span></div><div class="fl-break">GET READY</div><div class="fl-phase">LOADING YOUR GATE…</div></div>';   /* OPEN FLICKER FIX (#43): never an empty black screen while pictures load */
       document.body.appendChild(box); document.body.classList.add('f-open'); fxPause(true); };
     const go = () => { if (started || !F.on) return; started = true; if (!box) { open(); box.innerHTML = ''; } clearInterval(F.iv); F.iv = setInterval(fTick, 200); fNext(); };
     Promise.all(first).then(go); setTimeout(() => { if (!started) open(); }, 250); setTimeout(go, 2500);
+  }
+  function openFollow() {
+    F.cool = false;
+    const q = todayQuest(S.mode), segs = timeline(q, rec(q));
+    if (!segs.length) { say('[FOLLOW ALONG] Nothing left to do today.'); return; }
+    stopTimer();
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.resume) ac.resume(); } catch (e) { /* no sound */ }
+    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then((l) => { F.lock = l; }).catch(() => {}); } catch (e) { /* screen may sleep */ }
+    Object.assign(F, { on: true, segs, i: -1, paused: false, qname: q.name });
+    /* load every moving picture of this workout in advance, so each new move shows its picture at once (no blink, 28 Nov 2026) */
+    /* load every moving picture of this workout in advance (no blink, 28 Nov 2026).
+       START BLINK FIX (#39, 14 Dec 2026): wait until the first pictures are ready (max 2.5 sec), THEN show the first move,
+       so the drawn Hunter never flashes before the moving picture. Saved pictures load almost at once. */
+    fStart(segs, q.name);
   }
   function closeFollow() {
     clearInterval(F.iv); F.on = false;
@@ -4128,7 +4129,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 17 Dec #45</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 17 Dec #46</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
@@ -4427,7 +4428,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       return;
     }
     if (a === 'follow') { if (!(F.on && !$('#follow'))) openFollow(); return; }   // #44: a 2nd tap while it opens does nothing
-    if (a === 'cool') { openCooldown(); return; }
+    if (a === 'cool') { if (F.on && !$('#follow')) return; openCooldown(); return; }
     if (a === 'fw-toggle') { if (S.fw) { S.fw.open = !S.fw.open; save(); show(); } return; }
     if (a === 'fw-start') { fwStart(); save(); tab = 'quest'; say('[SYSTEM] The First Week Trials have begun. Trial 1 is waiting.'); show(); return; }
     if (a === 'fw-claim') {
