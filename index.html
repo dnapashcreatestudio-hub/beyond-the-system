@@ -969,6 +969,17 @@ button.danger { border-color: var(--red); color: #ffb0b0; }
 .rgp-week > div.off { opacity: .55; }
 .rgp-week > div.past { opacity: .35; }
 .rgp-week > div.now { border-color: #ff5a6a; color: #fff; background: color-mix(in srgb, #ff3b4e 22%, transparent); box-shadow: 0 0 10px rgba(255, 59, 78, .6); }
+/* #47 FIND YOUR WORKOUT (quick start) */
+.qs { border: 1px solid color-mix(in srgb, var(--blue) 55%, transparent); border-radius: 10px; padding: 10px; margin: 4px 0 12px; background: color-mix(in srgb, var(--blue) 7%, transparent); }
+.qs-open { width: 100%; min-height: 54px; font-size: 16px; letter-spacing: .12em; }
+.qs .mode { margin: 6px 0; }
+.qs .mode button { flex: 1 1 18%; min-height: 40px; font-size: 12px; }
+.qs-q { font-size: 12px; letter-spacing: .12em; opacity: .85; margin: 8px 2px 0; }
+.qs-card { border: 1px solid color-mix(in srgb, var(--blue) 35%, transparent); border-radius: 8px; padding: 9px 10px; margin: 8px 0; }
+.qs-card b { font-size: 15px; letter-spacing: .04em; }
+.qs-tags { font-size: 12px; opacity: .9; margin: 3px 0; }
+.qs-good { font-size: 13px; opacity: .92; margin: 2px 0 7px; }
+.qs-card .go { width: 100%; min-height: 44px; }
 </style>
 </head>
 
@@ -3957,10 +3968,53 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       '<div class="btn-row"><button data-a="sharecard">📤 SHARE MY CARD</button><a class="tipbtn" href="https://ko-fi.com/beyondthesystem" target="_blank" rel="noopener">💙 SUPPORT THE APP</a></div>';
   }
 
+  /* #47 FIND YOUR WORKOUT: a quick start for people who just want to press play.
+     Each pick = [mode, routine key, level, good for]. Minutes come from the routine itself. */
+  const QS = [
+    ['hiit', 'quick', 'easy', '⚡ Busy days. No equipment, no thinking: just move.'],
+    ['yoga', 'night', 'easy', '🌙 Stress and sleep. Calm, slow and gentle.'],
+    ['yoga', 'beginner', 'easy', '🌱 Brand new? Start here. Stretching and breathing.'],
+    ['yoga', 'fullrecovery', 'easy', '🧘 Sore or stiff. A new stretch every 30 seconds.'],
+    ['yoga', 'hips', 'easy', '🦵 Tight hips or lower back. Great after leg day.'],
+    ['hiit', 'gate', 'med', '🎯 Your first real test. See your level, then beat it.'],
+    ['yoga', 'intermediate', 'med', '🌊 A strong full-body flow with stretches.'],
+    ['hiit', 'recovery', 'med', '🛡️ Low impact. Easy on the heart, hard on the legs.'],
+    ['hiit', 'abs', 'med', '🔥 Abs and core. Two core circuits.'],
+    ['hiit', 'blitz', 'hard', '💥 Burn fat fast. Short and brutal.'],
+    ['hiit', 'power', 'hard', '💪 Strength with no equipment: push-ups and legs.'],
+    ['hiit', 'balance', 'hard', '🦩 One-leg strength and control.']
+  ];
+  const QS_LV = { easy: 'EASY', med: 'MEDIUM', hard: 'HARD' };
+  let qsOpen = null, qsT = 'any', qsL = 'any';
+  function qsInfo(p) {
+    const src = p[0] === 'hiit' ? HIIT[p[1]] : YOGA_ROUTINES[p[1]];
+    if (!src) return null;
+    const mins = +((src[0] + ' ' + src[1]).match(/(\d+)(?:–\d+)? min/) || [])[1] || 0;
+    return { name: src[0].split(' · ')[0], mins: mins };
+  }
+  function qsHtml() {
+    if (qsOpen === null) qsOpen = !(S.hist && S.hist.length >= 3);   // open for new people, closed for regulars
+    if (!qsOpen) return '<div class="btn-row"><button class="go qs-open" data-a="qs-toggle">▶ FIND YOUR WORKOUT</button></div>';
+    const fitT = (m) => qsT === 'any' || (qsT === '15' ? m <= 20 : qsT === '30' ? m > 20 && m <= 35 : m > 35);
+    const rgpOn = S.rgp && rgpDay() >= 1 && rgpDay() <= RGP_DAYS;
+    const picks = QS.filter((p) => !(rgpOn && p[0] === 'hiit')).map((p) => [p, qsInfo(p)]).filter((x) => x[1] && fitT(x[1].mins) && (qsL === 'any' || qsL === x[0][2]));
+    const chips = (a, cur, opts) => '<div class="mode" role="group">' + opts.map((o) => '<button data-a="' + a + '" data-id="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '">' + o[1] + '</button>').join('') + '</div>';
+    return '<div class="qs"><div class="section-label" style="margin-top:0">▶ FIND YOUR WORKOUT</div>' +
+      '<div class="sub" style="padding:0 2px 2px">Pick one and press START. The follow-along timer shows every move and runs the whole workout for you.</div>' +
+      '<div class="qs-q">⏱ HOW MUCH TIME?</div>' + chips('qs-t', qsT, [['any', 'ANY'], ['15', '15–20 MIN'], ['30', '25–35 MIN'], ['45', '40+ MIN']]) +
+      '<div class="qs-q">💪 HOW DO YOU FEEL?</div>' + chips('qs-l', qsL, [['any', 'ANY'], ['easy', 'EASY'], ['med', 'MEDIUM'], ['hard', 'HARD']]) +
+      (picks.length ? picks.map((x) => { const p = x[0], i = x[1];
+        return '<div class="qs-card"><b>' + esc(i.name) + '</b><div class="qs-tags">⏱ ' + (i.mins ? i.mins + ' min' : '–') + ' · ' + QS_LV[p[2]] + ' · 🏠 no equipment</div>' +
+          '<div class="qs-good">' + esc(p[3]) + '</div><button class="go" data-a="qs-go" data-id="' + p[0] + ':' + p[1] + '">▶ START</button></div>'; }).join('')
+        : '<p class="sub">Nothing fits both. Try ANY for one of them.</p>') +
+      (rgpOn ? '<p class="sub">You are on the Red Gate Program, so today’s Red Gate is picked for you in RED GATE.</p>' : '') +
+      '<div class="btn-row"><button data-a="qs-toggle">CLOSE</button></div></div>';
+  }
+
   function vQuest() {
     if (penOn()) return penHtml() + dqHtml(true);
     const q = todayQuest(S.mode), r = rec(q), allDone = r.complete;
-    let h = (cbOn() ? cbHtml() : '') + (fwOn() ? fwHtml() : '') + (extOn() ? extHtml() : '') + (jobOpen() || jobPick() ? jobHtml() : '') + dqHtml() + '<div class="mode" role="group" aria-label="Where do you train today?">' +
+    let h = (cbOn() ? cbHtml() : '') + (fwOn() ? fwHtml() : '') + (extOn() ? extHtml() : '') + (jobOpen() || jobPick() ? jobHtml() : '') + qsHtml() + dqHtml() + '<div class="mode" role="group" aria-label="Where do you train today?">' +
       Object.keys(MODES).filter((m) => m !== 'cardio' && (m !== 'job' || jobOpen())).map((m) => { const on = S.mode === m || (m === 'run' && S.mode === 'cardio');
         return '<button data-a="mode" data-id="' + (on ? S.mode : m) + '" aria-pressed="' + on + '">' + MODES[m][0] + '</button>'; }).join('') + '</div>';
     if (S.mode === 'run' || S.mode === 'cardio') {   // STEADY CARDIO was its own button; it now sits inside HUNTER'S PURSUIT
@@ -4129,7 +4183,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 17 Dec #46</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 17 Dec #47</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
@@ -4476,6 +4530,16 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       show(); return;
     }
     if (a === 'hiderank') { S.hideRank = !S.hideRank; save(); show(); return; }
+    if (a === 'qs-toggle') { qsOpen = !qsOpen; show(); return; }
+    if (a === 'qs-t') { if (['any', '15', '30', '45'].indexOf(id) >= 0) { qsT = id; show(); } return; }
+    if (a === 'qs-l') { if (['any', 'easy', 'med', 'hard'].indexOf(id) >= 0) { qsL = id; show(); } return; }
+    if (a === 'qs-go') {   // #47: set the mode + routine, then start the follow-along
+      const p = String(id).split(':'), ok = QS.some((x) => x[0] === p[0] && x[1] === p[1]);
+      if (!ok || (F.on && !$('#follow'))) return;
+      stopTimer(); S.mode = p[0]; if (p[0] === 'hiit') S.hiit = p[1]; else S.yoga = p[1];
+      qsOpen = false; save(); tab = 'quest'; show(); window.scrollTo(0, 0);
+      setTimeout(() => { if (!F.on) openFollow(); }, 60); return;
+    }
     if (a === 'quickgate') { S.mode = 'hiit'; S.hiit = 'quick'; save(); tab = 'quest'; show(); window.scrollTo(0, 0); say('[SYSTEM] Quick Gate opened. 15 minutes. Short days still count.'); return; }
     if (a === 'latelog') {
       if (!canLogLate() || !MODES[id]) return;
