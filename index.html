@@ -4203,11 +4203,18 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
         '<div class="row"><span class="sub">No runs yet. Log your first one above.</span></div>');
   }
 
+  let lateAsk = '';
   const canLogLate = () => S.lateLog !== dkey() && !S.hist.some((h) => h.date === yesterday());
   function vHistory() {
     const list = S.hist.slice(-14).reverse();
-    const late = canLogLate() ? '<div class="section-label">FORGOT TO LOG YESTERDAY?</div><p class="sub" style="padding:0 2px 6px">Trained yesterday but didn’t tap DONE? Add it here and keep your streak. (Yesterday only, once a day.)</p>' +
-      '<div class="mode" role="group" aria-label="What did you do yesterday">' + [['train', 'STRENGTH'], ['cardio', 'CARDIO'], ['yoga', 'YOGA']].map((o) => '<button data-a="latelog" data-id="' + o[0] + '">' + o[1] + '</button>').join('') + '</div>' : '';
+    /* #51 FORGOT TO LOG YESTERDAY: ask first, then show a ✓ instead of vanishing, and explain it at the bottom (Darrell, 18 Dec) */
+    const LL = { train: 'STRENGTH', cardio: 'CARDIO', yoga: 'YOGA' };
+    const lateDone = S.lateLog === dkey() && S.hist.filter((h) => h.date === yesterday() && h.name === 'Logged later')[0];
+    const late = canLogLate() ? '<div class="section-label">FORGOT TO LOG YESTERDAY?</div>' +
+      (lateAsk && LL[lateAsk] ? '<p class="dq-title" style="margin:4px 2px 8px">Log yesterday as <b>' + LL[lateAsk] + '</b>?</p><div class="btn-row"><button class="go" data-a="latelog" data-id="' + lateAsk + '">YES, LOG IT</button><button data-a="late-no">CANCEL</button></div>'
+        : '<div class="mode" role="group" aria-label="What did you do yesterday">' + Object.keys(LL).map((k) => '<button data-a="late-ask" data-id="' + k + '">' + LL[k] + '</button>').join('') + '</div>') +
+      '<p class="sub" style="padding:4px 2px 8px">Trained yesterday but forgot to tap DONE? Pick what you did. It adds yesterday to your history, gives you <b>+40 XP</b> and keeps your <b>streak</b> alive. Only for yesterday, once a day.</p>'
+      : lateDone ? '<div class="section-label">FORGOT TO LOG YESTERDAY?</div><p class="dq-done" style="margin:4px 2px 10px">✓ Yesterday logged: ' + (LL[lateDone.mode] || 'TRAINING') + ' · +40 XP. Your streak is safe. 🔥</p>' : '';
     return late + '<div class="section-label">TOTALS</div>' +
       '<div class="row"><span>QUESTS COMPLETED</span><b>' + (S.total || 0) + '</b></div>' +
       '<div class="row"><span>SETS LOGGED</span><b>' + (S.sets || 0) + '</b></div>' +
@@ -4302,7 +4309,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 18 Dec #50</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 18 Dec #51</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
@@ -4664,7 +4671,10 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       setTimeout(() => { if (!F.on) openFollow(); }, 60); return;
     }
     if (a === 'quickgate') { S.mode = 'hiit'; S.hiit = 'quick'; save(); tab = 'quest'; show(); window.scrollTo(0, 0); say('[SYSTEM] Quick Gate opened. 15 minutes. Short days still count.'); return; }
+    if (a === 'late-ask') { lateAsk = id; show(); return; }
+    if (a === 'late-no') { lateAsk = ''; show(); return; }
     if (a === 'latelog') {
+      lateAsk = '';
       if (!canLogLate() || !MODES[id]) return;
       const y = yesterday(), d2 = new Date(); d2.setDate(d2.getDate() - 2); const before = dkey(d2), today = dkey();
       const lost = S.streakLost && S.streakLost.date === today ? S.streakLost : null;
