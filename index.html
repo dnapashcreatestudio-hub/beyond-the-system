@@ -1043,6 +1043,8 @@ button.danger { border-color: var(--red); color: #ffb0b0; }
 .rgp-week > div.now { border-color: #ff5a6a; color: #fff; background: color-mix(in srgb, #ff3b4e 22%, transparent); box-shadow: 0 0 10px rgba(255, 59, 78, .6); }
 /* #47 FIND YOUR WORKOUT (quick start) */
 .qs { border: 1px solid color-mix(in srgb, var(--blue) 55%, transparent); border-radius: 10px; padding: 10px; margin: 4px 0 12px; background: color-mix(in srgb, var(--blue) 7%, transparent); }
+.qs-head { display: flex; align-items: center; }
+.qs-bar .dq-i { font-size: 10px; }
 .qs-open { width: 100%; min-height: 54px; font-size: 16px; letter-spacing: .12em; }
 .qs .mode { margin: 6px 0; }
 .qs .mode { flex-wrap: nowrap; }
@@ -2870,7 +2872,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     stats: { STR: 10, VIT: 10, AGI: 10, INT: 10, PER: 10 },
     fat: 0, streak: 0, lastDone: null, rank: 0,
     mode: 'train', day: dkey(), done: {}, w: {}, hist: [],
-    unit: 'kg', rest: 90, sets: 0, total: 0, goal: 'muscle', equip: 'home', insStart: null, gentle: null, monarch: false, welcomed: false, wAlways: false, nqOn: true, nqDay: '', noMach: false, unl: [], bkDay: '', bkSnooze: '', cb: null, coolDay: '', fw: null, fwTitle: false, dqEase: null, dqOwn: { reps: 15, km: 1.5 }, hideRank: false, introOn: true, introDay: '', lights: '', yoga: 'beginner', train: 'plyo', named: 'prep', guild: 'auto', hiit: 'gate', bld: { equip: ['body', 'dumbbell'], muscles: [], gender: 'm' }, cq: null, mine: [], dq: null, pen: null, shadows: [], ext: null, jc: null, friends: [], blocked: [], gld: null, hid: '', fvoice: true, beeps: true, dqlvl: 'rank', penon: true, extra: {}, dist: 'km', runs: [], job: 'auto', theme: 'blue', name: '', avatar: '', setup: null
+    unit: 'kg', rest: 90, sets: 0, total: 0, goal: 'muscle', equip: 'home', insStart: null, gentle: null, monarch: false, welcomed: false, wAlways: false, nqOn: true, nqDay: '', noMach: false, unl: [], bkDay: '', bkSnooze: '', cb: null, coolDay: '', fw: null, fwTitle: false, dqEase: null, dqOwn: { reps: 15, km: 1.5 }, hideRank: false, introOn: true, introDay: '', lights: '', waterOn: true, yoga: 'beginner', train: 'plyo', named: 'prep', guild: 'auto', hiit: 'gate', bld: { equip: ['body', 'dumbbell'], muscles: [], gender: 'm' }, cq: null, mine: [], dq: null, pen: null, shadows: [], ext: null, jc: null, friends: [], blocked: [], gld: null, hid: '', fvoice: true, beeps: true, dqlvl: 'rank', penon: true, extra: {}, dist: 'km', runs: [], job: 'auto', theme: 'blue', name: '', avatar: '', setup: null
   });
 
   /* Repair a saved game or pasted backup so odd or old data can't break the app */
@@ -2954,6 +2956,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     if (typeof x.nqOn !== 'boolean') x.nqOn = true;
     if (typeof x.introOn !== 'boolean') x.introOn = true;
     if (x.lights !== 'on' && x.lights !== 'off') x.lights = '';
+    if (typeof x.waterOn !== 'boolean') x.waterOn = true;
     if (typeof x.noMach !== 'boolean') x.noMach = false;
     ['bkDay', 'bkSnooze'].forEach((k) => { if (typeof x[k] !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x[k])) x[k] = ''; });
     if (typeof x.introDay !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x.introDay)) x.introDay = '';
@@ -3520,7 +3523,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     fStart(segs, 'Cool down', 'Cool down');   /* #46: cool down pictures load first too */
   }
   /* #45: stop the main window's SVG electric animations while the follow-along covers it */
-  function fxPause(on) { if (!on && document.body.classList.contains('calm')) return; document.querySelectorAll('#system-window svg').forEach((v) => { try { if (on) v.pauseAnimations(); else v.unpauseAnimations(); } catch (e) { /* ignore */ } }); }
+  function fxPause(on) { if (!on) waterKick(); if (!on && document.body.classList.contains('calm')) return; document.querySelectorAll('#system-window svg').forEach((v) => { try { if (on) v.pauseAnimations(); else v.unpauseAnimations(); } catch (e) { /* ignore */ } }); }
   /* open the follow-along screen: load the first pictures, then show the first move (#39, #43-#46). Used by workouts AND cool down (#46) */
   function fStart(segs, label, aria) {
     const loadPic = (k) => new Promise((done) => {
@@ -4080,13 +4083,13 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     return { name: src[0].split(' · ')[0], mins: mins };
   }
   function qsHtml() {
-    if (qsOpen === null) qsOpen = !(S.hist && S.hist.length >= 3);   // open for new people, closed for regulars
-    if (!qsOpen) return '<div class="btn-row"><button class="go qs-open" data-a="qs-toggle">▶ FIND YOUR WORKOUT</button></div>';
+    if (qsOpen === null) qsOpen = typeof fo().qs === 'boolean' ? fo().qs : !(S.hist && S.hist.length >= 3);   // open for new people, closed for regulars; #49 remembered
+    if (!qsOpen) return '<button class="dqbar qs-bar" data-a="qs-toggle" aria-expanded="false"><span class="dq-i">▶</span><span class="dqb-t">FIND YOUR WORKOUT</span><span class="dqb-s">' + QS.length + ' workouts · tap to pick one</span><span class="dqb-v" aria-hidden="true">▾</span></button>';
     const fitT = (m) => qsT === 'any' || (qsT === '15' ? m <= 20 : qsT === '30' ? m > 20 && m <= 35 : m > 35);
     const rgpOn = S.rgp && rgpDay() >= 1 && rgpDay() <= RGP_DAYS;
     const picks = QS.filter((p) => !(rgpOn && p[0] === 'hiit')).map((p) => [p, qsInfo(p)]).filter((x) => x[1] && fitT(x[1].mins) && (qsL === 'any' || qsL === x[0][2]));
     const chips = (a, cur, opts) => '<div class="mode" role="group">' + opts.map((o) => '<button data-a="' + a + '" data-id="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '">' + o[1] + '</button>').join('') + '</div>';
-    return '<div class="qs"><div class="section-label" style="margin-top:0">▶ FIND YOUR WORKOUT</div>' +
+    return '<div class="qs"><div class="section-label qs-head" style="margin-top:0">▶ FIND YOUR WORKOUT<button class="dq-fold" data-a="qs-toggle" aria-expanded="true">▴ FOLD</button></div>' +
       '<div class="sub" style="padding:0 2px 2px">Pick one and press START. The follow-along timer shows every move and runs the whole workout for you.</div>' +
       /* #49 FILTERS fold away (Wave 1: 'collapsible menus'); 'HOW HARD?' instead of 'HOW DO YOU FEEL?' (Darrell 18 Dec) */
       '<button class="qs-fbtn" data-a="qs-filt" aria-expanded="' + qsF + '">' + (qsF ? '▾' : '▸') + ' FILTERS <span>· ' + (qsT === 'any' ? 'ANY TIME' : { '15': '15–20 MIN', '30': '25–35 MIN', '45': '40+ MIN' }[qsT]) + ' · ' + (qsL === 'any' ? 'ANY LEVEL' : QS_LV[qsL]) + '</span></button>' +
@@ -4098,7 +4101,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
         : '<p class="sub">Nothing fits both. Try ANY for one of them.</p>') +
       (picks.length > 3 ? '<div class="btn-row"><button data-a="qs-more">' + (qsMore ? '▴ SHOW LESS' : '▾ SHOW ' + (picks.length - 3) + ' MORE') + '</button></div>' : '') +
       (rgpOn ? '<p class="sub">You are on the Red Gate Program, so today’s Red Gate is picked for you in RED GATE.</p>' : '') +
-      '<div class="btn-row"><button data-a="qs-toggle">CLOSE</button></div></div>';
+      '</div>';
   }
 
   function vQuest() {
@@ -4289,7 +4292,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       (!S.fw ? '<div class="section-label">FIRST WEEK TRIALS</div><div class="btn-row"><button data-a="fw-start">START THE FIRST WEEK TRIALS</button></div><div class="sub" style="padding:4px 2px 6px">Seven small trials over seven days. New Players get them automatically.</div>' : '') +
       '<div class="section-label">YOUR HUNTER</div><div class="mode" role="group" aria-label="Hunter in the exercise pictures">' + [['m', 'HE'], ['f', 'SHE']].map((o) => '<button data-a="hunter" data-id="' + o[0] + '" aria-pressed="' + (S.hunter === o[0]) + '">' + o[1] + '</button>').join('') + '</div><div class="sub" style="padding:4px 2px 6px">Who shows you each move in HOW and Follow Along.</div>' +
       '<div class="section-label">RANKINGS</div><div class="btn-row"><button data-a="hiderank" aria-pressed="' + S.hideRank + '">' + (S.hideRank ? 'RANKINGS: HIDDEN' : 'RANKINGS: SHOWN') + '</button></div><div class="sub" style="padding:4px 2px 6px">Hide the Solo and Guild rankings if comparing with others puts you off. You can still share your Hunter Code.</div>' +
-      '<div class="section-label">LIGHT EFFECTS</div><div class="btn-row"><button data-a="lights" aria-pressed="' + (S.lights !== 'off') + '">' + (S.lights === 'off' ? '🌙 ELECTRIC LIGHTS: OFF (CALM)' : '⚡ ELECTRIC LIGHTS: ON') + '</button></div><p class="sub">OFF stops all flashing, flickering and pulsing lights. Exercise pictures still move.</p>' +
+      '<div class="section-label">LIGHT EFFECTS</div><div class="btn-row"><button data-a="lights" aria-pressed="' + (S.lights !== 'off') + '">' + (S.lights === 'off' ? '🌙 ELECTRIC LIGHTS: OFF (CALM)' : '⚡ ELECTRIC LIGHTS: ON') + '</button><button data-a="water" aria-pressed="' + (S.waterOn !== false) + '">' + (S.waterOn === false ? '🌊 MOVING WATER: OFF' : '🌊 MOVING WATER: ON') + '</button></div><p class="sub">LIGHTS OFF stops all flashing and pulsing. WATER OFF keeps the background still and saves battery. Exercise pictures still move.</p>' +
       '<div class="section-label">OPENING INTRO</div><div class="btn-row"><button data-a="introshow">WATCH THE INTRO</button><button data-a="introon" aria-pressed="' + S.introOn + '">' + (S.introOn ? 'INTRO ON OPEN: ON' : 'INTRO ON OPEN: OFF') + '</button></div>' +
       '<div class="section-label">DAILY QUEST ALERT</div><div class="btn-row"><button data-a="nqshow">SHOW THE QUEST ALERT</button><button data-a="nqon" aria-pressed="' + S.nqOn + '">' + (S.nqOn ? 'ONCE A DAY: ON' : 'ONCE A DAY: OFF') + '</button></div>' +
       '<div class="section-label">DATA</div>' +
@@ -4299,7 +4302,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 18 Dec #49</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 18 Dec #50</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
@@ -4648,7 +4651,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       show(); return;
     }
     if (a === 'hiderank') { S.hideRank = !S.hideRank; save(); show(); return; }
-    if (a === 'qs-toggle') { qsOpen = !qsOpen; show(); return; }
+    if (a === 'qs-toggle') { qsOpen = !qsOpen; fo().qs = qsOpen; save(); show(); return; }
     if (a === 'qs-filt') { qsF = !qsF; show(); return; }
     if (a === 'qs-more') { qsMore = !qsMore; show(); return; }
     if (a === 'qs-t') { if (['any', '15', '30', '45'].indexOf(id) >= 0) { qsT = id; qsMore = false; show(); } return; }
@@ -4698,6 +4701,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     if (a === 'b-new') { stopTimer(); S.cq = null; B.step = 1; save(); show(); return; }
     if (a === 'walways') { S.wAlways = !S.wAlways; save(); show(); return; }
     if (a === 'nomach') { S.noMach = !S.noMach; save(); show(); return; }
+    if (a === 'water') { S.waterOn = S.waterOn === false; save(); waterKick(); say(S.waterOn ? '[SYSTEM] Moving water ON.' : '[SYSTEM] Moving water OFF. Saves battery.'); show(); return; }
     if (a === 'introon') { S.introOn = !S.introOn; save(); show(); return; }
     if (a === 'lights') { S.lights = S.lights === 'off' ? 'on' : 'off'; save(); applyLights(); say(S.lights === 'off' ? '[SYSTEM] Electric lights OFF. Calm mode.' : '[SYSTEM] Electric lights ON.'); show(); return; }
     if (a === 'introshow') { playIntro('full'); return; }
@@ -4814,6 +4818,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ---------- 8. WATER BACKGROUND ---------- (Nov 2026: uses high precision on phones, so the water stays smooth, not blocky)
      Your original water: a WebGL shader that draws moving light on deep blue water.
      It runs on the graphics chip, so it stays smooth. */
+  let waterKick = () => {};
   function water() {
     const c = $('#water');
     const gl = c && c.getContext('webgl');
@@ -4863,11 +4868,19 @@ gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
     resize();
     if (window.ResizeObserver) new ResizeObserver(resize).observe(c.parentNode); addEventListener('resize', resize);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /* #50 MOVING WATER switch (SYSTEM → LOOK & LIGHTS): OFF = one still picture of the water, no animation loop */
+    let wLoop = false, wLast = 0;
+    const draw1 = (tm) => { gl.uniform1f(WT, tm); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+    const paint = () => { if (!fOpen()) { if (wPend) { wPend = false; resize(); } draw1(wLast || 12); } };
     const frame = (ms) => {
-      if (!fOpen()) { if (wPend) { wPend = false; resize(); } gl.uniform1f(WT, ms * 0.00035); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }   /* #43: paused under the follow-along */
-      if (!still) requestAnimationFrame(frame);
+      if (S.waterOn === false || still) { wLoop = false; paint(); return; }
+      if (!fOpen()) { if (wPend) { wPend = false; resize(); } wLast = ms * 0.00035; draw1(wLast); }   /* #43: paused under the follow-along */
+      requestAnimationFrame(frame);
     };
-    requestAnimationFrame(frame);
+    waterKick = () => { if (S.waterOn === false || still) { requestAnimationFrame(paint); return; } if (!wLoop) { wLoop = true; requestAnimationFrame(frame); } };
+    if (window.ResizeObserver) new ResizeObserver(() => { if (!wLoop) requestAnimationFrame(paint); }).observe(c.parentNode);
+    const oldSet = setWater; setWater = () => { oldSet(); if (!wLoop) requestAnimationFrame(paint); };
+    waterKick();
   }
 
   /* ---------- START ---------- */
