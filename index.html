@@ -109,6 +109,16 @@ body {
 @keyframes crackle { 0% { opacity: .15; } 20% { opacity: .65; } 35% { opacity: .25; } 60% { opacity: .7; } 80% { opacity: .1; } }
 @keyframes framepulse { from { opacity: .82; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #system-window > svg.sys-frame, .sys-frame .run, .sys-frame .arc { animation: none; } .sys-frame .run { display: none; } }
+/* #49 LIGHTS OFF (calm): no flashing, no flicker, no pulsing glow anywhere (Wave 1 testers asked). The intro has its own switch. */
+body.calm *:not(.aw):not(.aw *), body.calm *:not(.aw):not(.aw *)::before, body.calm *:not(.aw):not(.aw *)::after { animation: none !important; }
+body.calm .sys-frame .run { display: none; }
+.lights { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 18px; background: #02060f; }
+.lights-box { width: min(440px, 100%); border: 1px solid var(--hi); border-radius: 10px; padding: 20px 18px; background: color-mix(in srgb, var(--blue) 10%, #02060f); text-align: center; }
+.lights-box h2 { margin: 0 0 10px; font-size: 18px; letter-spacing: .2em; color: #fff; }
+.lights-box p { margin: 8px 0; font-size: 15px; line-height: 1.45; }
+.lights-box .btn-row { flex-direction: column; gap: 10px; margin: 14px 0 6px; }
+.lights-box .btn-row button { flex: 0 0 auto; width: 100%; min-height: 52px; font-size: 15px; letter-spacing: .1em; }
+.lights-box small { display: block; opacity: .8; font-size: 13px; margin-top: 8px; }
 .sys-window > :not(#water) {
   position: relative;
   z-index: 1;
@@ -430,6 +440,8 @@ button { min-height: 44px; }
 .mode { flex-wrap: wrap; }
 .mode button { flex: 1 1 28%; min-height: 48px; letter-spacing: .08em; }
 .fw-head { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin: 0; padding: 0; background: none; border: 0; box-shadow: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+.sysgrp { margin: 2px 0 14px; padding-bottom: 6px; border-bottom: 1px solid color-mix(in srgb, var(--blue) 40%, transparent); }
+.dqbar .dqb-t { font-size: 13px; }
 .fw-c { margin-left: auto; font-size: 11px; letter-spacing: .08em; opacity: .85; white-space: nowrap; }
 .fw-row .name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .fw-row .name .sub { display: block; }
@@ -1033,7 +1045,11 @@ button.danger { border-color: var(--red); color: #ffb0b0; }
 .qs { border: 1px solid color-mix(in srgb, var(--blue) 55%, transparent); border-radius: 10px; padding: 10px; margin: 4px 0 12px; background: color-mix(in srgb, var(--blue) 7%, transparent); }
 .qs-open { width: 100%; min-height: 54px; font-size: 16px; letter-spacing: .12em; }
 .qs .mode { margin: 6px 0; }
-.qs .mode button { flex: 1 1 18%; min-height: 40px; font-size: 12px; }
+.qs .mode { flex-wrap: nowrap; }
+.qs .mode button { flex: 1 1 0; min-width: 0; min-height: 40px; font-size: 12px; letter-spacing: .04em; padding: 4px 2px; }
+.qs-fbtn { width: 100%; text-align: left; min-height: 42px; margin: 8px 0 2px; font-size: 13px; letter-spacing: .1em; }
+.qs-fbtn span { opacity: .75; letter-spacing: .04em; font-size: 12px; }
+@media (max-width: 345px) { .qs .mode button { font-size: 11px; letter-spacing: 0; } }
 .qs-q { font-size: 12px; letter-spacing: .12em; opacity: .85; margin: 8px 2px 0; }
 .qs-card { border: 1px solid color-mix(in srgb, var(--blue) 35%, transparent); border-radius: 8px; padding: 9px 10px; margin: 8px 0; }
 .qs-card b { font-size: 15px; letter-spacing: .04em; }
@@ -2854,7 +2870,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     stats: { STR: 10, VIT: 10, AGI: 10, INT: 10, PER: 10 },
     fat: 0, streak: 0, lastDone: null, rank: 0,
     mode: 'train', day: dkey(), done: {}, w: {}, hist: [],
-    unit: 'kg', rest: 90, sets: 0, total: 0, goal: 'muscle', equip: 'home', insStart: null, gentle: null, monarch: false, welcomed: false, wAlways: false, nqOn: true, nqDay: '', noMach: false, unl: [], bkDay: '', bkSnooze: '', cb: null, coolDay: '', fw: null, fwTitle: false, dqEase: null, dqOwn: { reps: 15, km: 1.5 }, hideRank: false, introOn: true, introDay: '', yoga: 'beginner', train: 'plyo', named: 'prep', guild: 'auto', hiit: 'gate', bld: { equip: ['body', 'dumbbell'], muscles: [], gender: 'm' }, cq: null, mine: [], dq: null, pen: null, shadows: [], ext: null, jc: null, friends: [], blocked: [], gld: null, hid: '', fvoice: true, beeps: true, dqlvl: 'rank', penon: true, extra: {}, dist: 'km', runs: [], job: 'auto', theme: 'blue', name: '', avatar: '', setup: null
+    unit: 'kg', rest: 90, sets: 0, total: 0, goal: 'muscle', equip: 'home', insStart: null, gentle: null, monarch: false, welcomed: false, wAlways: false, nqOn: true, nqDay: '', noMach: false, unl: [], bkDay: '', bkSnooze: '', cb: null, coolDay: '', fw: null, fwTitle: false, dqEase: null, dqOwn: { reps: 15, km: 1.5 }, hideRank: false, introOn: true, introDay: '', lights: '', yoga: 'beginner', train: 'plyo', named: 'prep', guild: 'auto', hiit: 'gate', bld: { equip: ['body', 'dumbbell'], muscles: [], gender: 'm' }, cq: null, mine: [], dq: null, pen: null, shadows: [], ext: null, jc: null, friends: [], blocked: [], gld: null, hid: '', fvoice: true, beeps: true, dqlvl: 'rank', penon: true, extra: {}, dist: 'km', runs: [], job: 'auto', theme: 'blue', name: '', avatar: '', setup: null
   });
 
   /* Repair a saved game or pasted backup so odd or old data can't break the app */
@@ -2937,6 +2953,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     if (x.nqV !== 1) { x.wAlways = false; x.nqV = 1; }   // one-time switch: the daily quest window now greets you, the welcome is for new Players
     if (typeof x.nqOn !== 'boolean') x.nqOn = true;
     if (typeof x.introOn !== 'boolean') x.introOn = true;
+    if (x.lights !== 'on' && x.lights !== 'off') x.lights = '';
     if (typeof x.noMach !== 'boolean') x.noMach = false;
     ['bkDay', 'bkSnooze'].forEach((k) => { if (typeof x[k] !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x[k])) x[k] = ''; });
     if (typeof x.introDay !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x.introDay)) x.introDay = '';
@@ -3477,6 +3494,9 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   function fwStart() { S.fw = { start: dkey(), got: [], done: false, open: true, base: { total: S.total || 0, rg: S.rgClears || 0 } }; }
   function fwHtml() {
     const f = S.fw, day = fwDay();
+    f.open = !!fo().fw;
+    if (!f.open) { const rd = FW.filter((t, i) => f.got.indexOf(i) < 0 && i < day && t[3]()).length;
+      return foldBar('fw', '!', 'FIRST WEEK TRIALS', 'DAY ' + day + ' · ' + f.got.length + '/7' + (rd ? ' · <span class="ok">✨ ' + rd + ' TO CLAIM</span>' : '')); }
     let h = '<div class="dqwin fw" role="region" aria-label="First Week Trials"><button class="dq-head fw-head" data-a="fw-toggle" aria-expanded="' + f.open + '"><span class="dq-i">!</span>FIRST WEEK TRIALS<span class="fw-c">DAY ' + day + ' · ' + f.got.length + '/7 ' + (f.open ? '▴' : '▾') + '</span></button>';
     if (!f.open) return h + '</div>';
     h += '<p class="sub">A new trial unlocks every day. Clear all seven to earn the title <b>The One Who Endured</b> and +3 ability points.</p>';
@@ -3500,7 +3520,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     fStart(segs, 'Cool down', 'Cool down');   /* #46: cool down pictures load first too */
   }
   /* #45: stop the main window's SVG electric animations while the follow-along covers it */
-  function fxPause(on) { document.querySelectorAll('#system-window svg').forEach((v) => { try { if (on) v.pauseAnimations(); else v.unpauseAnimations(); } catch (e) { /* ignore */ } }); }
+  function fxPause(on) { if (!on && document.body.classList.contains('calm')) return; document.querySelectorAll('#system-window svg').forEach((v) => { try { if (on) v.pauseAnimations(); else v.unpauseAnimations(); } catch (e) { /* ignore */ } }); }
   /* open the follow-along screen: load the first pictures, then show the first move (#39, #43-#46). Used by workouts AND cool down (#46) */
   function fStart(segs, label, aria) {
     const loadPic = (k) => new Promise((done) => {
@@ -3787,6 +3807,12 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     const lines = gainXp(100);
     return ['[DAILY QUEST COMPLETE]', 'Strength Training', 'Reward: full recovery', '+3 ability points', '+100 XP'].concat(lines.filter((l) => /LEVEL UP/.test(l)).slice(-1));
   }
+  /* #49 FOLDS (Wave 1: 'collapsible menus'): each section folds into one slim bar like the Daily Quest.
+     Open/closed is remembered in S.fold. */
+  const fo = () => (S.fold = S.fold || {});
+  const foldBar = (a, icon, title, sub, done) => '<button class="dqbar' + (done ? ' done' : '') + '" data-a="fold" data-id="' + a + '" aria-expanded="false">' +
+    '<span class="dq-i">' + icon + '</span><span class="dqb-t">' + title + '</span><span class="dqb-s">' + sub + '</span><span class="dqb-v" aria-hidden="true">▾</span></button>';
+  const foldBtn = (a) => '<button class="dq-fold" data-a="fold" data-id="' + a + '" aria-expanded="true">▴ FOLD</button>';
   let dqOpen = false;   // the Quest Info window starts folded into a slim bar; tap to open
   function dqHtml(full) {
     const d = dqToday(), goal = dqReps(), km = dqKm(), kg = dqKmGoal();
@@ -3811,7 +3837,8 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   function cbHtml() {
     const c = S.cb, T = { back: ['COMEBACK QUEST', 'The System has been waiting, Player.'], return: ['RETURNING HUNTER', 'A Returning Hunter has been detected.'], reawaken: ['REAWAKENING', 'Player detected. Your body remembers more than you think.'] }[c.tier || 'back'];
     const ease = S.dqEase && easeStep() < 1 ? ' Your Daily Quest is lighter for ' + S.dqEase.days + ' days and builds back up to normal: day ' + (daysSince(S.dqEase.start) + 1) + ' of ' + S.dqEase.days + '.' : '';
-    return '<div class="dqwin cb" role="region" aria-label="' + T[0] + '"><div class="dq-head"><span class="dq-i">!</span>' + T[0] + '</div>' +
+    if (!fo().cb) return foldBar('cb', '!', T[0], c.got.length + '/4 DONE · +50 XP · ' + c.away + ' DAYS AWAY');
+    return '<div class="dqwin cb" role="region" aria-label="' + T[0] + '"><div class="dq-head"><span class="dq-i">!</span>' + T[0] + foldBtn('cb') + '</div>' +
       '<p class="dq-title">[' + T[1] + ' You were away ' + c.away + ' days.]</p>' +
       '<p class="sub">No penalty. Wake your body up with a short return quest. Today’s quests are open as normal.' + ease + '</p>' +
       CB_MOVES.map((m, i) => { const ok = c.got.indexOf(i) >= 0; return '<div class="row"><span>' + m + '</span><span class="cluster">' + (ok ? '<span class="dq-n ok">✓</span>' : '<button data-a="cb-do" data-id="' + i + '" aria-label="Done: ' + m + '">DONE</button>') + '</span></div>'; }).join('') +
@@ -4045,7 +4072,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     ['hiit', 'balance', 'hard', '🦩 One-leg strength and control.']
   ];
   const QS_LV = { easy: 'EASY', med: 'MEDIUM', hard: 'HARD' };
-  let qsOpen = null, qsT = 'any', qsL = 'any';
+  let qsOpen = null, qsT = 'any', qsL = 'any', qsF = false, qsMore = false;
   function qsInfo(p) {
     const src = p[0] === 'hiit' ? HIIT[p[1]] : YOGA_ROUTINES[p[1]];
     if (!src) return null;
@@ -4061,12 +4088,15 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     const chips = (a, cur, opts) => '<div class="mode" role="group">' + opts.map((o) => '<button data-a="' + a + '" data-id="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '">' + o[1] + '</button>').join('') + '</div>';
     return '<div class="qs"><div class="section-label" style="margin-top:0">▶ FIND YOUR WORKOUT</div>' +
       '<div class="sub" style="padding:0 2px 2px">Pick one and press START. The follow-along timer shows every move and runs the whole workout for you.</div>' +
-      '<div class="qs-q">⏱ HOW MUCH TIME?</div>' + chips('qs-t', qsT, [['any', 'ANY'], ['15', '15–20 MIN'], ['30', '25–35 MIN'], ['45', '40+ MIN']]) +
-      '<div class="qs-q">💪 HOW DO YOU FEEL?</div>' + chips('qs-l', qsL, [['any', 'ANY'], ['easy', 'EASY'], ['med', 'MEDIUM'], ['hard', 'HARD']]) +
-      (picks.length ? picks.map((x) => { const p = x[0], i = x[1];
+      /* #49 FILTERS fold away (Wave 1: 'collapsible menus'); 'HOW HARD?' instead of 'HOW DO YOU FEEL?' (Darrell 18 Dec) */
+      '<button class="qs-fbtn" data-a="qs-filt" aria-expanded="' + qsF + '">' + (qsF ? '▾' : '▸') + ' FILTERS <span>· ' + (qsT === 'any' ? 'ANY TIME' : { '15': '15–20 MIN', '30': '25–35 MIN', '45': '40+ MIN' }[qsT]) + ' · ' + (qsL === 'any' ? 'ANY LEVEL' : QS_LV[qsL]) + '</span></button>' +
+      (qsF ? '<div class="qs-q">⏱ HOW MUCH TIME?</div>' + chips('qs-t', qsT, [['any', 'ANY'], ['15', '15–20 MIN'], ['30', '25–35 MIN'], ['45', '40+ MIN']]) +
+      '<div class="qs-q">⚡ HOW HARD?</div>' + chips('qs-l', qsL, [['any', 'ANY'], ['easy', 'EASY'], ['med', 'MEDIUM'], ['hard', 'HARD']]) : '') +
+      (picks.length ? picks.slice(0, qsMore ? 99 : 3).map((x) => { const p = x[0], i = x[1];
         return '<div class="qs-card"><b>' + esc(i.name) + '</b><div class="qs-tags">⏱ ' + (i.mins ? i.mins + ' min' : '–') + ' · ' + QS_LV[p[2]] + ' · 🏠 no equipment</div>' +
           '<div class="qs-good">' + esc(p[3]) + '</div><button class="go" data-a="qs-go" data-id="' + p[0] + ':' + p[1] + '">▶ START</button></div>'; }).join('')
         : '<p class="sub">Nothing fits both. Try ANY for one of them.</p>') +
+      (picks.length > 3 ? '<div class="btn-row"><button data-a="qs-more">' + (qsMore ? '▴ SHOW LESS' : '▾ SHOW ' + (picks.length - 3) + ' MORE') + '</button></div>' : '') +
       (rgpOn ? '<p class="sub">You are on the Red Gate Program, so today’s Red Gate is picked for you in RED GATE.</p>' : '') +
       '<div class="btn-row"><button data-a="qs-toggle">CLOSE</button></div></div>';
   }
@@ -4125,7 +4155,9 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       h += '<div class="row countdown"><span>' + (T.kind === 'work' ? 'WORK' : 'RECOVER') + (it ? ' · ' + esc(it.n) : '') + '</span><span class="cluster"><span class="timer" id="tmr" role="timer">' +
         mmss((T.end - Date.now()) / 1000) + '</span><button data-a="skip">SKIP</button></span></div>';
     }
-    h += q.items.map((it) => {
+    const canFollow = q.items.some((it) => it.k !== 'run' && (r.sets[it.id] || 0) < it.s);
+    if (canFollow && !T.kind && !fo().moves) h += foldBar('moves', '☰', 'SEE ALL MOVES', q.items.length + ' moves · ' + q.items.filter((it) => (r.sets[it.id] || 0) >= it.s).length + ' done · log sets by hand');
+    else h += (canFollow && !T.kind ? '<div class="btn-row"><button data-a="fold" data-id="moves" aria-expanded="true">▴ HIDE MOVES</button></div>' : '') + q.items.map((it) => {
       const n = r.sets[it.id] || 0, done = n >= it.s;
       const target = it.k === 'run' ? 'distance and time' : it.k === 'r' ? it.s + ' rounds' : it.k === 't' ? (it.s > 1 ? it.s + ' × ' : '') + secs(it.r) : it.s + ' × ' + it.r;
       let ctl;
@@ -4192,7 +4224,30 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   }
 
   let confirmReset = false;
+  /* #49 SYSTEM in folds (Darrell: 'short scroll as possible'): the settings sit in 8 groups, one open at a time. */
+  const SYS_G = [['look', '🎨 LOOK & LIGHTS', ['COLOR THEME', 'EARNED COLOURS', 'YOUR HUNTER', 'LIGHT EFFECTS']], ['cls', '⚔️ JOB CLASS', ['JOB CLASS']],
+    ['train', '🏋️ TRAINING', ['UNITS', 'RECOVER BETWEEN SETS', 'TRAINING SOUND', 'DAILY QUEST', 'ASCENSION']], ['bk', '💾 BACKUP & OFFLINE', ['BACKUP', 'OFFLINE PICTURES']],
+    ['you', '👤 YOU & RANKINGS', ['YOUR SETUP', 'RANKINGS', 'FIRST WEEK TRIALS']], ['scr', '🔔 INTRO & ALERTS', ['WELCOME', 'OPENING INTRO', 'DAILY QUEST ALERT']],
+    ['tip', '💙 SUPPORT THE APP', ['SUPPORT']], ['more', '⚙️ DATA, ABOUT & PRIVACY', ['DATA', 'ABOUT']]];
+  function sysSub(g) {
+    if (g === 'look') return ((THEMES[S.theme] && THEMES[S.theme].n) || S.theme).toString().toUpperCase() + ' · LIGHTS ' + (S.lights === 'off' ? 'OFF' : 'ON') + ' · ' + (S.hunter === 'f' ? 'SHE' : 'HE');
+    if (g === 'cls') return S.jc && ADV[S.jc.cls] ? ADV[S.jc.cls][0] : 'Choose your class';
+    if (g === 'train') return S.unit.toUpperCase() + ' · REST ' + S.rest + ' SEC · SOUND ' + (S.fvoice || S.beeps ? 'ON' : 'OFF');
+    if (g === 'bk') return 'LAST BACKUP: ' + (S.bkDay ? (daysSince(S.bkDay) === 0 ? 'TODAY' : daysSince(S.bkDay) + ' DAYS AGO') : 'NEVER');
+    if (g === 'you') return 'SETUP · RANKINGS ' + (S.hideRank ? 'HIDDEN' : 'SHOWN');
+    if (g === 'scr') return 'INTRO ' + (S.introOn ? 'ON' : 'OFF') + ' · QUEST ALERT ' + (S.nqOn ? 'ON' : 'OFF');
+    if (g === 'tip') return 'Free, no ads';
+    return 'Reset, about, privacy, terms';
+  }
   function vSystem() {
+    const all = vSystemAll(), parts = all.split('<div class="section-label">'), got = {};
+    parts.slice(1).forEach((p) => { const t = p.slice(0, p.indexOf('<')), g = SYS_G.reduce((best, x) => { x[2].forEach((n) => { if (t.indexOf(n) === 0 && n.length > best[1]) best = [x[0], n.length]; }); return best; }, ['more', 0])[0]; got[g] = (got[g] || '') + '<div class="section-label">' + p; });
+    const open = fo().sys || '';
+    return '<p class="sub" style="padding:2px 2px 8px">Tap a group to open it.</p>' + SYS_G.filter((g) => got[g[0]]).map((g) => open === g[0]
+      ? '<div class="sysgrp"><button class="dqbar sys-open" data-a="sysg" data-id="' + g[0] + '" aria-expanded="true"><span class="dqb-t">' + g[1] + '</span><span class="dqb-v" aria-hidden="true">▴</span></button>' + got[g[0]] + '</div>'
+      : '<button class="dqbar" data-a="sysg" data-id="' + g[0] + '" aria-expanded="false"><span class="dqb-t">' + g[1] + '</span><span class="dqb-s">' + esc(sysSub(g[0])) + '</span><span class="dqb-v" aria-hidden="true">▾</span></button>').join('');
+  }
+  function vSystemAll() {
     return '<div class="section-label">COLOR THEME</div>' +
       '<div class="mode" role="group" aria-label="Color theme">' + Object.keys(THEMES).filter((k) => !THEMES[k].need).map((k) => '<button data-a="theme" data-id="' + k + '" aria-pressed="' + (S.theme === k) + '"><i class="sw" style="background:' + THEMES[k].blue + '"></i>' + THEMES[k].n + '</button>').join('') + '</div>' +
       '<div class="section-label">EARNED COLOURS</div><div class="mode" role="group" aria-label="Earned colours">' + Object.keys(THEMES).filter((k) => THEMES[k].need).map((k) => { const ok = themeOk(k, S);
@@ -4234,6 +4289,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       (!S.fw ? '<div class="section-label">FIRST WEEK TRIALS</div><div class="btn-row"><button data-a="fw-start">START THE FIRST WEEK TRIALS</button></div><div class="sub" style="padding:4px 2px 6px">Seven small trials over seven days. New Players get them automatically.</div>' : '') +
       '<div class="section-label">YOUR HUNTER</div><div class="mode" role="group" aria-label="Hunter in the exercise pictures">' + [['m', 'HE'], ['f', 'SHE']].map((o) => '<button data-a="hunter" data-id="' + o[0] + '" aria-pressed="' + (S.hunter === o[0]) + '">' + o[1] + '</button>').join('') + '</div><div class="sub" style="padding:4px 2px 6px">Who shows you each move in HOW and Follow Along.</div>' +
       '<div class="section-label">RANKINGS</div><div class="btn-row"><button data-a="hiderank" aria-pressed="' + S.hideRank + '">' + (S.hideRank ? 'RANKINGS: HIDDEN' : 'RANKINGS: SHOWN') + '</button></div><div class="sub" style="padding:4px 2px 6px">Hide the Solo and Guild rankings if comparing with others puts you off. You can still share your Hunter Code.</div>' +
+      '<div class="section-label">LIGHT EFFECTS</div><div class="btn-row"><button data-a="lights" aria-pressed="' + (S.lights !== 'off') + '">' + (S.lights === 'off' ? '🌙 ELECTRIC LIGHTS: OFF (CALM)' : '⚡ ELECTRIC LIGHTS: ON') + '</button></div><p class="sub">OFF stops all flashing, flickering and pulsing lights. Exercise pictures still move.</p>' +
       '<div class="section-label">OPENING INTRO</div><div class="btn-row"><button data-a="introshow">WATCH THE INTRO</button><button data-a="introon" aria-pressed="' + S.introOn + '">' + (S.introOn ? 'INTRO ON OPEN: ON' : 'INTRO ON OPEN: OFF') + '</button></div>' +
       '<div class="section-label">DAILY QUEST ALERT</div><div class="btn-row"><button data-a="nqshow">SHOW THE QUEST ALERT</button><button data-a="nqon" aria-pressed="' + S.nqOn + '">' + (S.nqOn ? 'ONCE A DAY: ON' : 'ONCE A DAY: OFF') + '</button></div>' +
       '<div class="section-label">DATA</div>' +
@@ -4243,7 +4299,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 18 Dec #48</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 18 Dec #49</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
@@ -4399,7 +4455,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     if (!backupDue() || (tab !== 'quest' && tab !== 'status')) return '';
     const d = daysSince(S.bkDay);
     return '<div class="bkbar" role="region" aria-label="Backup reminder"><div class="dq-head"><span class="dq-i">!</span>PROTECT YOUR PROGRESS</div>' +
-      '<p class="sub">[SYSTEM] ' + (d === Infinity ? 'Your progress has never been backed up.' : 'Last backup: ' + d + ' days ago.') + ' Your data lives only on this phone. If the browser is cleared, it is gone.</p>' +
+      '<p class="sub">' + (d === Infinity ? 'No backup yet.' : 'Last backup: ' + d + ' days ago.') + ' Save one so you never lose your progress.</p>' +
       '<div class="btn-row"><button class="go" data-a="bk-file">SAVE BACKUP FILE</button><button data-a="copy">COPY BACKUP</button><button data-a="bk-later">LATER</button></div></div>';
   }
   function backupName() { return 'beyond-the-system-backup-' + dkey() + '.json'; }
@@ -4543,7 +4599,9 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     }
     if (a === 'follow') { if (!(F.on && !$('#follow'))) openFollow(); return; }   // #44: a 2nd tap while it opens does nothing
     if (a === 'cool') { if (F.on && !$('#follow')) return; openCooldown(); return; }
-    if (a === 'fw-toggle') { if (S.fw) { S.fw.open = !S.fw.open; save(); show(); } return; }
+    if (a === 'fw-toggle') { fo().fw = !fo().fw; save(); show(); return; }
+    if (a === 'sysg') { fo().sys = fo().sys === id ? '' : id; save(); show(); const o = document.querySelector('.sys-open'); if (o && o.scrollIntoView) o.scrollIntoView({ block: 'start' }); return; }
+    if (a === 'fold') { if (['cb', 'fw', 'moves'].indexOf(id) >= 0) { fo()[id] = !fo()[id]; save(); show(); } return; }
     if (a === 'fw-start') { fwStart(); save(); tab = 'quest'; say('[SYSTEM] The First Week Trials have begun. Trial 1 is waiting.'); show(); return; }
     if (a === 'fw-claim') {
       const i = +id; if (!fwOn() || !(i >= 0 && i < 7) || S.fw.got.indexOf(i) >= 0 || i >= fwDay() || !FW[i][3]()) return;
@@ -4591,8 +4649,10 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     }
     if (a === 'hiderank') { S.hideRank = !S.hideRank; save(); show(); return; }
     if (a === 'qs-toggle') { qsOpen = !qsOpen; show(); return; }
-    if (a === 'qs-t') { if (['any', '15', '30', '45'].indexOf(id) >= 0) { qsT = id; show(); } return; }
-    if (a === 'qs-l') { if (['any', 'easy', 'med', 'hard'].indexOf(id) >= 0) { qsL = id; show(); } return; }
+    if (a === 'qs-filt') { qsF = !qsF; show(); return; }
+    if (a === 'qs-more') { qsMore = !qsMore; show(); return; }
+    if (a === 'qs-t') { if (['any', '15', '30', '45'].indexOf(id) >= 0) { qsT = id; qsMore = false; show(); } return; }
+    if (a === 'qs-l') { if (['any', 'easy', 'med', 'hard'].indexOf(id) >= 0) { qsL = id; qsMore = false; show(); } return; }
     if (a === 'qs-go') {   // #47: set the mode + routine, then start the follow-along
       const p = String(id).split(':'), ok = QS.some((x) => x[0] === p[0] && x[1] === p[1]);
       if (!ok || (F.on && !$('#follow'))) return;
@@ -4639,6 +4699,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     if (a === 'walways') { S.wAlways = !S.wAlways; save(); show(); return; }
     if (a === 'nomach') { S.noMach = !S.noMach; save(); show(); return; }
     if (a === 'introon') { S.introOn = !S.introOn; save(); show(); return; }
+    if (a === 'lights') { S.lights = S.lights === 'off' ? 'on' : 'off'; save(); applyLights(); say(S.lights === 'off' ? '[SYSTEM] Electric lights OFF. Calm mode.' : '[SYSTEM] Electric lights ON.'); show(); return; }
     if (a === 'introshow') { playIntro('full'); return; }
     if (a === 'nqon') { S.nqOn = !S.nqOn; save(); show(); return; }
     if (a === 'nqshow') { openQuestAlert(true); return; }
@@ -5307,6 +5368,33 @@ function openWelcome(again) {
     box.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
     $('#evq').focus();
   }
+  /* #49 LIGHT EFFECTS: asked once at start-up (Darrell's idea), change any time in SYSTEM → LIGHT EFFECTS */
+  let calmObs = null, calmRaf = 0;
+  function calmSvg() { calmRaf = 0; document.querySelectorAll('svg').forEach((v) => { try { v.pauseAnimations(); } catch (e) { /* ignore */ } }); }
+  function applyLights(asking) {
+    const calm = asking || S.lights === 'off';
+    document.body.classList.toggle('calm', calm);
+    if (calm) {
+      calmSvg();
+      if (!calmObs && window.MutationObserver) { calmObs = new MutationObserver(() => { if (!calmRaf) calmRaf = requestAnimationFrame(calmSvg); }); calmObs.observe(document.body, { childList: true, subtree: true }); }
+    } else {
+      if (calmObs) { calmObs.disconnect(); calmObs = null; }
+      if (!document.body.classList.contains('f-open')) document.querySelectorAll('svg').forEach((v) => { try { v.unpauseAnimations(); } catch (e) { /* ignore */ } });
+    }
+  }
+  function openLights(next) {
+    applyLights(true);                       // nothing flashes behind the question
+    const el = document.createElement('div'); el.className = 'lights';
+    el.innerHTML = '<div class="lights-box" role="dialog" aria-modal="true" aria-labelledby="lt-t"><h2 id="lt-t">LIGHT EFFECTS</h2>' +
+      '<p>This app has flashing <b>electric neon lights</b>.</p><p>If flashing lights bother you, turn them off.</p>' +
+      '<div class="btn-row"><button class="go" data-l="on">⚡ LIGHTS ON</button><button data-l="off">🌙 LIGHTS OFF · CALM</button></div>' +
+      '<small>You can change this any time in SYSTEM → LIGHT EFFECTS.</small></div>';
+    document.body.appendChild(el);
+    el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+      S.lights = b.dataset.l; save(); el.remove(); applyLights(); show(); next();
+    }));
+    const pick = el.querySelector(reduceMotion() ? '[data-l=off]' : '[data-l=on]'); if (pick) pick.focus();
+  }
   function afterIntro() {
     if (!S.welcomed || S.wAlways) openWelcome(!!S.welcomed);
     else if (!S.setup) openSetup(false, () => questAlertDue() && openQuestAlert(false));
@@ -5314,10 +5402,13 @@ function openWelcome(again) {
     else if (eveningDue()) openEvening();
   }
   { const nc = newColours(); if (nc.length) { const m = $('#message').textContent; say((m ? m + '\n' : '') + nc.join(' ')); save(); } }
-  if (S.introOn) {                     // full Awakening once a day, a quick 1-second flash the rest of the time
-    const full = S.introDay !== dayKey();
-    playIntro(full ? 'full' : 'quick', () => { if (full) { S.introDay = dayKey(); save(); } afterIntro(); });
-  } else afterIntro();
+  function startUp() {
+    if (S.introOn && S.lights !== 'off') {                     // full Awakening once a day, a quick 1-second flash the rest of the time
+      const full = S.introDay !== dayKey();
+      playIntro(full ? 'full' : 'quick', () => { if (full) { S.introDay = dayKey(); save(); } afterIntro(); });
+    } else afterIntro();
+  }
+  if (!S.lights) openLights(startUp); else { applyLights(); startUp(); }
   if (!$('#message').textContent) say('[Daily Quest: ' + MODES[S.mode][0] + ' has arrived.]');
 })();
 
