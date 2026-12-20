@@ -4154,6 +4154,10 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     if (left.length || !doneToday) h += '<div class="btn-row"><button data-a="tab" data-id="quest">☰ SEE ALL MOVES</button></div>';
     return h + qsHtml();
   }
+  /* #54 QUICK LIGHTS: one tap, on MORE (Simple) and at the bottom of SYSTEM (both modes) — Darrell couldn't find the lights switch */
+  function quickLights() {
+    return '<div class="section-label">LIGHTS</div><div class="btn-row"><button data-a="lights" aria-pressed="' + (S.lights !== 'off') + '">' + (S.lights === 'off' ? '🌙 FLASHING LIGHTS: OFF' : '⚡ FLASHING LIGHTS: ON') + '</button><button data-a="water" aria-pressed="' + (S.waterOn !== false) + '">' + (S.waterOn === false ? '🌊 MOVING WATER: OFF' : '🌊 MOVING WATER: ON') + '</button></div><p class="sub">Tap to switch. OFF = calm, no flashing. Exercise pictures still move.</p>';
+  }
   /* #52 SIMPLE MODE: MORE = everything else, plus the switch to the FULL SYSTEM */
   function vMore() {
     const b = (id, t, s) => '<button class="sm-more" data-a="tab" data-id="' + id + '"><b>' + t + '</b><span>' + s + '</span></button>';
@@ -4161,7 +4165,8 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       b('status', '📊 MY STATS', 'Level, rank, streak') + b('history', '📅 HISTORY', 'Your past workouts') + b('rank', '🏆 RANKING', 'Hunter ranks') +
       b('food', '🍎 FOOD', 'Meal ideas') + b('system', '⚙️ SETTINGS', 'Look, sounds, backup') + '</div>' +
       '<div class="section-label">APP MODE</div><p class="sub">You are in <b>SIMPLE MODE</b>: just your workouts.</p>' +
-      '<div class="btn-row"><button data-a="uimode" data-id="full">⚔️ SWITCH TO FULL SYSTEM</button></div><p class="sub">Full System = ranks, stats, quests and trials. For gamers. Switch back any time.</p>';
+      '<div class="btn-row"><button data-a="uimode" data-id="full">⚔️ SWITCH TO FULL SYSTEM</button></div><p class="sub">Full System = ranks, stats, quests and trials. For gamers. Switch back any time.</p>' +
+      quickLights();   // at the bottom, same place as in SYSTEM (Darrell)
   }
 
   function vQuest() {
@@ -4315,7 +4320,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     const open = fo().sys || '';
     return '<p class="sub" style="padding:2px 2px 8px">Tap a group to open it.</p>' + SYS_G.filter((g) => got[g[0]]).map((g) => open === g[0]
       ? '<div class="sysgrp"><button class="dqbar sys-open" data-a="sysg" data-id="' + g[0] + '" aria-expanded="true"><span class="dqb-t">' + g[1] + '</span><span class="dqb-v" aria-hidden="true">▴</span></button>' + got[g[0]] + '</div>'
-      : '<button class="dqbar" data-a="sysg" data-id="' + g[0] + '" aria-expanded="false"><span class="dqb-t">' + g[1] + '</span><span class="dqb-s">' + esc(sysSub(g[0])) + '</span><span class="dqb-v" aria-hidden="true">▾</span></button>').join('');
+      : '<button class="dqbar" data-a="sysg" data-id="' + g[0] + '" aria-expanded="false"><span class="dqb-t">' + g[1] + '</span><span class="dqb-s">' + esc(sysSub(g[0])) + '</span><span class="dqb-v" aria-hidden="true">▾</span></button>').join('') + quickLights();
   }
   function vSystemAll() {
     return '<div class="section-label">COLOR THEME</div>' +
@@ -4370,7 +4375,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 20 Dec #53</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 20 Dec #54</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
