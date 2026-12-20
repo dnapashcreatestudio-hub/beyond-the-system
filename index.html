@@ -119,6 +119,33 @@ body.calm .sys-frame .run { display: none; }
 .lights-box .btn-row { flex-direction: column; gap: 10px; margin: 14px 0 6px; }
 .lights-box .btn-row button { flex: 0 0 auto; width: 100%; min-height: 52px; font-size: 15px; letter-spacing: .1em; }
 .lights-box small { display: block; opacity: .8; font-size: 13px; margin-top: 8px; }
+/* #52 WELCOME + PICK and SIMPLE MODE */
+#pick { overflow-y: auto; }
+.pick-box h2 { line-height: 1.4; }
+.pk-list { text-align: left; margin: 8px auto; padding-left: 22px; max-width: 320px; font-size: 15px; line-height: 1.6; }
+.pk-note { opacity: .85; font-size: 14px !important; }
+.pick-box .btn-row button small { display: block; margin: 3px 0 0; font-size: 12px; letter-spacing: .04em; opacity: .85; }
+.pick-box .btn-row button { min-height: 60px; }
+.sm-lv { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.sm-lv b { color: #fff; letter-spacing: .12em; }
+.sm-lv .track { flex: 1; height: 8px; }
+.sm-card { border: 1px solid var(--hi); border-radius: 12px; padding: 14px 12px; margin: 0 0 10px; text-align: center; background: color-mix(in srgb, var(--blue) 10%, #02060f); }
+.sm-k { font-size: 12px; letter-spacing: .2em; color: var(--soft); }
+.sm-t { margin: 4px 0 2px; font-size: 22px; color: #fff; letter-spacing: .04em; }
+.sm-tags { font-size: 13px; color: var(--soft); margin-bottom: 8px; }
+.sm-pic { margin: 4px auto 10px; max-width: 360px; }
+.sm-pic .gifpic { width: 100%; height: auto; max-height: 270px; object-fit: contain; border-radius: 8px; }
+.sm-cap { font-size: 13px; color: var(--soft); margin-top: 4px; }
+.sm-go { width: 100%; min-height: 62px; font-size: 18px; letter-spacing: .08em; }
+@media (max-width: 345px) { .sm-go { font-size: 16px; letter-spacing: .04em; } }
+.sm-help { margin: 6px 0 0; }
+.sm-win { font-size: 16px; color: #8ff6ff; margin: 6px 0 2px; }
+.sm-back { margin: 0 0 8px; }
+.sm-back button { flex: 0 0 auto; min-height: 44px; }
+.sm-list { display: grid; gap: 8px; margin-bottom: 6px; }
+.sm-more { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 56px; padding: 8px 14px; text-align: left; }
+.sm-more b { font-size: 15px; letter-spacing: .08em; color: #fff; }
+.sm-more span { font-size: 12px; opacity: .8; letter-spacing: .02em; }
 .sys-window > :not(#water) {
   position: relative;
   z-index: 1;
@@ -2872,7 +2899,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     stats: { STR: 10, VIT: 10, AGI: 10, INT: 10, PER: 10 },
     fat: 0, streak: 0, lastDone: null, rank: 0,
     mode: 'train', day: dkey(), done: {}, w: {}, hist: [],
-    unit: 'kg', rest: 90, sets: 0, total: 0, goal: 'muscle', equip: 'home', insStart: null, gentle: null, monarch: false, welcomed: false, wAlways: false, nqOn: true, nqDay: '', noMach: false, unl: [], bkDay: '', bkSnooze: '', cb: null, coolDay: '', fw: null, fwTitle: false, dqEase: null, dqOwn: { reps: 15, km: 1.5 }, hideRank: false, introOn: true, introDay: '', lights: '', waterOn: true, yoga: 'beginner', train: 'plyo', named: 'prep', guild: 'auto', hiit: 'gate', bld: { equip: ['body', 'dumbbell'], muscles: [], gender: 'm' }, cq: null, mine: [], dq: null, pen: null, shadows: [], ext: null, jc: null, friends: [], blocked: [], gld: null, hid: '', fvoice: true, beeps: true, dqlvl: 'rank', penon: true, extra: {}, dist: 'km', runs: [], job: 'auto', theme: 'blue', name: '', avatar: '', setup: null
+    unit: 'kg', rest: 90, sets: 0, total: 0, goal: 'muscle', equip: 'home', insStart: null, gentle: null, monarch: false, welcomed: false, simple: null, wAlways: false, nqOn: true, nqDay: '', noMach: false, unl: [], bkDay: '', bkSnooze: '', cb: null, coolDay: '', fw: null, fwTitle: false, dqEase: null, dqOwn: { reps: 15, km: 1.5 }, hideRank: false, introOn: true, introDay: '', lights: '', waterOn: true, yoga: 'beginner', train: 'plyo', named: 'prep', guild: 'auto', hiit: 'gate', bld: { equip: ['body', 'dumbbell'], muscles: [], gender: 'm' }, cq: null, mine: [], dq: null, pen: null, shadows: [], ext: null, jc: null, friends: [], blocked: [], gld: null, hid: '', fvoice: true, beeps: true, dqlvl: 'rank', penon: true, extra: {}, dist: 'km', runs: [], job: 'auto', theme: 'blue', name: '', avatar: '', setup: null
   });
 
   /* Repair a saved game or pasted backup so odd or old data can't break the app */
@@ -2962,6 +2989,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     if (typeof x.introDay !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x.introDay)) x.introDay = '';
     if (typeof x.nqDay !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x.nqDay)) x.nqDay = '';
     if (x.welcomed !== true) x.welcomed = !!(x.lv > 1 || x.total > 0);   // people who already play skip the welcome
+    if (typeof x.simple !== 'boolean') x.simple = x.welcomed ? false : null;   // #52 SIMPLE MODE: null = new Player has not picked yet; people who already play keep the FULL SYSTEM
     x.name = typeof x.name === 'string' ? x.name.replace(/\s+/g, ' ').trim().slice(0, 20) : '';
     if (['auto', 'fighter', 'tanker', 'mage', 'assassin', 'ranger', 'healer', 'berserker', 'brawler', 'paladin', 'monk', 'scout', 'lancer', 'summoner', 'sniper'].indexOf(x.job) < 0) x.job = 'auto';   // list written out: CLASSES is not ready yet when a save loads
     x.runs = (Array.isArray(x.runs) ? x.runs : []).filter((r) => r && r.km > 0 && r.min > 0);
@@ -4104,6 +4132,37 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       '</div>';
   }
 
+  /* #52 SIMPLE MODE home: today's workout + one big START (opens the follow-along), then FIND YOUR WORKOUT */
+  function vSimple() {
+    const q = todayQuest(S.mode), r = rec(q);
+    const left = q.items.filter((it) => it.k !== 'run' && (r.sets[it.id] || 0) < it.s);
+    const doneToday = S.lastDone === dkey() || r.complete;
+    const lvPct = S.lv >= MAXLV ? 100 : (S.xp / need(S.lv)) * 100;
+    let h = '<div class="sm-lv"><b>LV ' + S.lv + '</b><div class="track"><div class="fill xp" style="width:' + Math.max(0, Math.min(100, lvPct)) + '%"></div></div><span>' +
+      (S.lv >= MAXLV ? 'MAX' : S.xp + '/' + need(S.lv) + ' XP') + (S.streak >= 2 ? ' · 🔥 ' + S.streak : '') + '</span></div>';
+    const first = left[0] || q.items.filter((it) => it.k !== 'run')[0];
+    const where = MODES[S.mode] ? MODES[S.mode][0] : '';
+    h += '<div class="sm-card"><div class="sm-k">' + (doneToday && !left.length ? '✓ DONE TODAY' : 'TODAY’S WORKOUT') + '</div><h2 class="sm-t">' + esc(q.name) + '</h2>' +
+      '<div class="sm-tags">' + esc(where) + ' · ' + q.items.length + (q.items.length === 1 ? ' move' : ' moves') + '</div>' +
+      (first ? '<div class="sm-pic">' + figOrGif(figOf(first.n), 'sm-fig') + '<div class="sm-cap">' + (left.length ? 'First move: ' : '') + esc(first.n) + '</div></div>' : '');
+    const rest = /rest day|rest \/ active recovery|healer.s rest|sanctuary/i.test(q.name);   // rest day: easy walk + stretch, or pick a real workout below
+    if (left.length) h += '<button class="go sm-go" data-a="follow">' + (rest ? '▶ START STRETCH' : '▶ START WORKOUT') + '</button><p class="sub sm-help">' + (rest ? 'Rest day: an easy walk and a gentle stretch. Want to train? Pick a workout below.' : 'Follow the moving pictures. The timer runs everything for you.') + '</p>';
+    else if (doneToday) h += '<p class="sm-win">Great work today! 🔥 Rest up, or pick a bonus workout below.</p>';
+    else h += '<button class="go sm-go" data-a="tab" data-id="quest">▶ OPEN TODAY’S WORKOUT</button><p class="sub sm-help">This one is logged by hand (no follow-along).</p>';
+    h += '</div>';
+    if (left.length || !doneToday) h += '<div class="btn-row"><button data-a="tab" data-id="quest">☰ SEE ALL MOVES</button></div>';
+    return h + qsHtml();
+  }
+  /* #52 SIMPLE MODE: MORE = everything else, plus the switch to the FULL SYSTEM */
+  function vMore() {
+    const b = (id, t, s) => '<button class="sm-more" data-a="tab" data-id="' + id + '"><b>' + t + '</b><span>' + s + '</span></button>';
+    return '<div class="section-label" style="margin-top:0">MORE</div><div class="sm-list">' +
+      b('status', '📊 MY STATS', 'Level, rank, streak') + b('history', '📅 HISTORY', 'Your past workouts') + b('rank', '🏆 RANKING', 'Hunter ranks') +
+      b('food', '🍎 FOOD', 'Meal ideas') + b('system', '⚙️ SETTINGS', 'Look, sounds, backup') + '</div>' +
+      '<div class="section-label">APP MODE</div><p class="sub">You are in <b>SIMPLE MODE</b>: just your workouts.</p>' +
+      '<div class="btn-row"><button data-a="uimode" data-id="full">⚔️ SWITCH TO FULL SYSTEM</button></div><p class="sub">Full System = ranks, stats, quests and trials. For gamers. Switch back any time.</p>';
+  }
+
   function vQuest() {
     if (penOn()) return penHtml() + dqHtml(true);
     const q = todayQuest(S.mode), r = rec(q), allDone = r.complete;
@@ -4235,12 +4294,12 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
 
   let confirmReset = false;
   /* #49 SYSTEM in folds (Darrell: 'short scroll as possible'): the settings sit in 8 groups, one open at a time. */
-  const SYS_G = [['look', '🎨 LOOK & LIGHTS', ['COLOR THEME', 'EARNED COLOURS', 'YOUR HUNTER', 'LIGHT EFFECTS']], ['cls', '⚔️ JOB CLASS', ['JOB CLASS']],
+  const SYS_G = [['look', '🎨 LOOK & LIGHTS', ['APP MODE', 'COLOR THEME', 'EARNED COLOURS', 'YOUR HUNTER', 'LIGHT EFFECTS']], ['cls', '⚔️ JOB CLASS', ['JOB CLASS']],
     ['train', '🏋️ TRAINING', ['UNITS', 'RECOVER BETWEEN SETS', 'TRAINING SOUND', 'DAILY QUEST', 'ASCENSION']], ['bk', '💾 BACKUP & OFFLINE', ['BACKUP', 'OFFLINE PICTURES']],
     ['you', '👤 YOU & RANKINGS', ['YOUR SETUP', 'RANKINGS', 'FIRST WEEK TRIALS']], ['scr', '🔔 INTRO & ALERTS', ['WELCOME', 'OPENING INTRO', 'DAILY QUEST ALERT']],
     ['tip', '💙 SUPPORT THE APP', ['SUPPORT']], ['more', '⚙️ DATA, ABOUT & PRIVACY', ['DATA', 'ABOUT']]];
   function sysSub(g) {
-    if (g === 'look') return ((THEMES[S.theme] && THEMES[S.theme].n) || S.theme).toString().toUpperCase() + ' · LIGHTS ' + (S.lights === 'off' ? 'OFF' : 'ON') + ' · ' + (S.hunter === 'f' ? 'SHE' : 'HE');
+    if (g === 'look') return (S.simple ? 'SIMPLE · ' : 'FULL · ') + ((THEMES[S.theme] && THEMES[S.theme].n) || S.theme).toString().toUpperCase() + ' · LIGHTS ' + (S.lights === 'off' ? 'OFF' : 'ON') + ' · ' + (S.hunter === 'f' ? 'SHE' : 'HE');
     if (g === 'cls') return S.jc && ADV[S.jc.cls] ? ADV[S.jc.cls][0] : 'Choose your class';
     if (g === 'train') return S.unit.toUpperCase() + ' · REST ' + S.rest + ' SEC · SOUND ' + (S.fvoice || S.beeps ? 'ON' : 'OFF');
     if (g === 'bk') return 'LAST BACKUP: ' + (S.bkDay ? (daysSince(S.bkDay) === 0 ? 'TODAY' : daysSince(S.bkDay) + ' DAYS AGO') : 'NEVER');
@@ -4299,6 +4358,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       (!S.fw ? '<div class="section-label">FIRST WEEK TRIALS</div><div class="btn-row"><button data-a="fw-start">START THE FIRST WEEK TRIALS</button></div><div class="sub" style="padding:4px 2px 6px">Seven small trials over seven days. New Players get them automatically.</div>' : '') +
       '<div class="section-label">YOUR HUNTER</div><div class="mode" role="group" aria-label="Hunter in the exercise pictures">' + [['m', 'HE'], ['f', 'SHE']].map((o) => '<button data-a="hunter" data-id="' + o[0] + '" aria-pressed="' + (S.hunter === o[0]) + '">' + o[1] + '</button>').join('') + '</div><div class="sub" style="padding:4px 2px 6px">Who shows you each move in HOW and Follow Along.</div>' +
       '<div class="section-label">RANKINGS</div><div class="btn-row"><button data-a="hiderank" aria-pressed="' + S.hideRank + '">' + (S.hideRank ? 'RANKINGS: HIDDEN' : 'RANKINGS: SHOWN') + '</button></div><div class="sub" style="padding:4px 2px 6px">Hide the Solo and Guild rankings if comparing with others puts you off. You can still share your Hunter Code.</div>' +
+      '<div class="section-label">APP MODE</div><div class="btn-row"><button data-a="uimode" data-id="simple" aria-pressed="' + !!S.simple + '">▶ SIMPLE</button><button data-a="uimode" data-id="full" aria-pressed="' + !S.simple + '">⚔️ FULL SYSTEM</button></div><p class="sub">SIMPLE = just your workouts. FULL SYSTEM = ranks, stats, quests and trials.</p>' +
       '<div class="section-label">LIGHT EFFECTS</div><div class="btn-row"><button data-a="lights" aria-pressed="' + (S.lights !== 'off') + '">' + (S.lights === 'off' ? '🌙 ELECTRIC LIGHTS: OFF (CALM)' : '⚡ ELECTRIC LIGHTS: ON') + '</button><button data-a="water" aria-pressed="' + (S.waterOn !== false) + '">' + (S.waterOn === false ? '🌊 MOVING WATER: OFF' : '🌊 MOVING WATER: ON') + '</button></div><p class="sub">LIGHTS OFF stops all flashing and pulsing. WATER OFF keeps the background still and saves battery. Exercise pictures still move.</p>' +
       '<div class="section-label">OPENING INTRO</div><div class="btn-row"><button data-a="introshow">WATCH THE INTRO</button><button data-a="introon" aria-pressed="' + S.introOn + '">' + (S.introOn ? 'INTRO ON OPEN: ON' : 'INTRO ON OPEN: OFF') + '</button></div>' +
       '<div class="section-label">DAILY QUEST ALERT</div><div class="btn-row"><button data-a="nqshow">SHOW THE QUEST ALERT</button><button data-a="nqon" aria-pressed="' + S.nqOn + '">' + (S.nqOn ? 'ONCE A DAY: ON' : 'ONCE A DAY: OFF') + '</button></div>' +
@@ -4309,7 +4369,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 18 Dec #51</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 20 Dec #52</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
@@ -4455,14 +4515,18 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       '<p class="sub as-note">' + S.friends.length + (S.friends.length === 1 ? ' friend' : ' friends') + ' added. Codes are shared by hand: nothing is sent online. Friends’ scores come from their own codes; the app rejects impossible numbers but cannot confirm every score. Only add people you know, and remove anyone with ✕.</p>';
   }
   const TABS = [['status', 'STATUS', vStatus], ['quest', 'DAILY QUEST', vQuest], ['history', 'HISTORY', vHistory], ['rank', 'RANKING', vRank], ['food', 'RATIONS', vFood], ['system', 'SYSTEM', vSystem]];
-  let tab = 'quest';
+  /* #52 SIMPLE MODE (Wave 1: 'too much info'): 2 tabs only, TODAY + MORE. Everything else is still there, one tap away in MORE. */
+  const SIMPLE_TABS = [['home', '▶ TODAY', vSimple], ['more', '☰ MORE', vMore]];
+  const navTabs = () => (S.simple ? SIMPLE_TABS : TABS);
+  const homeTab = () => (S.simple ? 'home' : 'quest');
+  let tab = homeTab();
 
 
   /* ---------- BACKUPS: a weekly reminder, a backup file and restore from a file ---------- */
   const BK_DAYS = 7;
   const backupDue = () => (S.total || 0) >= 1 && daysSince(S.bkDay) >= BK_DAYS && S.bkSnooze !== dkey();
   function bkBanner() {
-    if (!backupDue() || (tab !== 'quest' && tab !== 'status')) return '';
+    if (!backupDue() || (tab !== 'quest' && tab !== 'status' && tab !== 'home')) return '';
     const d = daysSince(S.bkDay);
     return '<div class="bkbar" role="region" aria-label="Backup reminder"><div class="dq-head"><span class="dq-i">!</span>PROTECT YOUR PROGRESS</div>' +
       '<p class="sub">' + (d === Infinity ? 'No backup yet.' : 'Last backup: ' + d + ' days ago.') + ' Save one so you never lose your progress.</p>' +
@@ -4505,15 +4569,21 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* not supported */ }
 
   function show() {
-    $('#nav').innerHTML = TABS.map((t) => '<button class="tab" role="tab" id="tab-' + t[0] + '" data-a="tab" data-id="' + t[0] + '" aria-selected="' + (tab === t[0]) + '" aria-controls="view" tabindex="' + (tab === t[0] ? 0 : -1) + '">' + t[1] + '</button>').join('');
+    const nt = navTabs(), all = TABS.concat(SIMPLE_TABS);
+    if (!all.some((t) => t[0] === tab) || (!S.simple && (tab === 'home' || tab === 'more'))) tab = homeTab();
+    const on = S.simple && tab !== 'home' && tab !== 'more' ? (tab === 'quest' ? 'home' : 'more') : tab;   // inside MORE: the MORE tab stays lit
+    document.body.classList.toggle('simple', !!S.simple);
+    $('#nav').innerHTML = nt.map((t) => '<button class="tab" role="tab" id="tab-' + t[0] + '" data-a="tab" data-id="' + t[0] + '" aria-selected="' + (on === t[0]) + '" aria-controls="view" tabindex="' + (on === t[0] ? 0 : -1) + '">' + t[1] + '</button>').join('');
     const view = $('#view');
     view.setAttribute('role', 'tabpanel');
     view.setAttribute('aria-labelledby', 'tab-' + tab);
     const keep = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.w : null;
-    view.innerHTML = bkBanner() + TABS.filter((t) => t[0] === tab)[0][2]();
+    const back = S.simple && on !== tab ? '<div class="btn-row sm-back"><button data-a="tab" data-id="' + on + '">← BACK</button></div>' : '';
+    view.innerHTML = back + bkBanner() + all.filter((t) => t[0] === tab)[0][2]();
     if (keep) { const b = view.querySelector('[data-w="' + keep + '"]'); if (b) b.focus(); }
     if (focusM) { const b = view.querySelector('[data-m="' + focusM + '"]'); if (b) b.focus(); focusM = null; }
     animKick();
+    plainOn();
   }
 
   document.addEventListener('click', (e) => {
@@ -4522,7 +4592,8 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     const a = b.dataset.a, id = b.dataset.id;
     if (a !== 'reset') confirmReset = false;
     if (a !== 'my-del') B.del = null;
-    if (a === 'tab') { tab = id; show(); return; }
+    if (a === 'tab') { tab = id; show(); if (S.simple) window.scrollTo(0, 0); return; }
+    if (a === 'uimode') { const sm = id === 'simple'; if (S.simple !== sm) { S.simple = sm; save(); tab = homeTab(); say(sm ? '[SYSTEM] Simple Mode. Just your workouts. More stuff is in MORE.' : '[SYSTEM] Full System online. Ranks, stats and quests are back.'); window.scrollTo(0, 0); } show(); return; }
     if (a === 'mode') { if (id === 'job' && !jobOpen()) return; if (S.mode !== id) { stopTimer(); S.mode = id; save(); say('[' + MODES[id][0] + '] quest loaded.'); } show(); return; }
     if (a === 'log') { logSet(id, false); return; }
     if (a === 'work') { const q = todayQuest(S.mode), it = q.items.filter((x) => x.id === id)[0]; if (it) { startTimer('work', it.r, id); say('[' + it.n.toUpperCase() + '] Timer started. Go.'); show(); } return; }
@@ -4612,7 +4683,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     if (a === 'fw-toggle') { fo().fw = !fo().fw; save(); show(); return; }
     if (a === 'sysg') { fo().sys = fo().sys === id ? '' : id; save(); show(); const o = document.querySelector('.sys-open'); if (o && o.scrollIntoView) o.scrollIntoView({ block: 'start' }); return; }
     if (a === 'fold') { if (['cb', 'fw', 'moves'].indexOf(id) >= 0) { fo()[id] = !fo()[id]; save(); show(); } return; }
-    if (a === 'fw-start') { fwStart(); save(); tab = 'quest'; say('[SYSTEM] The First Week Trials have begun. Trial 1 is waiting.'); show(); return; }
+    if (a === 'fw-start') { fwStart(); save(); tab = homeTab(); say('[SYSTEM] The First Week Trials have begun. Trial 1 is waiting.'); show(); return; }
     if (a === 'fw-claim') {
       const i = +id; if (!fwOn() || !(i >= 0 && i < 7) || S.fw.got.indexOf(i) >= 0 || i >= fwDay() || !FW[i][3]()) return;
       S.fw.got.push(i); let lines = gainXp(FW[i][2]); const msg = ['[TRIAL CLEARED] ' + FW[i][0] + ' · +' + FW[i][2] + ' XP'];
@@ -4667,10 +4738,10 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
       const p = String(id).split(':'), ok = QS.some((x) => x[0] === p[0] && x[1] === p[1]);
       if (!ok || (F.on && !$('#follow'))) return;
       stopTimer(); S.mode = p[0]; if (p[0] === 'hiit') S.hiit = p[1]; else S.yoga = p[1];
-      qsOpen = false; save(); tab = 'quest'; show(); window.scrollTo(0, 0);
+      qsOpen = false; save(); tab = homeTab(); show(); window.scrollTo(0, 0);
       setTimeout(() => { if (!F.on) openFollow(); }, 60); return;
     }
-    if (a === 'quickgate') { S.mode = 'hiit'; S.hiit = 'quick'; save(); tab = 'quest'; show(); window.scrollTo(0, 0); say('[SYSTEM] Quick Gate opened. 15 minutes. Short days still count.'); return; }
+    if (a === 'quickgate') { S.mode = 'hiit'; S.hiit = 'quick'; save(); tab = homeTab(); show(); window.scrollTo(0, 0); say('[SYSTEM] Quick Gate opened. 15 minutes. Short days still count.'); return; }
     if (a === 'late-ask') { lateAsk = id; show(); return; }
     if (a === 'late-no') { lateAsk = ''; show(); return; }
     if (a === 'latelog') {
@@ -4747,7 +4818,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
     }
     if (a === 'reset') {
       if (!confirmReset) { confirmReset = true; show(); return; }
-      confirmReset = false; stopTimer(); S = fresh(); save(); tab = 'quest'; say('[RESET] A new Player has awakened.'); show();
+      confirmReset = false; stopTimer(); S = fresh(); save(); tab = homeTab(); say('[RESET] A new Player has awakened.'); show();
     }
   });
 
@@ -4821,8 +4892,8 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* Arrow keys move between tabs */
   $('#nav').addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    const i = TABS.findIndex((t) => t[0] === tab), n = (i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length;
-    tab = TABS[n][0]; show(); const el = $('#tab-' + tab); if (el) el.focus();
+    const nt = navTabs(), i = Math.max(0, nt.findIndex((t) => t[0] === tab)), n = (i + (e.key === 'ArrowRight' ? 1 : nt.length - 1)) % nt.length;
+    tab = nt[n][0]; show(); const el = $('#tab-' + tab); if (el) el.focus();
   });
 
   /* ---------- 8. WATER BACKGROUND ---------- (Nov 2026: uses high precision on phones, so the water stays smooth, not blocky)
@@ -5273,7 +5344,7 @@ function openWelcome(again) {
 
   /* ---------- NEW QUEST AVAILABLE: greets the Player once a day ---------- */
   const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  const questAlertDue = () => S.nqOn && S.welcomed && S.nqDay !== dayKey();
+  const questAlertDue = () => !S.simple && S.nqOn && S.welcomed && S.nqDay !== dayKey();
   /* the System window sound: a futuristic "boo… zuc" — a deep sci-fi FM "boo" that powers up,
      then a digital "zuc": a glitchy stutter and a bright zip that snaps shut, panned left to right like a hologram opening */
   function systemSound(ac, out) {
@@ -5356,7 +5427,7 @@ function openWelcome(again) {
             if (prev && prev.focus) try { prev.focus(); } catch (e) { /* ignore */ }
             return;
           }
-          tab = 'quest'; show(); window.scrollTo(0, 0);
+          tab = homeTab(); show(); window.scrollTo(0, 0);
           say('[SYSTEM] Daily Quest: ' + (MODES[S.mode] ? MODES[S.mode][0] : 'Training') + ' has arrived.');
         }, 280);
       }, yes ? 650 : 450);
@@ -5385,12 +5456,45 @@ function openWelcome(again) {
     $('.sys-window').appendChild(box);
     try { questChime(); } catch (e) { /* no sound */ }
     const close = () => box.remove();
-    $('#evq').addEventListener('click', () => { close(); tab = 'quest'; show(); window.scrollTo(0, 0); });
-    $('#evg').addEventListener('click', () => { close(); S.mode = 'hiit'; S.hiit = 'quick'; save(); tab = 'quest'; show(); window.scrollTo(0, 0); });
+    $('#evq').addEventListener('click', () => { close(); tab = homeTab(); show(); window.scrollTo(0, 0); });
+    $('#evg').addEventListener('click', () => { close(); S.mode = 'hiit'; S.hiit = 'quick'; save(); tab = homeTab(); show(); window.scrollTo(0, 0); });
     $('#evx').addEventListener('click', close);
     box.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
     $('#evq').focus();
   }
+  /* #52 PLAIN WORDS in SIMPLE MODE (Darrell: 'simple = normal words, full system = the original').
+     Only the words on screen change (text, not buttons' data). FULL SYSTEM never runs this. */
+  var PLAIN = [
+    [/\[Daily Quest: (.*?) has arrived\.\]/g, 'Today: $1'], [/\[[A-Z][A-Z0-9 '’!:+.-]*\]\s*/g, ''],
+    [/GATE CLEARED/g, 'WORKOUT DONE'], [/Gate cleared/g, 'Workout done'], [/LOADING YOUR GATE/g, 'LOADING YOUR WORKOUT'],
+    [/IRON DUNGEON/g, 'GYM'], [/Iron Dungeon/g, 'Gym'], [/TRAINING GROUNDS/g, 'HOME'], [/Training Grounds/g, 'Home'],
+    [/HUNTER’S PURSUIT/g, 'RUN / WALK'], [/SHADOW TRAINING/g, 'TRAINING PLANS'], [/HUNTER QUESTS/g, 'FAMOUS WORKOUTS'],
+    [/QUICK GATE/g, 'QUICK WORKOUT'], [/Quick Gate/g, 'Quick Workout'], [/RED GATE/g, 'NO EQUIPMENT'], [/Red Gate/g, 'no-equipment'],
+    [/VALKYRIE/g, 'WOMEN’S PLAN'], [/ASCENSION/g, '60-DAY PLAN'], [/GATE FORGE/g, 'BUILD YOUR OWN'], [/\bRECOVERY\b/g, 'STRETCH'],
+    [/DAILY QUEST COMPLETE/g, 'WORKOUT COMPLETE'], [/QUEST COMPLETE/g, 'WORKOUT COMPLETE'],
+    [/DAILY QUEST/g, 'TODAY’S WORKOUT'], [/Daily Quest/g, 'today’s workout'],
+    [/,\s*Hunter\b/g, ''], [/SYSTEM → /g, 'SETTINGS → ']
+  ];
+  function plainText(t) { let o = t; PLAIN.forEach((r) => { o = o.replace(r[0], r[1]); }); return o; }
+  function plainWalk(root) {
+    if (!root || !S.simple) return;
+    if (root.nodeType === 3) { if (root.parentNode && !/^(SCRIPT|STYLE)$/.test(root.parentNode.nodeName)) { const v = plainText(root.nodeValue); if (v !== root.nodeValue) root.nodeValue = v; } return; }
+    if (root.nodeType !== 1 || /^(SCRIPT|STYLE|svg)$/i.test(root.nodeName)) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentNode && /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName) ? 2 : 1) });
+    for (let n = w.nextNode(); n; n = w.nextNode()) { const v = plainText(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+  }
+  var plainObs = null, plainQ = [], plainRaf = 0;   // var: show() can run before this line
+  function plainOn() {
+    if (!S.simple || !PLAIN) { if (plainObs) { plainObs.disconnect(); plainObs = null; } return; }
+    plainWalk(document.body);
+    if (plainObs || !window.MutationObserver) return;
+    plainObs = new MutationObserver((ms) => {
+      ms.forEach((m) => { if (m.type === 'characterData') plainQ.push(m.target); else m.addedNodes.forEach((n) => plainQ.push(n)); });
+      if (!plainRaf) plainRaf = requestAnimationFrame(() => { plainRaf = 0; const q = plainQ; plainQ = []; q.forEach((n) => { if (n.isConnected) plainWalk(n); }); });
+    });
+    plainObs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  plainOn();   // the first screen was drawn before the word list was ready
   /* #49 LIGHT EFFECTS: asked once at start-up (Darrell's idea), change any time in SYSTEM → LIGHT EFFECTS */
   let calmObs = null, calmRaf = 0;
   function calmSvg() { calmRaf = 0; document.querySelectorAll('svg').forEach((v) => { try { v.pauseAnimations(); } catch (e) { /* ignore */ } }); }
@@ -5418,7 +5522,27 @@ function openWelcome(again) {
     }));
     const pick = el.querySelector(reduceMotion() ? '[data-l=off]' : '[data-l=on]'); if (pick) pick.focus();
   }
+  /* #52 WELCOME + PICK (Darrell's idea 'can we do both?'): a new Player learns what the app is, then picks SIMPLE or FULL SYSTEM */
+  function openPick(next) {
+    const el = document.createElement('div'); el.className = 'lights'; el.id = 'pick';
+    el.innerHTML = '<div class="lights-box pick-box" role="dialog" aria-modal="true" aria-labelledby="pk-t"><h2 id="pk-t">WELCOME TO<br>BEYOND THE SYSTEM</h2>' +
+      '<p>A <b>free workout app</b> that feels like a game.</p><ul class="pk-list"><li>Pick a workout, gym or home</li><li>Follow the moving pictures, step by step</li><li>Finish workouts to earn XP and level up</li></ul>' +
+      '<p class="pk-note">No sign-up. Your progress stays on your phone.</p><p><b>How do you want it?</b></p>' +
+      '<div class="btn-row"><button class="go" data-u="simple">▶ KEEP IT SIMPLE<small>Just workouts</small></button><button data-u="full">⚔️ FULL SYSTEM<small>Ranks, stats, quests. For gamers.</small></button></div>' +
+      '<small>You can change this any time in SYSTEM → APP MODE.</small></div>';
+    document.body.appendChild(el);
+    el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+      S.simple = b.dataset.u === 'simple'; tab = homeTab(); save(); el.remove(); show(); next(S.simple);
+    }));
+    el.querySelector('[data-u=simple]').focus();
+  }
   function afterIntro() {
+    if (S.simple === null && !S.welcomed) return openPick((sm) => {
+      if (!sm) return openWelcome(false);                  // FULL SYSTEM: the classic 'You have acquired the qualifications…' notification
+      S.welcomed = true; save();                           // SIMPLE: no game talk, straight to the 5 quick questions
+      if (!S.setup) openSetup(false, () => say('[SYSTEM] All set. Press START WORKOUT when you are ready.'));
+    });
+    if (S.simple === null) { S.simple = false; save(); }
     if (!S.welcomed || S.wAlways) openWelcome(!!S.welcomed);
     else if (!S.setup) openSetup(false, () => questAlertDue() && openQuestAlert(false));
     else if (questAlertDue()) openQuestAlert(false);
