@@ -4381,7 +4381,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 20 Dec #55</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 20 Dec #56</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
@@ -5600,7 +5600,7 @@ function openWelcome(again) {
     if (plainObs || !window.MutationObserver) return;
     plainObs = new MutationObserver((ms) => {
       ms.forEach((m) => { if (m.type === 'characterData') plainQ.push(m.target); else m.addedNodes.forEach((n) => plainQ.push(n)); });
-      if (!plainRaf) plainRaf = requestAnimationFrame(() => { plainRaf = 0; const q = plainQ; plainQ = []; q.forEach((n) => { if (n.isConnected) plainWalk(n); }); });
+      const q = plainQ; plainQ = []; q.forEach((n) => { if (n.isConnected) plainWalk(n); });   // #56: fix the words at once, before the screen paints (no waiting for the next frame)
     });
     plainObs.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
