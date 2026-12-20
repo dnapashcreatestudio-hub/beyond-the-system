@@ -120,12 +120,13 @@ body.calm .sys-frame .run { display: none; }
 .lights-box .btn-row button { flex: 0 0 auto; width: 100%; min-height: 52px; font-size: 15px; letter-spacing: .1em; }
 .lights-box small { display: block; opacity: .8; font-size: 13px; margin-top: 8px; }
 /* #52 WELCOME + PICK and SIMPLE MODE */
-#pick { overflow-y: auto; }
+#pick { overflow-y: auto; align-items: flex-start; }
+#pick .pick-box { margin: auto 0; }   /* centred when it fits, scrolls from the top on small phones */
 .pick-box h2 { line-height: 1.4; }
 .pk-list { text-align: left; margin: 8px auto; padding-left: 22px; max-width: 320px; font-size: 15px; line-height: 1.6; }
 .pk-note { opacity: .85; font-size: 14px !important; }
-.pick-box .btn-row button small { display: block; margin: 3px 0 0; font-size: 12px; letter-spacing: .04em; opacity: .85; }
-.pick-box .btn-row button { min-height: 60px; }
+.pick-box .btn-row button small { display: block; margin: 4px 0 0; font-size: 12.5px; line-height: 1.35; letter-spacing: .02em; opacity: .9; text-transform: none; }
+.pick-box .btn-row button { min-height: 60px; padding: 8px 12px; }
 .sm-lv { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
 .sm-lv b { color: #fff; letter-spacing: .12em; }
 .sm-lv .track { flex: 1; height: 8px; }
@@ -4369,7 +4370,7 @@ calves|body|AGI|t|Jump rope|4|60|quads,shoulders`.split('\n').map((l) => { const
   /* ABOUT, PRIVACY, HEALTH AND TERMS: plain-language, shown at the bottom of SYSTEM */
   const ABOUT_HTML =
     '<details class="rcp about"><summary><span class="rcp-name">ABOUT</span></summary><div class="about-b">' +
-      '<p><b>Beyond the System</b> · version 1.0 · update 20 Dec #52</p>' +
+      '<p><b>Beyond the System</b> · version 1.0 · update 20 Dec #53</p>' +
       '<p>A game-style workout app: finish quests, earn XP, level up and rank up from E to S.</p>' +
       '<p class="about-ip">An original app. Not affiliated with any game, comic or show.</p>' +
       '<p>Made by Darrell.</p></div></details>' +
@@ -5528,7 +5529,7 @@ function openWelcome(again) {
     el.innerHTML = '<div class="lights-box pick-box" role="dialog" aria-modal="true" aria-labelledby="pk-t"><h2 id="pk-t">WELCOME TO<br>BEYOND THE SYSTEM</h2>' +
       '<p>A <b>free workout app</b> that feels like a game.</p><ul class="pk-list"><li>Pick a workout, gym or home</li><li>Follow the moving pictures, step by step</li><li>Finish workouts to earn XP and level up</li></ul>' +
       '<p class="pk-note">No sign-up. Your progress stays on your phone.</p><p><b>How do you want it?</b></p>' +
-      '<div class="btn-row"><button class="go" data-u="simple">▶ KEEP IT SIMPLE<small>Just workouts</small></button><button data-u="full">⚔️ FULL SYSTEM<small>Ranks, stats, quests. For gamers.</small></button></div>' +
+      '<div class="btn-row"><button class="go" data-u="simple">▶ KEEP IT SIMPLE<small>Just pick a workout and press START.</small></button><button data-u="full">⚔️ FULL SYSTEM<small>Train like a game hero: rank up from E to S, grow your stats, clear daily quests and trials.</small></button></div>' +
       '<small>You can change this any time in SYSTEM → APP MODE.</small></div>';
     document.body.appendChild(el);
     el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
