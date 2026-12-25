@@ -93,7 +93,7 @@ h1{font-size:32px;font-weight:700;line-height:1.05;text-shadow:0 0 18px rgba(102
   <div class="bar"><h2>Log</h2><div class="keys"><button id="copy">Copy log</button><button id="clear">Clear log</button></div></div>
   <ul id="rows"></ul>
   <p class="note">Watch writes a line when the sound, the picture or the device suddenly changes. It tells you that something changed, not what it was.</p>
-  <p class="note">Every number comes from this device. The turning rings and the globe are only decoration. Sound is a level from 0 to 100, not true decibels. Colour is read inside the square in the middle. Light is a guess, because the camera adjusts itself. This is not a medical tool. Orbis version 7.</p>
+  <p class="note">Every number comes from this device. The turning rings and the globe are only decoration. Sound is a level from 0 to 100, not true decibels. Colour is read inside the square in the middle. Light is a guess, because the camera adjusts itself. This is not a medical tool. Orbis version 8.</p>
 </div></section>
 </main>
 
@@ -128,8 +128,14 @@ function beep(){try{const t=ac.currentTime+.03;
 const say=s=>$('msg').textContent=s;
 async function startCam(){
  if(cam)cam.getTracks().forEach(t=>t.stop()); cam=null; prev=null;
- cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280}}});
- video.srcObject=cam; await video.play();
+ let err; camWhy='';
+ for(const want of[{facingMode:facing,width:{ideal:1280}},{facingMode:facing,width:{ideal:640}},{facingMode:facing},true]){ // sharp first, then simpler
+  try{const s=await navigator.mediaDevices.getUserMedia({video:want}); video.srcObject=s;
+   await Promise.race([video.play(),new Promise((_,no)=>setTimeout(()=>no(new DOMException('no picture','AbortError')),4000))]); cam=s; return}
+  catch(e){err=e; if(video.srcObject)video.srcObject.getTracks().forEach(t=>t.stop()); video.srcObject=null; if(e.name==='NotAllowedError'||e.name==='NotFoundError')break; await new Promise(r=>setTimeout(r,250))}
+ }
+ camWhy={NotAllowedError:'The camera is blocked. Tap the icon beside the web address and allow it.',NotFoundError:'No camera found.',NotReadableError:'Another page or app is using the camera. Close it, then start again.',AbortError:'The camera gave no picture. Close other Orbis pages, then start again.'}[err&&err.name]||'Camera problem: '+(err&&err.name)+'.';
+ throw err;
 }
 async function start(){
  if(starting)return; starting=true; $('go').disabled=true; say('Waking up the sensors…');
@@ -151,7 +157,7 @@ async function start(){
  if(!got.length){stop();say('No sensor answered. Tap the icon beside the web address, allow the microphone, camera and motion, then press Start scan again.');return}
  beep(); on=true; base={}; quietUntil=Date.now()+4000;
  const miss=[!mic&&'sound',!cam&&'camera',!moveAt&&'movement'].filter(Boolean);
- say('Reading: '+got.join(', ')+'.'+(miss.length?' Not available here: '+miss.join(', ')+'.':''));
+ say('Reading: '+got.join(', ')+'.'+(miss.length?' Not available here: '+miss.join(', ')+'.':'')+(cam?'':' '+camWhy));
  $('go').textContent='Stop scan'; $('state').textContent='Scanning'; $('state').className='on';
  $('watch').disabled=$('mark').disabled=false; $('flip').disabled=$('zoom').disabled=!cam;
  try{wakeLock=await navigator.wakeLock.request('screen')}catch(e){}
@@ -214,7 +220,7 @@ function tiles(){
   const g=b.querySelector('em');if(g)g.style.setProperty('--p',(has?Math.min(100,v[k]/T.find(t=>t[0]===k)[3]*100):0)+'%')}
 }
 function fit(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}return[c.getContext('2d',{willReadFrequently:true}),w,h,d]}
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches; let holo=true, zoom=1, smooth=new Float32Array(60), turn=0;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches; let camWhy='', holo=true, zoom=1, smooth=new Float32Array(60), turn=0;
 // All drawing is done without the graphics chip: on some phones it filled the scope with static
 const mc=document.createElement('canvas'),mx=mc.getContext('2d',{willReadFrequently:true});
 const hc=document.createElement('canvas');hc.width=hc.height=240;const hx=hc.getContext('2d',{willReadFrequently:true});
