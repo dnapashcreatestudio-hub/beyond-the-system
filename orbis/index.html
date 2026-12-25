@@ -41,6 +41,16 @@ h1{font-size:32px;font-weight:700;line-height:1.05;text-shadow:0 0 18px rgba(102
 #tiles [aria-pressed=true]{background:rgba(34,130,158,.5);box-shadow:inset 0 0 0 2px var(--ice)}
 #tiles i{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-2px;margin-right:7px;box-shadow:0 0 0 1.5px var(--ink)}
 #tiles em{display:block;height:7px;margin-top:4px;background:linear-gradient(90deg,var(--ice) var(--p,0%),#17475a var(--p,0%));-webkit-mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 10px);mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 10px)}
+@media(max-width:619px){
+.deck>.wrap{gap:10px;padding-top:10px;padding-bottom:18px}h1{font-size:26px}
+#scope{width:min(100%,39vh)}
+.deck .keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.deck .keys button{grid-column:span 2;padding:6px 4px;font-size:15px;min-height:44px}
+.deck #go,.deck #watch{grid-column:span 3;font-size:17px}
+#msg{font-size:14px;line-height:1.35}
+#tiles{gap:7px}#tiles button{grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:0 5px;padding:7px 10px 9px;min-height:0;font-size:14px}
+#tiles b{font-size:19px;text-align:right;white-space:nowrap}#tiles b small{font-size:13px;margin-left:3px}#tiles .none b{font-size:14px;line-height:1.72}
+#tiles i{width:14px;height:14px;margin-right:5px}#tiles em{grid-column:1/-1;height:5px;margin-top:3px}
+}
 @media(min-width:620px){#tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:1000px){.deck>.wrap{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;column-gap:36px}.deck .bar{grid-column:1/-1}#scope{grid-row:2/5}#tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -51,9 +61,9 @@ h1{font-size:32px;font-weight:700;line-height:1.05;text-shadow:0 0 18px rgba(102
   <div class="keys">
     <button id="go">Start scan</button>
     <button id="watch" aria-pressed="false" disabled>Watch: off</button>
-    <button id="mark" disabled>Save reading</button>
-    <button id="holo" aria-pressed="true">Hologram view: on</button>
-    <button id="flip" disabled>Turn camera</button>
+    <button id="mark" disabled>Save</button>
+    <button id="holo" aria-pressed="true">Holo: on</button>
+    <button id="flip" aria-label="Turn camera to the other side" disabled>Flip</button>
   </div>
   <p id="msg">Press Start scan. Your device will ask to use the microphone, the camera and motion. Nothing is recorded or sent.</p>
   <div id="tiles"></div>
@@ -90,8 +100,8 @@ h1{font-size:32px;font-weight:700;line-height:1.05;text-shadow:0 0 18px rgba(102
 {
 const $=i=>document.getElementById(i), NO='No sensor';
 const T=[ // id, name, unit, graph max
- ['sound','Sound','/ 100',100],['tone','Strongest tone','Hz',2000],['light','Light','%',100],['colour','Main colour','',0],
- ['change','Picture change','%',30],['move','Movement','m/s²',10],['tilt','Tilt from flat','°',90],['dir','Compass','',360]];
+ ['sound','Sound','/ 100',100],['tone','Tone','Hz',2000],['light','Light','%',100],['colour','Colour','',0],
+ ['change','Picture change','%',30],['move','Movement','m/s²',10],['tilt','Tilt','°',90],['dir','Compass','',360]];
 const v={}, hist={}; T.forEach(t=>{v[t[0]]=null;hist[t[0]]=[]});
 let on=false, pick='sound', watching=false, facing='environment', ac, an, freq, wave, mic, cam, perm=null, bub=null, rgb=null,
     prev=null, moveAt=0, peakMove=0, base={}, quietUntil=0, wakeLock=null, starting=false;
@@ -245,12 +255,12 @@ function drawLine(){
 function add(text,hot){log.unshift({t:Date.now(),text,hot:!!hot});log=log.slice(0,200);store.set('scanner-log',log);rows()}
 const when=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 function rows(){const u=$('rows');u.textContent='';$('copy').disabled=$('clear').disabled=!log.length;
- if(!log.length){const l=document.createElement('li');l.style.display='block';l.textContent='Nothing yet. Press Save reading, or turn Watch on.';u.append(l);return}
+ if(!log.length){const l=document.createElement('li');l.style.display='block';l.textContent='Nothing yet. Press Save, or turn Watch on.';u.append(l);return}
  for(const r of log){const l=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=when(r.t);b.textContent=r.text;if(r.hot)b.className='hot';l.append(a,b);u.append(l)}}
 function setWatch(x){watching=x;$('watch').setAttribute('aria-pressed',x);$('watch').textContent='Watch: '+(x?'on':'off');if(x){quietUntil=Date.now()+3000;say('Watch is on. Put the device down and keep still. The screen must stay on.')}}
 $('go').onclick=()=>on?stop():start();
 $('watch').onclick=()=>{setWatch(!watching);if(!watching)say('Watch is off.')};
-$('holo').onclick=()=>{holo=!holo;$('holo').setAttribute('aria-pressed',holo);$('holo').textContent='Hologram view: '+(holo?'on':'off')};
+$('holo').onclick=()=>{holo=!holo;$('holo').setAttribute('aria-pressed',holo);$('holo').textContent='Holo: '+(holo?'on':'off')};
 $('mark').onclick=()=>add(T.filter(t=>t[3]&&v[t[0]]!=null).map(t=>`${t[1]} ${fmt(t[0])}${t[2]==='°'||t[2]==='%'?t[2]:' '+t[2]}`.trim()).concat(rgb?['Colour '+colourName(rgb)]:[]).join(', '));
 $('flip').onclick=async()=>{const old=facing;facing=facing==='user'?'environment':'user';$('flip').disabled=true;try{await startCam()}catch(e){facing=old;try{await startCam()}catch(_){cam=null}say('This device has no other camera.')}quietUntil=Date.now()+4000;$('flip').disabled=!cam};
 $('copy').onclick=async()=>{const s=log.map(r=>new Date(r.t).toLocaleString()+'  '+r.text).join('\n');try{await navigator.clipboard.writeText(s);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Copy failed'}setTimeout(()=>$('copy').textContent='Copy log',1500)};
