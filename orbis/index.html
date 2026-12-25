@@ -44,8 +44,8 @@ h1{font-size:32px;font-weight:700;line-height:1.05;text-shadow:0 0 18px rgba(102
 @media(max-width:619px){
 .deck>.wrap{gap:10px;padding-top:10px;padding-bottom:18px}h1{font-size:26px}
 #scope{width:min(100%,39vh)}
-.deck .keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.deck .keys button{grid-column:span 2;padding:6px 4px;font-size:15px;min-height:44px}
-.deck #go,.deck #watch{grid-column:span 3;font-size:17px}
+.deck .keys{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}.deck .keys button{grid-column:span 3;padding:6px 4px;font-size:15px;min-height:44px}
+.deck #go,.deck #watch{grid-column:span 6;font-size:17px}
 #msg{font-size:14px;line-height:1.35}
 #tiles{gap:7px}#tiles button{grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:0 5px;padding:7px 10px 9px;min-height:0;font-size:14px}
 #tiles b{font-size:19px;text-align:right;white-space:nowrap}#tiles b small{font-size:13px;margin-left:3px}#tiles .none b{font-size:14px;line-height:1.72}
@@ -63,6 +63,7 @@ h1{font-size:32px;font-weight:700;line-height:1.05;text-shadow:0 0 18px rgba(102
     <button id="watch" aria-pressed="false" disabled>Watch: off</button>
     <button id="mark" disabled>Save</button>
     <button id="holo" aria-pressed="true">Holo: on</button>
+    <button id="zoom" disabled aria-label="Zoom">Zoom 1×</button>
     <button id="flip" aria-label="Turn camera to the other side" disabled>Flip</button>
   </div>
   <p id="msg">Press Start scan. Your device will ask to use the microphone, the camera and motion. Nothing is recorded or sent.</p>
@@ -92,7 +93,7 @@ h1{font-size:32px;font-weight:700;line-height:1.05;text-shadow:0 0 18px rgba(102
   <div class="bar"><h2>Log</h2><div class="keys"><button id="copy">Copy log</button><button id="clear">Clear log</button></div></div>
   <ul id="rows"></ul>
   <p class="note">Watch writes a line when the sound, the picture or the device suddenly changes. It tells you that something changed, not what it was.</p>
-  <p class="note">Every number comes from this device. The turning rings and the globe are only decoration. Sound is a level from 0 to 100, not true decibels. Light is a guess, because the camera adjusts itself. This is not a medical tool. Orbis version 6.</p>
+  <p class="note">Every number comes from this device. The turning rings and the globe are only decoration. Sound is a level from 0 to 100, not true decibels. Colour is read inside the square in the middle. Light is a guess, because the camera adjusts itself. This is not a medical tool. Orbis version 7.</p>
 </div></section>
 </main>
 
@@ -107,6 +108,7 @@ let on=false, pick='sound', watching=false, facing='environment', ac, an, freq, 
     prev=null, moveAt=0, peakMove=0, base={}, quietUntil=0, wakeLock=null, starting=false;
 const video=document.createElement('video'); video.muted=true; video.playsInline=true; video.setAttribute('playsinline','');
 const small=document.createElement('canvas'); small.width=32; small.height=24; const sx=small.getContext('2d',{willReadFrequently:true});
+const tc=document.createElement('canvas');tc.width=tc.height=16;const tx=tc.getContext('2d',{willReadFrequently:true});
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,x){try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}}};
 let log=store.get('scanner-log')||[];
 try{window.claude&&claude.use&&claude.use('permissions').then(p=>perm=p).catch(()=>{})}catch(e){}
@@ -126,7 +128,7 @@ function beep(){try{const t=ac.currentTime+.03;
 const say=s=>$('msg').textContent=s;
 async function startCam(){
  if(cam)cam.getTracks().forEach(t=>t.stop()); cam=null; prev=null;
- cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:640}}});
+ cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280}}});
  video.srcObject=cam; await video.play();
 }
 async function start(){
@@ -151,14 +153,14 @@ async function start(){
  const miss=[!mic&&'sound',!cam&&'camera',!moveAt&&'movement'].filter(Boolean);
  say('Reading: '+got.join(', ')+'.'+(miss.length?' Not available here: '+miss.join(', ')+'.':''));
  $('go').textContent='Stop scan'; $('state').textContent='Scanning'; $('state').className='on';
- $('watch').disabled=$('mark').disabled=false; $('flip').disabled=!cam;
+ $('watch').disabled=$('mark').disabled=false; $('flip').disabled=$('zoom').disabled=!cam;
  try{wakeLock=await navigator.wakeLock.request('screen')}catch(e){}
 }
 function stop(){
  on=false; [mic,cam].forEach(s=>s&&s.getTracks().forEach(t=>t.stop())); mic=cam=an=null; video.srcObject=null; bub=rgb=prev=null; moveAt=0;
  removeEventListener('devicemotion',onMove);removeEventListener('deviceorientationabsolute',onDir);removeEventListener('deviceorientation',onDir);
  T.forEach(t=>v[t[0]]=null); setWatch(false); try{wakeLock&&wakeLock.release()}catch(e){} wakeLock=null;
- $('go').textContent='Start scan'; $('state').textContent='Off'; $('state').className=''; $('watch').disabled=$('mark').disabled=$('flip').disabled=true;
+ $('go').textContent='Start scan'; $('state').textContent='Off'; $('state').className=''; $('watch').disabled=$('mark').disabled=$('flip').disabled=$('zoom').disabled=true;
  say('Scan stopped. The microphone and camera are off.'); tiles();
 }
 function onMove(e){
@@ -183,7 +185,11 @@ function sample(){
  if(cam&&video.readyState>1){
   sx.drawImage(video,0,0,32,24); const d=sx.getImageData(0,0,32,24).data; let r=0,g=0,b=0,c=0; const n=768, now=new Float32Array(n);
   for(let i=0;i<n;i++){const R=d[i*4],G=d[i*4+1],B=d[i*4+2];r+=R;g+=G;b+=B;now[i]=.3*R+.59*G+.11*B;if(prev&&Math.abs(now[i]-prev[i])>14)c++}
-  rgb=[r/n,g/n,b/n].map(Math.round); v.light=(.3*rgb[0]+.59*rgb[1]+.11*rgb[2])/2.55; v.change=prev?c/n*100:0; prev=now; v.colour=1;
+  v.light=(.3*r+.59*g+.11*b)/n/2.55;
+  const side=Math.min(video.videoWidth,video.videoHeight)*.46/zoom; tx.drawImage(video,(video.videoWidth-side)/2,(video.videoHeight-side)/2,side,side,0,0,16,16);
+  const q=tx.getImageData(0,0,16,16).data; let A=0,B=0,C=0,Z=0;
+  for(let i=0;i<q.length;i+=4){const M=Math.max(q[i],q[i+1],q[i+2]),w=.08+(M-Math.min(q[i],q[i+1],q[i+2]))/255;A+=q[i]*w;B+=q[i+1]*w;C+=q[i+2]*w;Z+=w}
+  rgb=[A/Z,B/Z,C/Z].map(Math.round); v.change=prev?c/n*100:0; prev=now; v.colour=1;
  }
  if(moveAt){v.move=Date.now()-moveAt<1500?peakMove:null;peakMove=0}
  const t=Date.now(); for(const k in hist){hist[k].push([t,v[k]]);while(hist[k].length&&t-hist[k][0][0]>60000)hist[k].shift()}
@@ -208,7 +214,7 @@ function tiles(){
   const g=b.querySelector('em');if(g)g.style.setProperty('--p',(has?Math.min(100,v[k]/T.find(t=>t[0]===k)[3]*100):0)+'%')}
 }
 function fit(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}return[c.getContext('2d',{willReadFrequently:true}),w,h,d]}
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches; let holo=true, smooth=new Float32Array(60), turn=0;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches; let holo=true, zoom=1, smooth=new Float32Array(60), turn=0;
 // All drawing is done without the graphics chip: on some phones it filled the scope with static
 const mc=document.createElement('canvas'),mx=mc.getContext('2d',{willReadFrequently:true});
 const hc=document.createElement('canvas');hc.width=hc.height=240;const hx=hc.getContext('2d',{willReadFrequently:true});
@@ -239,7 +245,7 @@ function drawScope(ms=0){
  // middle
  const R=c*.53; if(mc.width!==w)mc.width=mc.height=w; mx.clearRect(0,0,w,w);
  (x=>{ x.save();x.beginPath();x.arc(c,c,R,0,TAU);x.fillStyle='#02141c';x.fill();x.clip();
- if(on&&cam&&video.videoWidth){const k=holo?240:2*R,s=Math.max(k/video.videoWidth,k/video.videoHeight),a=video.videoWidth*s,b=video.videoHeight*s;
+ if(on&&cam&&video.videoWidth){const k=holo?240:2*R,s=Math.max(k/video.videoWidth,k/video.videoHeight)*zoom,a=video.videoWidth*s,b=video.videoHeight*s;
   if(holo){ // colour the picture ice blue by hand on a small canvas: blend modes made static on some phones
    hx.drawImage(video,120-a/2,120-b/2,a,b);const im=hx.getImageData(0,0,240,240),q=im.data;
    for(let i=0;i<q.length;i+=4){const L=Math.min(255,(.3*q[i]+.59*q[i+1]+.11*q[i+2])*1.15);q[i]=L*.36;q[i+1]=L*.9;q[i+2]=L}
@@ -276,6 +282,7 @@ function rows(){const u=$('rows');u.textContent='';$('copy').disabled=$('clear')
 function setWatch(x){watching=x;$('watch').setAttribute('aria-pressed',x);$('watch').textContent='Watch: '+(x?'on':'off');if(x){quietUntil=Date.now()+3000;say('Watch is on. Put the device down and keep still. The screen must stay on.')}}
 $('go').onclick=()=>on?stop():start();
 $('watch').onclick=()=>{setWatch(!watching);if(!watching)say('Watch is off.')};
+$('zoom').onclick=()=>{zoom=zoom===1?2:zoom===2?4:1;$('zoom').textContent='Zoom '+zoom+'×'};
 $('holo').onclick=()=>{holo=!holo;$('holo').setAttribute('aria-pressed',holo);$('holo').textContent='Holo: '+(holo?'on':'off')};
 $('mark').onclick=()=>add(T.filter(t=>t[3]&&v[t[0]]!=null).map(t=>`${t[1]} ${fmt(t[0])}${t[2]==='°'||t[2]==='%'?t[2]:' '+t[2]}`.trim()).concat(rgb?['Colour '+colourName(rgb)]:[]).join(', '));
 $('flip').onclick=async()=>{const old=facing;facing=facing==='user'?'environment':'user';$('flip').disabled=true;try{await startCam()}catch(e){facing=old;try{await startCam()}catch(_){cam=null}say('This device has no other camera.')}quietUntil=Date.now()+4000;$('flip').disabled=!cam};
