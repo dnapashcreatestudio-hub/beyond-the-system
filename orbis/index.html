@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orbis</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;600;700&display=swap">
+<style>
+/* One night palette in every theme: deep teal glass, ice-blue light, orange = something changed */
+:root{color-scheme:dark;--bg:#020d14;--glass:rgba(16,74,92,.34);--line:#1d6075;--ink:#e8fdff;--soft:#9fcbd6;--ice:#66f0ff;--hot:#ff8b3d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.45 Oxanium,"Trebuchet MS",sans-serif;overflow-x:hidden}
+h1,h2,p{margin:0}h2{font-size:20px;font-weight:600}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--glass);border:0;min-height:48px;padding:8px 18px;cursor:pointer;box-shadow:inset 0 0 0 1.5px var(--line);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:-5px}
+button:disabled{opacity:.42;cursor:default}
+.wrap{max-width:1160px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.deck{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 300px,#0b4a5e 0,#052431 38%,var(--bg) 72%)}
+.deck::after{content:"";position:absolute;left:-60%;right:-60%;bottom:-40px;height:420px;background:repeating-linear-gradient(90deg,#1d6075 0 1.5px,transparent 1.5px 64px),repeating-linear-gradient(0deg,#1d6075 0 1.5px,transparent 1.5px 64px);transform:perspective(420px) rotateX(68deg);transform-origin:50% 100%;opacity:.5;-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000)}
+.deck>.wrap{position:relative;z-index:1;display:grid;gap:16px;padding-top:16px;padding-bottom:26px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:32px;font-weight:700;line-height:1.05;text-shadow:0 0 18px rgba(102,240,255,.6)}
+#state{color:var(--soft)}#state.on{color:var(--ice);text-shadow:0 0 12px var(--ice)}
+#scope{display:block;width:min(100%,66vh,600px);aspect-ratio:1;margin:0 auto}
+.keys{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#go{background:var(--ice);color:#00222b;font-weight:700;min-width:150px;box-shadow:none}
+[aria-pressed=true]#watch{background:var(--hot);color:#2a1000;box-shadow:none}
+#msg{text-align:center;color:var(--soft);max-width:52ch;margin:0 auto}
+#tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#tiles button{text-align:left;padding:12px 14px;display:grid;gap:3px;align-content:start;font-weight:400;opacity:1}
+#tiles b{font-size:29px;font-weight:700;line-height:1.15;color:var(--ice);text-shadow:0 0 16px rgba(102,240,255,.55);font-variant-numeric:tabular-nums}
+#tiles b small{font-size:15px;font-weight:400;color:var(--soft);margin-left:5px}
+#tiles .none b{color:var(--soft);font-size:20px;line-height:1.67;text-shadow:none}
+#tiles [aria-pressed=true]{background:rgba(34,130,158,.5);box-shadow:inset 0 0 0 2px var(--ice)}
+#tiles i{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-2px;margin-right:7px;box-shadow:0 0 0 1.5px var(--ink)}
+#tiles em{display:block;height:7px;margin-top:4px;background:linear-gradient(90deg,var(--ice) var(--p,0%),#17475a var(--p,0%));-webkit-mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 10px);mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 10px)}
+@media(min-width:620px){#tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1000px){.deck>.wrap{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;column-gap:36px}.deck .bar{grid-column:1/-1}#scope{grid-row:2/5}#tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main>
+<section class="deck"><div class="wrap">
+  <div class="bar"><h1>Orbis</h1><p id="state" role="status">Off</p></div>
+  <canvas id="scope" role="img" aria-label="Round scope: camera picture in the middle, live sound around it, compass ring outside, level marker on top"></canvas>
+  <div class="keys">
+    <button id="go">Start scan</button>
+    <button id="watch" aria-pressed="false" disabled>Watch: off</button>
+    <button id="mark" disabled>Save reading</button>
+    <button id="holo" aria-pressed="true">Hologram view: on</button>
+    <button id="flip" disabled>Turn camera</button>
+  </div>
+  <p id="msg">Press Start scan. Your device will ask to use the microphone, the camera and motion. Nothing is recorded or sent.</p>
+  <div id="tiles"></div>
+</div></section>
+
+<style>
+.graph{padding-top:26px;padding-bottom:26px;display:grid;gap:10px}
+#line{display:block;width:100%;height:170px;background:var(--glass)}
+.graph div{display:flex;justify-content:space-between;color:var(--soft);font-size:14px}
+</style>
+<section class="wrap graph">
+  <h2 id="gname">Sound, last 60 seconds</h2>
+  <canvas id="line" role="img" aria-label="Graph of the chosen reading"></canvas>
+  <div><span>60 seconds ago</span><span>Now</span></div>
+</section>
+
+<style>
+.log{background:#041a24;border-top:2px solid var(--line);padding-block:24px 40px}
+.log .bar{flex-wrap:wrap;margin-bottom:12px}
+#rows{list-style:none;margin:0;padding:0}
+#rows li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+#rows .hot{color:var(--hot)}#rows span{font-variant-numeric:tabular-nums}
+.note{color:var(--soft);font-size:15px;margin-top:18px;max-width:65ch}
+</style>
+<section class="log"><div class="wrap">
+  <div class="bar"><h2>Log</h2><div class="keys"><button id="copy">Copy log</button><button id="clear">Clear log</button></div></div>
+  <ul id="rows"></ul>
+  <p class="note">Watch writes a line when the sound, the picture or the device suddenly changes. It tells you that something changed, not what it was.</p>
+  <p class="note">Every number comes from this device. The turning rings and the globe are only decoration. Sound is a level from 0 to 100, not true decibels. Light is a guess, because the camera adjusts itself. This is not a medical tool.</p>
+</div></section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i), NO='No sensor';
+const T=[ // id, name, unit, graph max
+ ['sound','Sound','/ 100',100],['tone','Strongest tone','Hz',2000],['light','Light','%',100],['colour','Main colour','',0],
+ ['change','Picture change','%',30],['move','Movement','m/s²',10],['tilt','Tilt from flat','°',90],['dir','Compass','',360]];
+const v={}, hist={}; T.forEach(t=>{v[t[0]]=null;hist[t[0]]=[]});
+let on=false, pick='sound', watching=false, facing='environment', ac, an, freq, wave, mic, cam, perm=null, bub=null, rgb=null,
+    prev=null, moveAt=0, peakMove=0, base={}, quietUntil=0, wakeLock=null, starting=false;
+const video=document.createElement('video'); video.muted=true; video.playsInline=true; video.setAttribute('playsinline','');
+const small=document.createElement('canvas'); small.width=32; small.height=24; const sx=small.getContext('2d',{willReadFrequently:true});
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,x){try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}}};
+let log=store.get('scanner-log')||[];
+try{window.claude&&claude.use&&claude.use('permissions').then(p=>perm=p).catch(()=>{})}catch(e){}
+
+$('tiles').innerHTML=T.map(t=>`<button data-k="${t[0]}" aria-pressed="${t[0]===pick}" class="none"${t[3]?'':' disabled'}><span>${t[1]}</span><b>Off</b>${t[3]?'<em></em>':''}</button>`).join('');
+$('tiles').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;pick=b.dataset.k;
+ [...$('tiles').children].forEach(c=>c.setAttribute('aria-pressed',c===b));$('gname').textContent=T.find(t=>t[0]===pick)[1]+', last 60 seconds';drawLine()};
+
+const say=s=>$('msg').textContent=s;
+async function startCam(){
+ if(cam)cam.getTracks().forEach(t=>t.stop()); cam=null; prev=null;
+ cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:640}}});
+ video.srcObject=cam; await video.play();
+}
+async function start(){
+ if(starting)return; starting=true; $('go').disabled=true; say('Waking up the sensors…');
+ // These two must happen inside the tap itself
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+ let ask=null; try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)ask=DeviceMotionEvent.requestPermission().catch(()=>0)}catch(e){}
+ if(perm&&perm.request)try{await perm.request(['microphone','camera','motion'])}catch(e){}
+ if(ask)await ask;
+ try{
+  mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  an=ac.createAnalyser(); an.fftSize=4096; an.smoothingTimeConstant=.6; ac.createMediaStreamSource(mic).connect(an);
+  freq=new Uint8Array(an.frequencyBinCount); wave=new Float32Array(an.fftSize);
+ }catch(e){mic=null;an=null}
+ try{await startCam()}catch(e){cam=null}
+ addEventListener('devicemotion',onMove); addEventListener('deviceorientationabsolute',onDir); addEventListener('deviceorientation',onDir);
+ await new Promise(r=>setTimeout(r,1000));
+ starting=false; $('go').disabled=false;
+ const got=[mic&&'sound',cam&&'camera',moveAt&&'movement'].filter(Boolean);
+ if(!got.length){stop();say('No sensor answered. Tap the icon beside the web address, allow the microphone, camera and motion, then press Start scan again.');return}
+ on=true; base={}; quietUntil=Date.now()+4000;
+ const miss=[!mic&&'sound',!cam&&'camera',!moveAt&&'movement'].filter(Boolean);
+ say('Reading: '+got.join(', ')+'.'+(miss.length?' Not available here: '+miss.join(', ')+'.':''));
+ $('go').textContent='Stop scan'; $('state').textContent='Scanning'; $('state').className='on';
+ $('watch').disabled=$('mark').disabled=false; $('flip').disabled=!cam;
+ try{wakeLock=await navigator.wakeLock.request('screen')}catch(e){}
+}
+function stop(){
+ on=false; [mic,cam].forEach(s=>s&&s.getTracks().forEach(t=>t.stop())); mic=cam=an=null; video.srcObject=null; bub=rgb=prev=null; moveAt=0;
+ removeEventListener('devicemotion',onMove);removeEventListener('deviceorientationabsolute',onDir);removeEventListener('deviceorientation',onDir);
+ T.forEach(t=>v[t[0]]=null); setWatch(false); try{wakeLock&&wakeLock.release()}catch(e){} wakeLock=null;
+ $('go').textContent='Start scan'; $('state').textContent='Off'; $('state').className=''; $('watch').disabled=$('mark').disabled=$('flip').disabled=true;
+ say('Scan stopped. The microphone and camera are off.'); tiles();
+}
+function onMove(e){
+ const g=e.accelerationIncludingGravity; if(!g||g.x==null)return; moveAt=Date.now();
+ const m=Math.hypot(g.x,g.y,g.z)||1, a=e.acceleration;
+ const mv=a&&a.x!=null?Math.hypot(a.x,a.y,a.z):Math.abs(m-9.81); peakMove=Math.max(peakMove,mv);
+ v.tilt=Math.acos(Math.min(1,Math.abs(g.z)/m))*180/Math.PI; bub={x:g.x/m,y:g.y/m};
+}
+function onDir(e){ // only a real compass counts, never a made-up north
+ let d=null; if(typeof e.webkitCompassHeading==='number'&&e.webkitCompassHeading>=0)d=e.webkitCompassHeading; else if(e.absolute&&e.alpha!=null)d=(360-e.alpha)%360;
+ if(d!=null)v.dir=d;
+}
+function sample(){
+ if(!on)return;
+ if(an){
+  an.getFloatTimeDomainData(wave); let s=0; for(const x of wave)s+=x*x;
+  v.sound=Math.max(0,Math.min(100,(20*Math.log10(Math.sqrt(s/wave.length)+1e-9)+80)*1.25));
+  an.getByteFrequencyData(freq); const hz=ac.sampleRate/an.fftSize; let b=0,p=0;
+  for(let i=Math.ceil(60/hz);i<freq.length;i++)if(freq[i]>p){p=freq[i];b=i}
+  v.tone=p>90?b*hz:null;
+ }
+ if(cam&&video.readyState>1){
+  sx.drawImage(video,0,0,32,24); const d=sx.getImageData(0,0,32,24).data; let r=0,g=0,b=0,c=0; const n=768, now=new Float32Array(n);
+  for(let i=0;i<n;i++){const R=d[i*4],G=d[i*4+1],B=d[i*4+2];r+=R;g+=G;b+=B;now[i]=.3*R+.59*G+.11*B;if(prev&&Math.abs(now[i]-prev[i])>14)c++}
+  rgb=[r/n,g/n,b/n].map(Math.round); v.light=(.3*rgb[0]+.59*rgb[1]+.11*rgb[2])/2.55; v.change=prev?c/n*100:0; prev=now; v.colour=1;
+ }
+ if(moveAt){v.move=Date.now()-moveAt<1500?peakMove:null;peakMove=0}
+ const t=Date.now(); for(const k in hist){hist[k].push([t,v[k]]);while(hist[k].length&&t-hist[k][0][0]>60000)hist[k].shift()}
+ look(t); tiles(); drawLine();
+}
+function look(t){
+ const R={sound:[15,'Sound jumped to '],change:[8,'Picture changed, '],move:[.8,'Device moved, ']};
+ for(const k in R){ if(v[k]==null)continue; const b=base[k]==null?v[k]:base[k];
+  if(watching&&t>quietUntil&&v[k]>b+R[k][0]){add(R[k][1]+fmt(k)+' '+T.find(x=>x[0]===k)[2],1);quietUntil=t+4000}
+  base[k]=b+(v[k]-b)*.03 }
+}
+const NORTH=['N','NE','E','SE','S','SW','W','NW'];
+function fmt(k){const x=v[k]; if(x==null)return '';
+ return k==='move'?x.toFixed(1):k==='dir'?Math.round(x)%360+'° '+NORTH[Math.round(x/45)%8]:String(Math.round(x))}
+function colourName([r,g,b]){const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m; if(M<35)return 'Black'; if(d<22)return M>200?'White':'Grey';
+ let h=M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4; h*=60; return h<18||h>=340?'Red':h<45?(M<150?'Brown':'Orange'):h<70?'Yellow':h<165?'Green':h<200?'Cyan':h<260?'Blue':h<300?'Purple':'Pink'}
+function tiles(){
+ for(const b of $('tiles').children){const k=b.dataset.k,o=b.querySelector('b'); const has=on&&v[k]!=null; b.classList.toggle('none',!has);
+  if(!on)o.textContent='Off'; else if(!has)o.textContent=k==='tone'&&an?'Quiet':k==='dir'?'No compass':NO;
+  else if(k==='colour'){o.textContent=colourName(rgb);const i=document.createElement('i');i.style.background=`rgb(${rgb})`;o.prepend(i)}
+  else{o.textContent=fmt(k);const m=T.find(t=>t[0]===k);if(m[2]){const u=document.createElement('small');u.textContent=m[2];o.append(u)}}
+  const g=b.querySelector('em');if(g)g.style.setProperty('--p',(has?Math.min(100,v[k]/T.find(t=>t[0]===k)[3]*100):0)+'%')}
+}
+function fit(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}return[c.getContext('2d'),w,h,d]}
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches; let holo=true, smooth=new Float32Array(60), turn=0;
+const grid=document.createElement('canvas');
+function drawScope(ms=0){
+ const [x,w,,d]=fit($('scope')),c=w/2,t=still?0:ms/1000,TAU=Math.PI*2,up=-Math.PI/2;
+ const ice=a=>`rgba(102,240,255,${a})`, hot=a=>`rgba(255,139,61,${a})`;
+ const arc=(r,a,b,col,lw)=>{x.strokeStyle=col;x.lineWidth=lw;x.beginPath();x.arc(c,c,c*r,a,b);x.stroke()};
+ const glow=(r,a,b,f,k,lw)=>{arc(r,a,b,f(.18*k),lw*4);arc(r,a,b,f(k),lw)};
+ x.clearRect(0,0,w,w); x.lineCap='butt';
+ // outer turning rings (decoration)
+ for(let i=0;i<3;i++)glow(.975,t*.25+i*TAU/3,t*.25+i*TAU/3+1.35,ice,.9,2*d);
+ for(let i=0;i<2;i++)arc(.94,-t*.4+i*Math.PI,-t*.4+i*Math.PI+.7,ice(.55),5*d);
+ // compass ring: turns with the real compass only
+ const has=on&&v.dir!=null; if(has){let q=((v.dir-turn+540)%360)-180;turn+=q*.15}
+ x.save();x.translate(c,c);if(has)x.rotate(-turn*Math.PI/180);
+ for(let i=0;i<72;i++){const L=i%18===0?.05:i%6===0?.035:.018;x.strokeStyle=ice(i%6?.4:.9);x.lineWidth=(i%6?1:2)*d;x.beginPath();x.moveTo(0,-c*.9);x.lineTo(0,-c*(.9-L));x.stroke();x.rotate(TAU/72)}
+ if(has){x.fillStyle='#e8fdff';x.font=`700 ${c*.07}px Oxanium,sans-serif`;x.textAlign='center';x.textBaseline='middle';['N','E','S','W'].forEach((n,i)=>{x.save();x.rotate(i*TAU/4);x.translate(0,-c*.805);x.fillStyle=i?'#e8fdff':'#ff8b3d';x.fillText(n,0,0);x.restore()})}
+ x.restore();
+ // sound: low notes at the bottom, high notes at the top, same on both sides
+ const f=on&&an?freq:null,N=60;
+ for(let i=0;i<N;i++){let p=0;if(f){const m=f.length*.6/4,a=4*Math.pow(m,i/N),b=4*Math.pow(m,(i+1)/N);for(let j=Math.floor(a);j<=b;j++)p=Math.max(p,f[j]||0)}
+  smooth[i]+=(p/255-smooth[i])*.4;const L=smooth[i],r1=c*.6,r2=r1+c*(.012+.15*L);
+  for(const s of[-1,1]){const a=Math.PI/2+s*(i+.5)/N*Math.PI,C=Math.cos(a),S=Math.sin(a);
+   if(L>.05){x.strokeStyle=L>.8?hot(.25):ice(.2);x.lineWidth=c*.034;x.beginPath();x.moveTo(c+C*r1,c+S*r1);x.lineTo(c+C*r2,c+S*r2);x.stroke()}
+   x.strokeStyle=L>.8?'#ff8b3d':L>.05?ice(.55+.45*L):ice(.3);x.lineWidth=c*.014;x.beginPath();x.moveTo(c+C*r1,c+S*r1);x.lineTo(c+C*r2,c+S*r2);x.stroke()}}
+ // three gauges: light, movement, tilt
+ [['light',100],['move',10],['tilt',90]].forEach(([k,m],i)=>{const a=up+i*TAU/3-.95,g=on&&v[k]!=null?Math.min(1,v[k]/m):0;arc(.565,a,a+1.9,ice(.16),c*.022);if(g>0){arc(.565,a,a+1.9*g,ice(.25),c*.05);arc(.565,a,a+1.9*g,'#e8fdff',c*.018)}});
+ // middle
+ const R=c*.53; x.save();x.beginPath();x.arc(c,c,R,0,TAU);x.fillStyle='#02141c';x.fill();x.clip();
+ if(on&&cam&&video.videoWidth){const s=Math.max(2*R/video.videoWidth,2*R/video.videoHeight),a=video.videoWidth*s,b=video.videoHeight*s;x.drawImage(video,c-a/2,c-b/2,a,b);
+  if(holo){x.globalCompositeOperation='saturation';x.fillStyle='#777';x.fillRect(c-R,c-R,2*R,2*R);x.globalCompositeOperation='multiply';x.fillStyle='#62e6ff';x.fillRect(c-R,c-R,2*R,2*R);x.globalCompositeOperation='source-over'}
+ }else{ // wire globe while there is no picture (decoration)
+  const G=R*.72,sp=t*.35;x.lineWidth=1.4*d;x.strokeStyle=ice(.5);
+  for(let i=0;i<8;i++){const q=Math.cos(sp%(Math.PI/8)+i*Math.PI/8);x.beginPath();x.ellipse(c,c,Math.abs(q)*G,G,0,0,TAU);x.stroke()}
+  for(let i=-3;i<=3;i++){const y=i/4*G,r=Math.sqrt(G*G-y*y);x.beginPath();x.ellipse(c,c+y,r,r*.14,0,0,TAU);x.stroke()}
+  x.lineWidth=2.5*d;x.strokeStyle=ice(.95);x.beginPath();x.arc(c,c,G,0,TAU);x.stroke()}
+ if(holo){x.fillStyle='rgba(0,16,24,.28)';for(let y=c-R;y<c+R;y+=4*d)x.fillRect(c-R,y,2*R,1.4*d);
+  const y=c-R+((t*.28)%1)*2*R,g=x.createLinearGradient(0,y-R*.35,0,y);g.addColorStop(0,ice(0));g.addColorStop(1,ice(.3));x.fillStyle=g;x.fillRect(c-R,y-R*.35,2*R,R*.35);x.fillStyle=ice(.9);x.fillRect(c-R,y,2*R,2*d)}
+ x.restore(); glow(.53,0,TAU,ice,1,2*d);
+ // target corners
+ const q=R*.46,e=R*.14;x.strokeStyle='#e8fdff';x.lineWidth=2.5*d;for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]]){x.beginPath();x.moveTo(c+a*q,c+b*(q-e));x.lineTo(c+a*q,c+b*q);x.lineTo(c+a*(q-e),c+b*q);x.stroke()}
+ // level marker: real tilt
+ if(on&&bub){const X=c+bub.x*R*.8,Y=c-bub.y*R*.8,ok=Math.hypot(bub.x,bub.y)<.05,k=R*.075,col=ok?'#66f0ff':'#ff8b3d';x.strokeStyle=col;x.lineWidth=1.5*d;x.beginPath();x.moveTo(c,c);x.lineTo(X,Y);x.stroke();x.fillStyle=col;x.beginPath();x.moveTo(X,Y-k);x.lineTo(X+k,Y);x.lineTo(X,Y+k);x.lineTo(X-k,Y);x.fill()}
+}
+function drawLine(){
+ const [x,w,h,d]=fit($('line')),max=T.find(t=>t[0]===pick)[3],t=Date.now(),H=hist[pick]; x.clearRect(0,0,w,h);
+ x.strokeStyle='rgba(102,240,255,.16)';x.lineWidth=d;for(let i=1;i<12;i++){x.beginPath();x.moveTo(w*i/12,0);x.lineTo(w*i/12,h);x.stroke()}for(const y of[.25,.5,.75]){x.beginPath();x.moveTo(0,h*y);x.lineTo(w,h*y);x.stroke()}
+ const top=Math.max(max,...H.map(p=>p[1]||0)),runs=[];let r=null;
+ for(const[a,b]of H){if(b==null){r=null;continue}if(!r)runs.push(r=[]);r.push([w-(t-a)/60000*w,h-3*d-b/top*(h-10*d)])}
+ const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(102,240,255,.5)');g.addColorStop(1,'rgba(102,240,255,0)');x.lineJoin='round';
+ for(const p of runs){const go=()=>{x.beginPath();p.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q))};go();x.lineTo(p[p.length-1][0],h);x.lineTo(p[0][0],h);x.fillStyle=g;x.fill();go();x.strokeStyle='rgba(102,240,255,.25)';x.lineWidth=8*d;x.stroke();go();x.strokeStyle='#66f0ff';x.lineWidth=2.5*d;x.stroke()}
+ x.fillStyle='#9fcbd6';x.font=`${14*d}px Oxanium,sans-serif`;x.fillText(Math.round(top),8*d,19*d);
+}
+function add(text,hot){log.unshift({t:Date.now(),text,hot:!!hot});log=log.slice(0,200);store.set('scanner-log',log);rows()}
+const when=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+function rows(){const u=$('rows');u.textContent='';$('copy').disabled=$('clear').disabled=!log.length;
+ if(!log.length){const l=document.createElement('li');l.style.display='block';l.textContent='Nothing yet. Press Save reading, or turn Watch on.';u.append(l);return}
+ for(const r of log){const l=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=when(r.t);b.textContent=r.text;if(r.hot)b.className='hot';l.append(a,b);u.append(l)}}
+function setWatch(x){watching=x;$('watch').setAttribute('aria-pressed',x);$('watch').textContent='Watch: '+(x?'on':'off');if(x){quietUntil=Date.now()+3000;say('Watch is on. Put the device down and keep still. The screen must stay on.')}}
+$('go').onclick=()=>on?stop():start();
+$('watch').onclick=()=>{setWatch(!watching);if(!watching)say('Watch is off.')};
+$('holo').onclick=()=>{holo=!holo;$('holo').setAttribute('aria-pressed',holo);$('holo').textContent='Hologram view: '+(holo?'on':'off')};
+$('mark').onclick=()=>add(T.filter(t=>t[3]&&v[t[0]]!=null).map(t=>`${t[1]} ${fmt(t[0])}${t[2]==='°'||t[2]==='%'?t[2]:' '+t[2]}`.trim()).concat(rgb?['Colour '+colourName(rgb)]:[]).join(', '));
+$('flip').onclick=async()=>{const old=facing;facing=facing==='user'?'environment':'user';$('flip').disabled=true;try{await startCam()}catch(e){facing=old;try{await startCam()}catch(_){cam=null}say('This device has no other camera.')}quietUntil=Date.now()+4000;$('flip').disabled=!cam};
+$('copy').onclick=async()=>{const s=log.map(r=>new Date(r.t).toLocaleString()+'  '+r.text).join('\n');try{await navigator.clipboard.writeText(s);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Copy failed'}setTimeout(()=>$('copy').textContent='Copy log',1500)};
+let sure=0;$('clear').onclick=()=>{if(Date.now()-sure>3000){sure=Date.now();$('clear').textContent='Tap again to clear';setTimeout(()=>$('clear').textContent='Clear log',3000);return}sure=0;log=[];store.set('scanner-log',log);rows();$('clear').textContent='Clear log'};
+let last=0;const loop=t=>{if(t-last>33){last=t;drawScope(t)}requestAnimationFrame(loop)};
+addEventListener('resize',()=>{drawScope();drawLine()});
+document.addEventListener('visibilitychange',async()=>{if(on&&!document.hidden){quietUntil=Date.now()+4000;try{ac.resume();wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}});
+rows();tiles();drawScope();drawLine();setInterval(sample,200);requestAnimationFrame(loop);
+}
+</script>
+<script>
+// Guard: the workout app next door keeps an offline copy of the last page opened on this site.
+// Asking for its own page again makes sure that copy stays the workout app, never Orbis.
+if (navigator.serviceWorker && navigator.serviceWorker.controller) fetch('../index.html').catch(function () {});
+</script>
+</body>
+</html>
