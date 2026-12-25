@@ -201,7 +201,7 @@ function tiles(){
 }
 function fit(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}return[c.getContext('2d'),w,h,d]}
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches; let holo=true, smooth=new Float32Array(60), turn=0;
-const grid=document.createElement('canvas');
+const hc=document.createElement('canvas');hc.width=hc.height=240;const hx=hc.getContext('2d',{willReadFrequently:true});
 function drawScope(ms=0){
  const [x,w,,d]=fit($('scope')),c=w/2,t=still?0:ms/1000,TAU=Math.PI*2,up=-Math.PI/2;
  const ice=a=>`rgba(102,240,255,${a})`, hot=a=>`rgba(255,139,61,${a})`;
@@ -228,8 +228,12 @@ function drawScope(ms=0){
  [['light',100],['move',10],['tilt',90]].forEach(([k,m],i)=>{const a=up+i*TAU/3-.95,g=on&&v[k]!=null?Math.min(1,v[k]/m):0;arc(.565,a,a+1.9,ice(.16),c*.022);if(g>0){arc(.565,a,a+1.9*g,ice(.25),c*.05);arc(.565,a,a+1.9*g,'#e8fdff',c*.018)}});
  // middle
  const R=c*.53; x.save();x.beginPath();x.arc(c,c,R,0,TAU);x.fillStyle='#02141c';x.fill();x.clip();
- if(on&&cam&&video.videoWidth){const s=Math.max(2*R/video.videoWidth,2*R/video.videoHeight),a=video.videoWidth*s,b=video.videoHeight*s;x.drawImage(video,c-a/2,c-b/2,a,b);
-  if(holo){x.globalCompositeOperation='saturation';x.fillStyle='#777';x.fillRect(c-R,c-R,2*R,2*R);x.globalCompositeOperation='multiply';x.fillStyle='#62e6ff';x.fillRect(c-R,c-R,2*R,2*R);x.globalCompositeOperation='source-over'}
+ if(on&&cam&&video.videoWidth){const k=holo?240:2*R,s=Math.max(k/video.videoWidth,k/video.videoHeight),a=video.videoWidth*s,b=video.videoHeight*s;
+  if(holo){ // colour the picture ice blue by hand on a small canvas: blend modes made static on some phones
+   hx.drawImage(video,120-a/2,120-b/2,a,b);const im=hx.getImageData(0,0,240,240),q=im.data;
+   for(let i=0;i<q.length;i+=4){const L=Math.min(255,(.3*q[i]+.59*q[i+1]+.11*q[i+2])*1.15);q[i]=L*.36;q[i+1]=L*.9;q[i+2]=L}
+   hx.putImageData(im,0,0);x.drawImage(hc,c-R,c-R,2*R,2*R)
+  }else x.drawImage(video,c-a/2,c-b/2,a,b)
  }else{ // wire globe while there is no picture (decoration)
   const G=R*.72,sp=t*.35;x.lineWidth=1.4*d;x.strokeStyle=ice(.5);
   for(let i=0;i<8;i++){const q=Math.cos(sp%(Math.PI/8)+i*Math.PI/8);x.beginPath();x.ellipse(c,c,Math.abs(q)*G,G,0,0,TAU);x.stroke()}
