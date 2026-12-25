@@ -92,7 +92,7 @@ h1{font-size:32px;font-weight:700;line-height:1.05;text-shadow:0 0 18px rgba(102
   <div class="bar"><h2>Log</h2><div class="keys"><button id="copy">Copy log</button><button id="clear">Clear log</button></div></div>
   <ul id="rows"></ul>
   <p class="note">Watch writes a line when the sound, the picture or the device suddenly changes. It tells you that something changed, not what it was.</p>
-  <p class="note">Every number comes from this device. The turning rings and the globe are only decoration. Sound is a level from 0 to 100, not true decibels. Light is a guess, because the camera adjusts itself. This is not a medical tool.</p>
+  <p class="note">Every number comes from this device. The turning rings and the globe are only decoration. Sound is a level from 0 to 100, not true decibels. Light is a guess, because the camera adjusts itself. This is not a medical tool. Orbis version 4.</p>
 </div></section>
 </main>
 
@@ -199,8 +199,10 @@ function tiles(){
   else{o.textContent=fmt(k);const m=T.find(t=>t[0]===k);if(m[2]){const u=document.createElement('small');u.textContent=m[2];o.append(u)}}
   const g=b.querySelector('em');if(g)g.style.setProperty('--p',(has?Math.min(100,v[k]/T.find(t=>t[0]===k)[3]*100):0)+'%')}
 }
-function fit(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}return[c.getContext('2d'),w,h,d]}
+function fit(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}return[c.getContext('2d',{willReadFrequently:true}),w,h,d]}
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches; let holo=true, smooth=new Float32Array(60), turn=0;
+// All drawing is done without the graphics chip: on some phones it filled the scope with static
+const mc=document.createElement('canvas'),mx=mc.getContext('2d',{willReadFrequently:true});
 const hc=document.createElement('canvas');hc.width=hc.height=240;const hx=hc.getContext('2d',{willReadFrequently:true});
 function drawScope(ms=0){
  const [x,w,,d]=fit($('scope')),c=w/2,t=still?0:ms/1000,TAU=Math.PI*2,up=-Math.PI/2;
@@ -227,7 +229,8 @@ function drawScope(ms=0){
  // three gauges: light, movement, tilt
  [['light',100],['move',10],['tilt',90]].forEach(([k,m],i)=>{const a=up+i*TAU/3-.95,g=on&&v[k]!=null?Math.min(1,v[k]/m):0;arc(.565,a,a+1.9,ice(.16),c*.022);if(g>0){arc(.565,a,a+1.9*g,ice(.25),c*.05);arc(.565,a,a+1.9*g,'#e8fdff',c*.018)}});
  // middle
- const R=c*.53; x.save();x.beginPath();x.arc(c,c,R,0,TAU);x.fillStyle='#02141c';x.fill();x.clip();
+ const R=c*.53; if(mc.width!==w)mc.width=mc.height=w; mx.clearRect(0,0,w,w);
+ (x=>{ x.save();x.beginPath();x.arc(c,c,R,0,TAU);x.fillStyle='#02141c';x.fill();x.clip();
  if(on&&cam&&video.videoWidth){const k=holo?240:2*R,s=Math.max(k/video.videoWidth,k/video.videoHeight),a=video.videoWidth*s,b=video.videoHeight*s;
   if(holo){ // colour the picture ice blue by hand on a small canvas: blend modes made static on some phones
    hx.drawImage(video,120-a/2,120-b/2,a,b);const im=hx.getImageData(0,0,240,240),q=im.data;
@@ -241,7 +244,8 @@ function drawScope(ms=0){
   x.lineWidth=2.5*d;x.strokeStyle=ice(.95);x.beginPath();x.arc(c,c,G,0,TAU);x.stroke()}
  if(holo){x.fillStyle='rgba(0,16,24,.28)';for(let y=c-R;y<c+R;y+=4*d)x.fillRect(c-R,y,2*R,1.4*d);
   const y=c-R+((t*.28)%1)*2*R,g=x.createLinearGradient(0,y-R*.35,0,y);g.addColorStop(0,ice(0));g.addColorStop(1,ice(.3));x.fillStyle=g;x.fillRect(c-R,y-R*.35,2*R,R*.35);x.fillStyle=ice(.9);x.fillRect(c-R,y,2*R,2*d)}
- x.restore(); glow(.53,0,TAU,ice,1,2*d);
+ x.restore(); })(mx);
+ x.drawImage(mc,0,0); glow(.53,0,TAU,ice,1,2*d);
  // target corners
  const q=R*.46,e=R*.14;x.strokeStyle='#e8fdff';x.lineWidth=2.5*d;for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]]){x.beginPath();x.moveTo(c+a*q,c+b*(q-e));x.lineTo(c+a*q,c+b*q);x.lineTo(c+a*(q-e),c+b*q);x.stroke()}
  // level marker: real tilt
