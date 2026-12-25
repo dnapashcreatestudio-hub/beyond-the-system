@@ -92,7 +92,7 @@ h1{font-size:32px;font-weight:700;line-height:1.05;text-shadow:0 0 18px rgba(102
   <div class="bar"><h2>Log</h2><div class="keys"><button id="copy">Copy log</button><button id="clear">Clear log</button></div></div>
   <ul id="rows"></ul>
   <p class="note">Watch writes a line when the sound, the picture or the device suddenly changes. It tells you that something changed, not what it was.</p>
-  <p class="note">Every number comes from this device. The turning rings and the globe are only decoration. Sound is a level from 0 to 100, not true decibels. Light is a guess, because the camera adjusts itself. This is not a medical tool. Orbis version 4.</p>
+  <p class="note">Every number comes from this device. The turning rings and the globe are only decoration. Sound is a level from 0 to 100, not true decibels. Light is a guess, because the camera adjusts itself. This is not a medical tool. Orbis version 5.</p>
 </div></section>
 </main>
 
@@ -115,6 +115,11 @@ $('tiles').innerHTML=T.map(t=>`<button data-k="${t[0]}" aria-pressed="${t[0]===p
 $('tiles').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;pick=b.dataset.k;
  [...$('tiles').children].forEach(c=>c.setAttribute('aria-pressed',c===b));$('gname').textContent=T.find(t=>t[0]===pick)[1]+', last 60 seconds';drawLine()};
 
+// The miner's beep: two soft notes when the scan is ready. For the little machine who beeped when he fixed something.
+function beep(){try{const t=ac.currentTime+.03;[[880,0,.09],[1318.5,.11,.22]].forEach(([hz,at,len])=>{
+ const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=hz;
+ g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(.16,t+at+.012);g.gain.exponentialRampToValueAtTime(.0008,t+at+len);
+ o.connect(g);g.connect(ac.destination);o.start(t+at);o.stop(t+at+len+.03)})}catch(e){}}
 const say=s=>$('msg').textContent=s;
 async function startCam(){
  if(cam)cam.getTracks().forEach(t=>t.stop()); cam=null; prev=null;
@@ -139,7 +144,7 @@ async function start(){
  starting=false; $('go').disabled=false;
  const got=[mic&&'sound',cam&&'camera',moveAt&&'movement'].filter(Boolean);
  if(!got.length){stop();say('No sensor answered. Tap the icon beside the web address, allow the microphone, camera and motion, then press Start scan again.');return}
- on=true; base={}; quietUntil=Date.now()+4000;
+ beep(); on=true; base={}; quietUntil=Date.now()+4000;
  const miss=[!mic&&'sound',!cam&&'camera',!moveAt&&'movement'].filter(Boolean);
  say('Reading: '+got.join(', ')+'.'+(miss.length?' Not available here: '+miss.join(', ')+'.':''));
  $('go').textContent='Stop scan'; $('state').textContent='Scanning'; $('state').className='on';
