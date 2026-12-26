@@ -2,7 +2,7 @@
    - The app page: tries the internet first (so updates arrive), uses the saved copy when offline.
    - Pictures + icons: saved the first time they load, then used from the phone.
    Change VERSION when this file changes. */
-const VERSION = 'bts-60';
+const VERSION = 'bts-61';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
