@@ -1,7 +1,7 @@
 {
   "name": "Beyond the System",
   "short_name": "Beyond",
-  "description": "Free workout app with a game twist. Level up, earn ranks and train like a Hunter.",
+  "description": "Free workout app. Pick a workout, copy the moving pictures, the timer does the rest.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
