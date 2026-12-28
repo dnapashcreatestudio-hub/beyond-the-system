@@ -2,7 +2,7 @@
    - The app page: tries the internet first (so updates arrive), uses the saved copy when offline.
    - Pictures + icons: saved the first time they load, then used from the phone.
    Change VERSION when this file changes. */
-const VERSION = 'bts-72';
+const VERSION = 'bts-73';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -26,6 +26,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;              // outside files: let the browser handle them
+  if (/\/(holo|orbis)\//.test(url.pathname)) return;      // the test pages are not the app: never save them as the app page
 
   // The app page itself: internet first, saved copy when offline
   if (req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/')) {
