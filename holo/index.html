@@ -18,7 +18,7 @@ const $=(i)=>document.getElementById(i),c=$('c'),x=c.getContext('2d'),v=document
 const MV=[['squat','SQUAT'],['pushup','PUSH-UP'],['lunge','LUNGE'],['jacks','JACKS'],['plank','PLANK'],['curl','CURL'],['press','PRESS'],['deadlift','DEADLIFT'],['row','ROW'],['burpee','BURPEE']];
 const N={"squat-he": 9, "pushup-he": 9, "lunge-he": 9, "jacks-he": 9, "plank-he": 9, "curl-he": 9, "press-he": 9, "deadlift-he": 9, "row-he": 9, "burpee-he": 9, "squat-she": 9, "pushup-she": 9, "lunge-she": 9, "jacks-she": 9, "plank-she": 9, "curl-she": 9, "press-she": 9, "deadlift-she": 9, "row-she": 9, "burpee-she": 9};
 let m='squat',g='he',face='environment',px=.72,py=.72,sz=.62,slow=false,im={},st=null,on=false,rec=null,t0=performance.now();
-function img(){const k=m+'-'+g;if(!im[k]){im[k]=new Image();im[k].src='s/'+k+'.webp'}return im[k]}
+function img(){const k=m+'-'+g;if(!im[k]){im[k]=new Image();im[k].src='s/'+k+'.webp?v=2'}return im[k]}
 const tip=(t)=>{$('tip').textContent=t;clearTimeout(tip.t);tip.t=setTimeout(()=>$('tip').textContent='',5000)};
 $('mv').innerHTML=MV.map((a)=>'<button data-m="'+a[0]+'" aria-pressed="'+(a[0]===m)+'">'+a[1]+'</button>').join('');
 $('mv').onclick=(e)=>{const b=e.target.closest('button');if(!b)return;m=b.dataset.m;if(cn)stopCount();t0=performance.now();setTimeout(resetBody);[...$('mv').children].forEach((k)=>k.setAttribute('aria-pressed',k===b));$('reps').textContent=goal+(m==='plank'?' SEC':' REPS')};
