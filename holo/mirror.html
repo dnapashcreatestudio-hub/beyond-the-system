@@ -10,28 +10,28 @@ button{font:600 14px system-ui;color:#fff6e6;background:#17112bd9;border:1px sol
 #rt{text-align:right}#pw{font:700 clamp(17px,2.4vw,28px)/1.25 system-ui;color:#d3b8ff;text-shadow:0 2px 8px #000;font-variant-numeric:tabular-nums}#pw b{font-size:1.5em;color:#fff}#pw i{display:block;font-style:normal;font-size:.72em;color:#8dffbb}#say{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(146px + env(safe-area-inset-bottom));max-width:92vw;text-align:center;font:800 clamp(19px,2.4vw,30px)/1.2 system-ui;padding:9px 18px;border-radius:14px;pointer-events:none;background:#07050de0}#say:empty{display:none}#say.g{background:#0c8a43}#say.b{background:#c81e34}
 @media(min-width:900px){#ui{align-items:center}#say{bottom:auto;top:96px;left:14px;transform:none}}
 </style></head><body><canvas id="c"></canvas><div id="top"><div id="wk"></div><div id="rt"><div id="num" role="status"></div><div id="pw"></div></div></div><div id="say" role="status"></div>
-<div id="ui" hidden><div class="r" id="mv"></div><div class="r"><button id="mus" aria-pressed="true"></button><button id="aur" aria-pressed="true"></button><button id="scan"></button><button id="tch" aria-pressed="false"></button><button id="flip" aria-label="Flip the camera">🔄</button><button id="full">⛶</button></div></div>
+<div id="ui" hidden><div class="r" id="mv"></div><div class="r"><button id="mus" aria-pressed="true"></button><button id="aur" aria-pressed="true"></button><button id="skb" aria-pressed="false"></button><button id="scan"></button><button id="tch" aria-pressed="false"></button><button id="flip" aria-label="Flip the camera">🔄</button><button id="full">⛶</button></div></div>
 <div id="start"><h1>MUSCLE MIRROR</h1><p id="p1"></p><p id="p2"></p><button id="go"></button><p id="err" role="alert"></p></div>
 <script>
 /* MUSCLE MIRROR, test page. Finds the body points ON THIS DEVICE (MediaPipe Pose, Apache 2.0, files in pose/) and draws where muscles and bones usually are. Not a scan. */
 const $=(i)=>document.getElementById(i),c=$('c'),x=c.getContext('2d'),v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');
 let fr=false;try{const l=(JSON.parse(localStorage.getItem('sl-gym-v1')||'{}')||{}).lang;fr=l?l==='fr':/^fr/i.test(navigator.language)}catch(e){}
 document.documentElement.lang=fr?'fr':'en';
-const T=fr?{d:'Bravo!',p1:'Place-toi devant la caméra, tout ton corps dans l’image. Tes muscles s’allument sur toi.',p2:'Le dessin montre où les muscles sont d’habitude. Ce n’est pas un scan ni un outil médical. La vidéo reste sur cet appareil.',go:'OUVRIR LA CAMÉRA',mus:'MUSCLES',aur:'AURA',scan:'👁️ SCAN',pw:'PUISSANCE',rec:'Nouveau record',st:'Reste debout, droit',lev:'Épaules au même niveau',ok:'Bonne posture',more:'depuis la dernière fois',tch:'👆 TOUCHE UN MUSCLE',help:'Aide : ',beh:' (derrière)',load:'Chargement… (12 Mo la première fois)',no:'La caméra est bloquée. Permets la caméra pour cette page, puis réessaie.',no2:'La caméra ne s’ouvre pas. Ferme les autres applis de caméra, puis réessaie.',tt:'Mets ta main sur un muscle',see:'Recule. Montre tout ton corps.'}
-:{d:'Great work!',p1:'Stand in front of the camera with your whole body in the picture. Your muscles light up on you.',p2:'The drawing shows where muscles usually are. It is not a scan and not a medical tool. The video stays on this device.',go:'OPEN CAMERA',mus:'MUSCLES',aur:'AURA',scan:'👁️ SCAN',pw:'POWER',rec:'New record',st:'Stand tall',lev:'Level your shoulders',ok:'Good posture',more:'since last time',tch:'👆 TOUCH A MUSCLE',help:'Helps: ',beh:' (behind)',load:'Loading… (12 MB the first time)',no:'The camera is blocked. Allow the camera for this page, then tap again.',no2:'The camera did not open. Close other camera apps, then tap again.',tt:'Put your hand on a muscle',see:'Step back. Show your whole body.'};
+const T=fr?{d:'Bravo!',p1:'Place-toi devant la caméra, tout ton corps dans l’image. Tes muscles s’allument sur toi.',p2:'Le dessin montre où les muscles sont d’habitude. Ce n’est pas un scan ni un outil médical. La vidéo reste sur cet appareil.',go:'OUVRIR LA CAMÉRA',mus:'MUSCLES',aur:'AURA',skb:'SQUELETTE',scan:'👁️ SCAN',pw:'PUISSANCE',rec:'Nouveau record',st:'Reste debout, droit',lev:'Épaules au même niveau',ok:'Bonne posture',more:'depuis la dernière fois',tch:'👆 TOUCHE UN MUSCLE',help:'Aide : ',beh:' (derrière)',load:'Chargement… (12 Mo la première fois)',no:'La caméra est bloquée. Permets la caméra pour cette page, puis réessaie.',no2:'La caméra ne s’ouvre pas. Ferme les autres applis de caméra, puis réessaie.',tt:'Mets ta main sur un muscle',see:'Recule. Montre tout ton corps.'}
+:{d:'Great work!',p1:'Stand in front of the camera with your whole body in the picture. Your muscles light up on you.',p2:'The drawing shows where muscles usually are. It is not a scan and not a medical tool. The video stays on this device.',go:'OPEN CAMERA',mus:'MUSCLES',aur:'AURA',skb:'SKELETON',scan:'👁️ SCAN',pw:'POWER',rec:'New record',st:'Stand tall',lev:'Level your shoulders',ok:'Good posture',more:'since last time',tch:'👆 TOUCH A MUSCLE',help:'Helps: ',beh:' (behind)',load:'Loading… (12 MB the first time)',no:'The camera is blocked. Allow the camera for this page, then tap again.',no2:'The camera did not open. Close other camera apps, then tap again.',tt:'Put your hand on a muscle',see:'Step back. Show your whole body.'};
 const TX=fr?{see:'Recule. Montre tout ton corps, de côté.',good:'Bon',chest:'Poitrine haute',low:'Descends plus bas',hup:'Monte les hanches',hdn:'Baisse les hanches',elb:'Garde le coude immobile',sw:'Ne balance pas',lean:'Ne te penche pas en arrière',top:'Tends les bras en haut',no:'Pas encore pour ce mouvement. Essaie SQUAT, PUSH-UP, LUNGE, PLANK, CURL ou PRESS.',load:'Chargement… (12 Mo la première fois)',err:'Le BODY CHECK ne marche pas sur ce téléphone.',hint:'Filme la personne de côté. C’est une aide, pas un médecin. Arrête si ça fait mal.'}
 :{see:'Step back. Show the whole body, from the side.',good:'Good',chest:'Chest up',low:'Go a bit lower',hup:'Hips up',hdn:'Hips down',elb:'Keep your elbow still',sw:'Don’t swing',lean:'Don’t lean back',top:'Arms straight at the top',no:'Not ready for this move. Try SQUAT, PUSH-UP, LUNGE, PLANK, CURL or PRESS.',load:'Loading… (12 MB the first time)',err:'BODY CHECK does not work on this phone.',hint:'Film the person from the side. It is a helper, not a doctor. Stop if it hurts.'};
 
-for(const k of['p1','p2','go','mus','aur','scan','tch'])$(k).textContent=T[k];
+for(const k of['p1','p2','go','mus','aur','skb','scan','tch'])$(k).textContent=T[k];
 const NM=fr?{quads:'QUADRICEPS',hams:'ISCHIO-JAMBIERS',glutes:'FESSIERS',calves:'MOLLETS',chest:'PECTORAUX',abs:'ABDOS',obl:'OBLIQUES',delts:'ÉPAULES',biceps:'BICEPS',triceps:'TRICEPS',fore:'AVANT-BRAS',lats:'DORSAUX',traps:'TRAPÈZES'}:{quads:'THIGHS (quads)',hams:'HAMSTRINGS',glutes:'GLUTES',calves:'CALVES',chest:'CHEST',abs:'ABS',obl:'SIDE ABS',delts:'SHOULDERS',biceps:'BICEPS',triceps:'TRICEPS',fore:'FOREARMS',lats:'BACK (lats)',traps:'TRAPS'};
 /* move: [name EN, name FR, main muscles, helping muscles] */
 const MV={squat:['SQUAT','SQUAT',['quads','glutes'],['hams','abs']],lunge:['LUNGE','FENTE',['quads','glutes'],['hams','calves']],pushup:['PUSH-UP','POMPE',['chest','triceps'],['delts','abs']],plank:['PLANK','PLANCHE',['abs'],['obl','delts','glutes']],curl:['CURL','CURL',['biceps'],['fore']],press:['PRESS','DÉVELOPPÉ',['delts','triceps'],['traps','abs']]};
-let m='squat',face='user',st=null,on=false,mus=true,aura=true,tch=false,ac=null,dest=null,Q=null,G=null,seen=false,red=null,act=0,bc={},hot='',hotAt=0,pose=null,busy=false;const goal=10;
+let m='squat',face='user',st=null,on=false,mus=true,aura=true,skel=false,WL=null,tch=false,ac=null,dest=null,Q=null,G=null,seen=false,red=null,act=0,bc={},hot='',hotAt=0,pose=null,busy=false;const goal=10;
 $('mv').innerHTML=Object.keys(MV).map((k)=>'<button data-m="'+k+'">'+MV[k][fr?1:0]+'</button>').join('');
 function reset(){bc={st:{},n:0,hold:0,badAt:0,bad:false,sp:0};red=null;[...$('mv').children].forEach((b)=>b.setAttribute('aria-pressed',!tch&&b.dataset.m===m));$('num').textContent=tch||!on?'':'0 / '+goal;
  $('wk').innerHTML=tch?T.tt:'';if(!tch){$('wk').append(MV[m][2].map((k)=>NM[k]).join(' + '));const s=document.createElement('small');s.textContent=T.help+MV[m][3].map((k)=>NM[k].toLowerCase()).join(', ');$('wk').append(s)}}
 $('mv').onclick=(e)=>{const b=e.target.closest('button');if(!b)return;m=b.dataset.m;tch=false;$('tch').setAttribute('aria-pressed',false);reset()};
-$('mus').onclick=()=>{mus=!mus;sync()};$('aur').onclick=()=>{aura=!aura;sync()};$('scan').onclick=()=>scan(true);const sync=()=>{$('mus').setAttribute('aria-pressed',mus);$('aur').setAttribute('aria-pressed',aura)};
+$('mus').onclick=()=>{mus=!mus;sync()};$('aur').onclick=()=>{aura=!aura;sync()};$('skb').onclick=()=>{skel=!skel;sync()};$('scan').onclick=()=>scan(true);const sync=()=>{$('mus').setAttribute('aria-pressed',mus);$('aur').setAttribute('aria-pressed',aura);$('skb').setAttribute('aria-pressed',skel)};
 $('tch').onclick=()=>{tch=!tch;$('tch').setAttribute('aria-pressed',tch);if(tch){mus=true;sync()}reset()};
 $('full').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})};
 function speak(t){try{const S=window.speechSynthesis;if(!S)return;S.cancel();const u=new SpeechSynthesisUtterance(String(t));u.lang=fr?'fr-CA':'en-GB';u.rate=1.1;S.speak(u)}catch(e){}}
@@ -64,7 +64,7 @@ $('go').onclick=async()=>{if(busy)return;busy=true;$('err').textContent='';try{a
   for(;;){const t=performance.now();if(v.readyState>=2&&!document.hidden)await pose.send({image:v});await new Promise((q)=>setTimeout(q,Math.max(10,40-(performance.now()-t))))}}catch(e){say(TX.err)}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on)v.play().catch(()=>{})});
 function onPose(r){const now=performance.now(),W=v.videoWidth,H=v.videoHeight;if(!r.poseLandmarks){Q=null;seen=false;say(T.see);return}
- const L=r.poseLandmarks.map((q)=>({x:q.x*W,y:q.y*H,visibility:q.visibility}));L.w=W*1.03;L.h=H*1.03;Q=L;seen=true;if(r.segmentationMask){if(fc.width!==W||fc.height!==H){fc.width=W;fc.height=H}fc.getContext('2d').drawImage(r.image,0,0,W,H);mk.width=W>>1;mk.height=H>>1;mk.getContext('2d').drawImage(r.segmentationMask,0,0,mk.width,mk.height);hasM=true}if(sc){posture(L);return}if(!pw&&on&&[[11,23,25,27],[12,24,26,28]].some((q)=>q.every((i)=>L[i].visibility>.6))){if(!bc.w)bc.w=now;if(now-bc.w>1200){scan();return}}if(now<tilt)return;if(tch){red=null;say('');return}
+ const L=r.poseLandmarks.map((q)=>({x:q.x*W,y:q.y*H,visibility:q.visibility}));L.w=W*1.03;L.h=H*1.03;Q=L;WL=r.poseWorldLandmarks||null;seen=true;if(r.segmentationMask){if(fc.width!==W||fc.height!==H){fc.width=W;fc.height=H}fc.getContext('2d').drawImage(r.image,0,0,W,H);mk.width=W>>1;mk.height=H>>1;mk.getContext('2d').drawImage(r.segmentationMask,0,0,mk.width,mk.height);hasM=true}if(sc){posture(L);return}if(!pw&&on&&[[11,23,25,27],[12,24,26,28]].some((q)=>q.every((i)=>L[i].visibility>.6))){if(!bc.w)bc.w=now;if(now-bc.w>1200){scan();return}}if(now<tilt)return;if(tch){red=null;say('');return}
  const o=judge(L,m,bc.st,now);const l=[11,13,15,23,25,27],R=[12,14,16,24,26,28],vis=(q)=>q.reduce((t,i)=>t+L[i].visibility,0),J=vis(l)>=vis(R)?l:R,e=ang(L[J[0]],L[J[1]],L[J[2]]),k=ang(L[J[3]],L[J[4]],L[J[5]]);
  act=Math.max(0,Math.min(1,m==='squat'||m==='lunge'?(168-k)/75:m==='pushup'?(165-e)/80:m==='curl'?(150-e)/95:m==='press'?(e-60)/95:.8+.2*Math.sin(now/300)));
  if(!o.seen){red=null;bc.badAt=0;say(TX.see);return}
@@ -130,6 +130,46 @@ function light(ox,oy,W2,H2,w,h,mir,U){if(!aura||!hasM)return;const col=red||perf
  const br=1+.12*Math.sin(performance.now()/650);x.save();x.shadowColor=col;x.shadowOffsetX=w*2;for(const[b,a]of[[U*.34*br,.9],[U*.14,1],[U*.045,1]]){x.shadowBlur=b;x.globalAlpha=a;x.drawImage(tm,-w*2,0,w,h)}x.restore();
  /* the body itself, X-ray blue */
  t.globalCompositeOperation='source-over';t.clearRect(0,0,tw,th);put(fc);t.globalCompositeOperation='saturation';t.fillStyle='#808080';t.fillRect(0,0,tw,th);t.globalCompositeOperation='multiply';t.fillStyle='#4f86d8';t.fillRect(0,0,tw,th);t.globalCompositeOperation='lighter';t.fillStyle='rgba(20,48,104,.55)';t.fillRect(0,0,tw,th);t.globalCompositeOperation='destination-in';put(mk);x.globalAlpha=.86;x.drawImage(tm,0,0,w,h);x.globalAlpha=1}
+/* SKELETON SCAN by Echo (ChatGPT), 28 Dec 2026. World points give the depth, screen points give the place. */
+function drawSkeleton(ctx, world, image, map, color = "#55eaff") {
+  if (!world?.length || !image?.length) return;
+  const point = i => {
+    const w = world[i], p = image[i];
+    if (!w || !p || (p.visibility ?? w.visibility ?? 0) < 0.5) return null;
+    const q = map(p);
+    if (![q.x, q.y, w.z].every(Number.isFinite)) return null;
+    return { x: q.x, y: q.y, z: w.z };
+  };
+  const mix = (a, b, t) => a && b ? { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t } : null;
+  const p = Array.from({ length: 33 }, (_, i) => point(i));
+  const neck = mix(p[11], p[12], 0.5), hips = mix(p[23], p[24], 0.5), head = mix(p[7], p[8], 0.5) || p[0];
+  const bones = [[11, 13], [13, 15], [12, 14], [14, 16], [15, 19], [16, 20], [23, 25], [25, 27], [24, 26], [26, 28], [27, 31], [28, 32], [11, 12], [23, 24], [11, 23], [12, 24]].map(([a, b]) => [p[a], p[b]]);
+  bones.push([neck, hips], [head, neck]);
+  const segments = bones.filter(([a, b]) => a && b);
+  segments.sort((a, b) => (b[0].z + b[1].z) - (a[0].z + a[1].z));   // paint distant bones first
+  const torso = neck && hips ? Math.hypot(neck.x - hips.x, neck.y - hips.y) : ctx.canvas.height * 0.2;
+  const width = Math.max(3, Math.min(12, torso * 0.045));
+  ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.shadowColor = color; ctx.shadowBlur = width * 1.8;
+  for (const [a, b] of segments) {
+    ctx.globalAlpha = 0.8; ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.globalAlpha = 0.95; ctx.strokeStyle = "#ddfbff"; ctx.lineWidth = width * 0.32; ctx.stroke();
+  }
+  if (neck && hips) for (let i = 1; i <= 5; i++) {   // stylized torso guides, not measured internal bones
+    const s = mix(neck, hips, i / 6); ctx.beginPath(); ctx.fillStyle = "#bffaff"; ctx.arc(s.x, s.y, width * 0.48, 0, Math.PI * 2); ctx.fill();
+  }
+  for (const j of [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) {   // glowing joint rings
+    if (!p[j]) continue;
+    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.fillStyle = "#0b1930"; ctx.arc(p[j].x, p[j].y, width * 0.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+  if (head && neck) { ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.ellipse(head.x, head.y, torso * 0.15, torso * 0.21, 0, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.restore();
+}
+/* joint angles (3D, about) + guide lines, on the side we see best */
+function guides(U,r){if(!skel||!WL||tch||sc)return;const V=(q)=>q.reduce((t,i)=>t+Q[i].visibility,0),J=V([11,13,15,23,25,27])>=V([12,14,16,24,26,28])?[11,13,15,23,25,27]:[12,14,16,24,26,28],a3=(a,b,c)=>{const A=WL[a],B=WL[b],C=WL[c],u=[A.x-B.x,A.y-B.y,A.z-B.z],q=[C.x-B.x,C.y-B.y,C.z-B.z],d=u[0]*q[0]+u[1]*q[1]+u[2]*q[2];return Math.round(Math.acos(Math.max(-1,Math.min(1,d/((Math.hypot(...u)*Math.hypot(...q))||1))))*180/Math.PI)};
+ const sd=dst(G[11],G[12])<dst(mix(G[11],G[12],.5),mix(G[23],G[24],.5))*.42,legs=m==='squat'||m==='lunge',flat=m==='pushup'||m==='plank',ls=legs?[[J[3],J[4],J[5]],[J[0],J[3],J[4]]]:flat?[[J[0],J[3],J[5]],...(m==='pushup'?[[J[0],J[1],J[2]]]:[])]:[[J[0],J[1],J[2]]];
+ x.save();x.setLineDash([U*.05,U*.04]);x.lineWidth=Math.max(2,U*.011);x.strokeStyle='rgba(255,255,255,.75)';x.beginPath();if(flat){x.moveTo(G[J[0]].x,G[J[0]].y);x.lineTo(G[J[5]].x,G[J[5]].y)}else{const h=mix(G[23],G[24],.5);x.moveTo(h.x,h.y+U*.1);x.lineTo(h.x,h.y-U*1.25)}x.stroke();x.setLineDash([]);
+ x.font='800 '+Math.round(Math.max(13*r,U*.1))+'px system-ui';x.textBaseline='middle';x.textAlign='left';for(const[a,b,c]of ls){if([a,b,c].some((i)=>Q[i].visibility<.5))continue;const B=G[b],s=Math.atan2(G[a].y-B.y,G[a].x-B.x),t=Math.atan2(G[c].y-B.y,G[c].x-B.x);let d=t-s;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;x.strokeStyle='#fff';x.lineWidth=Math.max(2,U*.014);x.beginPath();x.arc(B.x,B.y,U*.12,s,s+d,d<0);x.stroke();
+  const o=s+d/2,tx=sd?Math.round(ang(G[a],G[b],G[c]))+'°':'≈'+a3(a,b,c)+'°',tw=x.measureText(tx).width,X=B.x+Math.cos(o)*U*.25-tw/2,Y=B.y+Math.sin(o)*U*.23;x.fillStyle='rgba(7,5,13,.82)';x.fillRect(X-5*r,Y-U*.068,tw+10*r,U*.136);x.fillStyle='#fff';x.fillText(tx,X,Y)}x.restore()}
 function glass(w,h,U,mS){const now=performance.now();if(G&&Q&&Q[0].visibility>.5&&pw){/* the glass over one eye */const e=G[5],a=G[8],d=Math.max(dst(G[2],G[5])*.62,U*.05);x.save();x.translate(e.x,e.y);x.beginPath();x.moveTo(-d,-d*.62);x.lineTo(d*.9,-d*.8);x.lineTo(d*1.15,d*.5);x.lineTo(-d*.7,d*.72);x.closePath();x.fillStyle='rgba(176,92,255,.5)';x.fill();x.lineWidth=d*.12;x.strokeStyle='#e6ccff';x.stroke();x.restore();if(Q[8].visibility>.4){x.strokeStyle='#2a1a4a';x.lineWidth=d*.34;x.lineCap='round';x.beginPath();x.moveTo(e.x+Math.sign(a.x-e.x)*d,e.y);x.lineTo(a.x,a.y);x.stroke()}}
  if(sc){const k=(now-sc.t)/3200;if(k>=1){endScan();return}const xs=G.map((q)=>q.x),ys=G.map((q)=>q.y),x0=Math.max(8,Math.min(...xs)-U*.25),x1=Math.min(w-8,Math.max(...xs)+U*.25),y0=Math.max(8,Math.min(...ys)-U*.35),y1=Math.min(h-8,Math.max(...ys)+U*.12),c1=U*.16;x.strokeStyle='#d7b3ff';x.lineWidth=Math.max(2,U*.012);for(const[a,b,i,j]of[[x0,y0,1,1],[x1,y0,-1,1],[x0,y1,1,-1],[x1,y1,-1,-1]]){x.beginPath();x.moveTo(a+i*c1,b);x.lineTo(a,b);x.lineTo(a,b+j*c1);x.stroke()}
   const y=y0+(y1-y0)*(.5-.5*Math.cos(k*Math.PI*4)),g=x.createLinearGradient(0,y-U*.16,0,y+U*.02);g.addColorStop(0,'rgba(190,110,255,0)');g.addColorStop(1,'rgba(214,160,255,.75)');x.fillStyle=g;x.fillRect(x0,y-U*.16,x1-x0,U*.18);show=pw*Math.pow(k,1.6);power(0);if(Math.floor(k*14)>sc.c){sc.c=Math.floor(k*14);beep(420+sc.c*45,.06)}}
@@ -140,7 +180,7 @@ function draw(){requestAnimationFrame(draw);const r=Math.min(2,devicePixelRatio|
  if(!Q){G=null;hasM=false;return}
  const P=Q.map((q)=>({x:mir?w-(ox+q.x*k):ox+q.x*k,y:oy+q.y*k}));if(!G)G=P;else for(let i=0;i<P.length;i++){const far=aura&&hasM?1:dst(G[i],P[i])>h*.12?1:.42;G[i]={x:G[i].x+(P[i].x-G[i].x)*far,y:G[i].y+(P[i].y-G[i].y)*far}}
  x.fillStyle=aura&&hasM?'rgba(7,5,13,.62)':'rgba(7,5,13,.28)';x.fillRect(0,0,w,h);const U0=Math.max(dst(mix(G[11],G[12],.5),mix(G[23],G[24],.5)),dst(G[11],G[12])*1.1);light(ox,oy,vw*k,vh*k,w,h,mir,U0);
- const b=body();if(!b.out)return;glass(w,h,b.U,b.mS);
+ const b=body();if(!b.out)return;if(skel&&WL)drawSkeleton(x,WL,G.map((q,i)=>({x:q.x,y:q.y,visibility:Q[i].visibility})),(q)=>q,sc||$('say').className!=='g'&&!red?'#55eaff':red?'#ff6a80':'#5dffa0');guides(b.U,r);glass(w,h,b.U,b.mS);
  /* touch: the muscle nearest to one of the hands (not on the same arm) */
  if(tch){let best='',bd=b.U*.2;for(const i of[0,1]){if(Q[19+i].visibility<.4)continue;const hnd=mix(G[15+i],G[19+i],.9);for(const o of b.out){if(/biceps|triceps|fore|delts/.test(o.k)&&dst(o.p,hnd)>b.U*.13)continue;const d=dst(o.p,hnd);if(d<bd){bd=d;best=o.k}}}const n=performance.now();if(best&&best!==hot&&n-hotAt>350){hot=best;hotAt=n;$('wk').textContent=NM[hot];speak(NM[hot].replace(/[()]/g,' ').toLowerCase());beep(620,.08)}else if(best===hot)hotAt=n}
  /* red = the part to fix */
