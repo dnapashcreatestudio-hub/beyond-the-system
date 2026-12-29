@@ -73,43 +73,48 @@ function onPose(r){const now=performance.now(),W=v.videoWidth,H=v.videoHeight;if
  if(o.rep&&!bc.done){const good=m==='plank'||!bc.bad;bc.bad=false;if(good){bc.n++;gain(100);const z=bc.n>=goal;$('num').textContent=z?goal+' ✓':bc.n+' / '+goal;beep(z?1040:700,z?.4:.1);speak(z?bc.n+'. '+T.d:bc.n);if(z){bc.done=true;const me=bc;setTimeout(()=>{if(bc===me)reset()},4000)}}}}
 /* ---------- drawing ---------- */
 const add=(a,b,k)=>({x:a.x+b.x*k,y:a.y+b.y*k}),mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}),dst=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-/* one muscle = a spindle from a to b, w wide, with fibre lines */
-function spin(a,b,w,off,lv,dash){const d=dst(a,b)||1,n={x:-(b.y-a.y)/d,y:(b.x-a.x)/d},A=add(a,n,off*.6),B=add(b,n,off*.35),M1=mix(a,b,.32),M2=mix(a,b,.72),p=(q,k)=>add(q,n,off+k);
- const path=()=>{x.beginPath();x.moveTo(A.x,A.y);const a1=p(M1,w*.62),a2=p(M2,w*.5),b1=p(M1,-w*.62),b2=p(M2,-w*.5);x.bezierCurveTo(a1.x,a1.y,a2.x,a2.y,B.x,B.y);x.bezierCurveTo(b2.x,b2.y,b1.x,b1.y,A.x,A.y);x.closePath()};
- path();paint(lv,dash,mix(A,B,.45),d*.55);if(dash)return;x.save();path();x.clip();x.lineWidth=Math.max(1,w*.035);for(let i=-3;i<=3;i++){const k=i/3.4,a1=p(M1,w*.6*k),a2=p(M2,w*.48*k);x.strokeStyle=lv>.05?'rgba(255,244,214,'+(.28+.4*lv)+')':'rgba(214,236,255,.3)';x.beginPath();x.moveTo(A.x,A.y);x.bezierCurveTo(a1.x,a1.y,a2.x,a2.y,B.x,B.y);x.stroke()}x.restore()}
-function blob(p,rx,ry,rot,lv,dash,fan){const path=()=>{x.beginPath();x.ellipse(p.x,p.y,Math.max(1,rx),Math.max(1,ry),rot,0,7)};path();paint(lv,dash,p,Math.max(rx,ry));if(dash)return;x.save();path();x.clip();x.lineWidth=Math.max(1,ry*.05);x.strokeStyle=lv>.05?'rgba(255,244,214,'+(.28+.4*lv)+')':'rgba(214,236,255,.3)';const C=Math.cos(rot),S=Math.sin(rot);for(let i=-3;i<=3;i++){const t=i/3.2;x.beginPath();const a={x:p.x-C*rx-S*ry*t*(fan||1),y:p.y-S*rx+C*ry*t*(fan||1)},b={x:p.x+C*rx-S*ry*t*.35,y:p.y+S*rx+C*ry*t*.35};x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}x.restore()}
-function paint(lv,dash,p,r){if(dash){x.save();x.setLineDash([r*.16,r*.12]);x.lineWidth=Math.max(2,r*.06);x.strokeStyle='rgba(255,190,80,'+(.45+.5*lv)+')';x.stroke();x.fillStyle='rgba(255,160,40,'+(.08+.14*lv)+')';x.fill();x.restore();return}
- if(lv>.05){const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,Math.max(1,r*1.25));g.addColorStop(0,'rgba(255,'+Math.round(190+45*lv)+','+Math.round(70+90*lv)+','+(.5+.42*lv)+')');g.addColorStop(1,'rgba(255,110,20,'+(.32+.4*lv)+')');x.save();x.shadowColor='rgba(255,150,30,'+lv+')';x.shadowBlur=r*.5*lv;x.fillStyle=g;x.fill();x.restore();x.lineWidth=Math.max(1.5,r*.03);x.strokeStyle='rgba(255,226,160,'+(.4+.5*lv)+')'}
- else{x.fillStyle='rgba(96,150,220,.24)';x.fill();x.lineWidth=Math.max(1,r*.022);x.strokeStyle='rgba(190,222,255,.42)'}x.stroke()}
+/* Muscle pictures by ECHO (ChatGPT), cut into pieces by ARIA: muscles.webp. [x, y, w, h in the sheet, then the box around its bone or torso] */
+const AT={"fquadsL":[0,0,144,414,-0.1761,-0.265,0.1966,0.9823],"fquadsR":[146,0,142,414,-0.1843,-0.2653,0.1821,0.9819],"bcalvesL":[290,0,115,342,-0.1232,-0.0086,0.1735,1.0504],"bcalvesR":[407,0,114,342,-0.1708,-0.0086,0.1253,1.0502],"blatsL":[523,0,133,325,-0.4518,-0.0361,-0.0512,0.8015],"blatsR":[658,0,131,325,0.0542,-0.0361,0.4488,0.8015],"fcalvesR":[791,0,112,304,-0.157,0.0362,0.133,0.9767],"fcalvesL":[905,0,114,302,-0.1211,0.0431,0.1731,0.9775],"bolegR":[1021,0,43,300,-0.1915,-0.1953,-0.08,0.7099],"bolegL":[1066,0,44,295,0.0798,-0.1953,0.1935,0.695],"btrapsL":[0,416,131,288,-0.3916,-0.4098,0.003,0.3325],"btrapsR":[133,416,131,287,0.0,-0.4098,0.3946,0.3299],"fabs":[266,416,142,281,-0.2169,0.2423,0.2108,0.9665],"bhamsL":[410,416,138,278,-0.2074,0.1476,0.1504,0.9846],"bhamsR":[550,416,138,278,-0.1509,0.1476,0.2072,0.9846],"foblL":[690,416,98,268,-0.4127,0.2448,-0.1175,0.9356],"foblR":[790,416,96,267,0.1114,0.2474,0.4006,0.9356],"foshinL":[888,416,64,265,-0.0736,0.1528,0.0933,0.9737],"foshinR":[954,416,65,265,-0.0834,0.1524,0.0851,0.9725],"folegR":[0,706,135,254,-0.1374,-0.2015,0.213,0.5654],"folegL":[137,706,136,252,-0.2052,-0.2012,0.1474,0.5597],"bobackR":[275,706,36,248,-0.003,0.2938,0.1054,0.933],"bobackL":[313,706,35,247,-0.1024,0.2964,0.003,0.933],"bforeL":[350,706,86,229,-0.1161,-0.1181,0.1076,1.0367],"bforeR":[438,706,88,228,-0.1038,-0.1161,0.1241,1.0324],"fforeL":[528,706,89,225,-0.1231,-0.0844,0.108,1.0459],"fforeR":[619,706,91,225,-0.0978,-0.0992,0.1379,1.034],"bglutesL":[712,706,131,193,-0.4127,0.7397,-0.0181,1.2371],"bglutesR":[845,706,132,193,0.0181,0.7397,0.4157,1.2371],"btricepsR":[979,706,85,170,-0.0752,0.1979,0.1462,1.0532],"fbicepsL":[1066,706,69,169,-0.1278,0.2041,0.0504,1.0548],"btricepsL":[0,962,86,169,-0.1423,0.1996,0.0795,1.0532],"fbicepsR":[88,962,68,168,-0.0409,0.2008,0.1351,1.0499],"fdeltsL":[158,962,94,155,-0.14,-0.3073,0.1035,0.4739],"fdeltsR":[254,962,90,155,-0.0881,-0.3105,0.144,0.469],"fchestR":[346,962,153,146,-0.003,-0.0979,0.4578,0.2784],"fchestL":[501,962,155,145,-0.4669,-0.0979,0.0,0.2758],"bdeltsL":[658,962,96,127,-0.1511,-0.2485,0.0971,0.3932],"bdeltsR":[756,962,95,127,-0.0953,-0.2466,0.1503,0.3963],"ftrapsR":[853,962,108,111,0.012,-0.3376,0.3373,-0.0515],"ftrapsL":[963,962,110,109,-0.3494,-0.3325,-0.0181,-0.0515],"foarmL":[1075,962,21,108,0.0316,0.3628,0.0875,0.9068],"foarmR":[1098,962,19,103,-0.0743,0.3736,-0.0234,0.8955],"boblL":[0,1133,54,103,-0.3645,0.5284,-0.2018,0.7938],"boblR":[56,1133,53,101,0.2048,0.5335,0.3645,0.7938]};
+const art=new Image(),cool=document.createElement('canvas');let artOk=false;art.onload=()=>{cool.width=art.width;cool.height=art.height;const t=cool.getContext('2d');t.drawImage(art,0,0);t.globalCompositeOperation='saturation';t.fillStyle='#777';t.fillRect(0,0,art.width,art.height);t.globalCompositeOperation='multiply';t.fillStyle='#a9d4ff';t.fillRect(0,0,art.width,art.height);t.globalCompositeOperation='destination-in';t.drawImage(art,0,0);artOk=true};art.src='muscles.webp';
+/* put one piece on the screen: o = start point, u = sideways step, d = down step, b = box */
+function piece(n,o,u,d,b,lv,ghost){const q=AT[n];if(!q||!artOk)return;const[X,Y,w,h]=q,[a0,b0,a1,b1]=b;x.save();x.transform(u.x*(a1-a0)/w,u.y*(a1-a0)/w,d.x*(b1-b0)/h,d.y*(b1-b0)/h,o.x+u.x*a0+d.x*b0,o.y+u.y*a0+d.y*b0);const a=x.globalAlpha;
+ if(ghost){x.globalAlpha=a*(.2+.3*lv);x.drawImage(art,X,Y,w,h,0,0,w,h)}else if(lv>.05){x.shadowColor='rgba(255,150,30,'+Math.min(1,lv*1.1)+')';x.shadowBlur=lv>.3?Math.hypot(d.x,d.y)*.12*lv:0;x.globalAlpha=a*Math.min(1,.62+.5*lv);x.drawImage(art,X,Y,w,h,0,0,w,h);x.shadowBlur=0;x.globalCompositeOperation='lighter';x.globalAlpha=a*.6*lv;x.drawImage(art,X,Y,w,h,0,0,w,h)}else{x.globalAlpha=a*.42;x.drawImage(cool,X,Y,w,h,0,0,w,h)}x.restore()}
 function body(){const L=G,Vs=(i)=>Q&&Q[i]?Q[i].visibility:0,raw=Q;if(!raw)return[];const S=[L[11],L[12]],H=[L[23],L[24]],mS=mix(S[0],S[1],.5),mH=mix(H[0],H[1],.5),tor=dst(mS,mH),sw=dst(S[0],S[1]),U=Math.max(tor,sw*1.1),side=sw<tor*.42,front=raw[11].x>raw[12].x,view=side?'s':front?'f':'b';
  const near=(Vs(11)+Vs(23)+Vs(25))>=(Vs(12)+Vs(24)+Vs(26))?0:1,sides=side?[near]:[0,1],up={x:(mS.x-mH.x)/(tor||1),y:(mS.y-mH.y)/(tor||1)},ri={x:-up.y,y:up.x};
  const ears=mix(L[7],L[8],.5),fd=Math.sign((L[0].x-ears.x)*ri.x+(L[0].y-ears.y)*ri.y)||1;   /* side view: which way the face looks */
  const out=[],W=(k)=>tch?(hot===k?1:0):MV[m][2].includes(k)?.35+.65*act:MV[m][3].includes(k)?.12+.3*act:0,lab=(k,p,b)=>out.push({k,p,b,lv:W(k)});
  const seeF=view!=='b',seeB=view!=='f',ok=(...i)=>i.every((q)=>Vs(q)>.4);
- const show=(k,vis,fn)=>{const lv=W(k);if(vis)fn(lv,false);else if(lv>.3&&!tch)fn(lv,true);else return false;return true};
- if(mus){
-  /* back of the body */
-  if(ok(11,12,23,24)){
-   show('lats',view==='b',(lv,d)=>sides.forEach((i)=>{const e=i?1:-1;const a=add(S[i],up,-U*.16),b=add(mH,up,U*.22);spin(a,b,U*.3,0,lv,d);lab('lats',mix(a,b,.4),d)}));
-   show('traps',view==='b',(lv,d)=>{spin(add(mS,up,U*.2),add(mS,up,-U*.32),U*.34,0,lv,d);lab('traps',mS,d)});
-   if(view==='f'&&W('traps')>.1&&!tch)sides.forEach((i)=>{const p=mix(add(mS,up,U*.16),S[i],.55);spin(add(mS,up,U*.19),add(S[i],up,U*.02),U*.1,0,W('traps'))});
-   show('abs',seeF,(lv,d)=>{const sx=side?ri.x*fd*U*.1:0,sy=side?ri.y*fd*U*.1:0,wd=side?U*.075:U*.095;for(let r=0;r<4;r++)for(const e of side?[0]:[-1,1]){const p=add(add(mix(mS,mH,.46+r*.135),ri,e*U*.062),{x:sx,y:sy},1);blob(p,wd*.56,U*.055,Math.atan2(ri.y,ri.x),lv,d)}lab('abs',add(mix(mS,mH,.68),{x:sx,y:sy},1),d)});
-   show('obl',seeF&&!side,(lv,d)=>sides.forEach((i)=>{const e=Math.sign((S[i].x-mS.x)*ri.x+(S[i].y-mS.y)*ri.y)||1,a=add(mix(mS,mH,.45),ri,e*U*.2),b=add(mix(mS,mH,.95),ri,e*U*.16);spin(a,b,U*.11,0,lv,d);if(!i)lab('obl',mix(a,b,.5),d)}));
-   show('chest',seeF,(lv,d)=>{if(side){const p=add(add(S[near],up,-U*.17),ri,fd*U*.1);blob(p,U*.12,U*.12,0,lv,d);lab('chest',p,d)}else sides.forEach((i)=>{const ctr=add(mS,up,-U*.17),o=add(S[i],up,-U*.1),p=mix(ctr,o,.5);blob(p,dst(ctr,o)*.52,U*.125,Math.atan2(ctr.y-o.y,ctr.x-o.x),lv,d,.7);if(i)lab('chest',p,d)})});
+ const show=(k,vis,fn)=>{const lv=W(k);if(vis)fn(lv,false);else if(lv>.3&&!tch)fn(lv,true)};
+ const sc2=(a,q)=>({x:a.x*q,y:a.y*q}),dn={x:mH.x-mS.x,y:mH.y-mS.y},rx=side?sc2(ri,fd):{x:(S[1].x-S[0].x)*(S[1].x<S[0].x?-1:1),y:(S[1].y-S[0].y)*(S[1].x<S[0].x?-1:1)},LR=(i)=>side?(fd<0?'R':'L'):S[i].x<=S[1-i].x?'L':'R';
+ /* front / back view: the piece keeps its own place on the torso */
+ const torso=(k,v,lv,d)=>{for(const z of k==='abs'?['']:['L','R'])if(AT[v+k+z])piece(v+k+z,mS,rx,dn,AT[v+k+z].slice(4),lv,d)};
+ /* side view: the same piece, thinner, on the right spot. c = centre, w / hh = size */
+ const spot=(n,c1,w1,hh,lv,d,flip)=>{const u=sc2(ri,(flip?-1:1)*w1),dd=sc2(up,-hh);piece(n,c1,u,dd,[-.5,-.5,.5,.5],lv,d)};
+ /* arms and legs: stretch along the bone. sq = thinner in side view, off = towards the front (+) or the back (-) */
+ const limb=(k,v,i,A,B,lv,d,sq,off)=>{const q=AT[v+k+LR(i)];if(!q)return;const l=dst(A,B)||1,n={x:-(B.y-A.y)/l,y:(B.x-A.x)/l};let b=q.slice(4);if(side){const f=Math.sign(n.x*ri.x*fd+n.y*ri.y*fd)||1,c1=(b[0]+b[2])/2,hw=(b[2]-b[0])/2*(sq||.8);b=[f*(off||0)-hw,b[1],f*(off||0)+hw,b[3]]}piece(v+k+LR(i),A,sc2(n,U),{x:B.x-A.x,y:B.y-A.y},b,lv,d)};
+ if(mus&&artOk){
+  const T1=ok(11,12,23,24),bk=view==='b';
+  if(T1&&!side){if(bk){torso('oback','b',0);torso('obl','b',W('obl'))}else torso('obl','f',W('obl'))}
+  /* legs first, the torso goes on top */
+  sides.forEach((i)=>{const h=H[i],k=L[25+i],a=L[27+i];if(!ok(23+i,25+i))return;
+   if(ok(27+i)){if(!side&&!bk)limb('oshin','f',i,k,a,0);show('calves',true,(lv,d)=>{limb('calves',side||bk?'b':'f',i,k,a,lv,d,.8,-.03);if(i===sides[0])lab('calves',mix(k,a,.35),d)})}
+   if(!side)limb('oleg',bk?'b':'f',i,h,k,0);
+   show('hams',seeB,(lv,d)=>{limb('hams','b',i,h,k,lv,d,.46,-.05);if(i===sides[sides.length-1])lab('hams',mix(h,k,.6),d)});
+   show('quads',seeF,(lv,d)=>{limb('quads','f',i,h,k,lv,d,.6,.045);if(i===sides[sides.length-1])lab('quads',mix(h,k,.45),d)})});
+  if(T1){
+   show('glutes',seeB,(lv,d)=>{if(side){const p=add(add(H[near],ri,-fd*U*.045),up,-U*.01);spot('bglutesL',p,U*.27,U*.33,lv,d,fd>0);lab('glutes',p,d)}else{torso('glutes','b',lv,d);lab('glutes',H[0],d)}});
+   show('lats',bk||side&&W('lats')>.1,(lv,d)=>{torso('lats','b',lv,d);lab('lats',mix(S[0],mH,.45),d)});
+   show('abs',seeF,(lv,d)=>{const q=add(mix(mS,mH,.62),ri,side?fd*U*.1:0);if(side)spot('fabs',q,U*.17,U*.68,lv,d);else torso('abs','f',lv,d);lab('abs',q,d)});
+   if(seeF&&!side&&W('obl')>.1)lab('obl',add(mix(mS,mH,.7),ri,U*.24),false);
+   show('chest',seeF,(lv,d)=>{const q=side?add(add(S[near],up,-U*.15),ri,fd*U*.1):mix(add(mS,up,-U*.12),S[1],.4);if(side)spot('fchestL',q,U*.25,U*.32,lv,d,fd>0);else torso('chest','f',lv,d);lab('chest',q,d)});
+   show('traps',!side,(lv,d)=>{torso('traps',bk?'b':'f',lv,d);lab('traps',add(mS,up,U*.1),false)});
   }
-  sides.forEach((i)=>{const s=S[i],e=L[13+i],w=L[15+i],h=H[i],k=L[25+i],a=L[27+i];
-   /* front side of a limb when seen from the side */
-   const fo=(A,B)=>{const d=dst(A,B)||1,n={x:-(B.y-A.y)/d,y:(B.x-A.x)/d};return Math.sign(n.x*ri.x*fd+n.y*ri.y*fd)||1};
-   if(ok(25+i,23+i)){const f=fo(h,k),q=side?f*U*.055:0;
-    show('glutes',seeB,(lv,d)=>{const p=side?add(add(h,ri,-fd*U*.12),up,-U*.02):add(add(h,up,-U*.03),ri,0);blob(p,U*.155,U*.165,0,lv,d);if(i===sides[0])lab('glutes',p,d)});
-    show('hams',seeB,(lv,d)=>{spin(mix(h,k,.12),mix(h,k,.98),U*.17,side?-q:0,lv,d);if(i===sides[sides.length-1])lab('hams',mix(h,k,.6),d)});
-    show('quads',seeF,(lv,d)=>{const a1=mix(h,k,.05),b1=mix(h,k,.97);if(side||d)spin(a1,b1,U*.2,q,lv,d);else{spin(a1,b1,U*.13,U*.055,lv);spin(a1,b1,U*.13,-U*.055,lv);spin(a1,mix(h,k,.9),U*.115,0,lv)}if(i===sides[sides.length-1])lab('quads',add(mix(h,k,.45),{x:0,y:0},1),d)});
-    if(ok(27+i))show('calves',true,(lv,d)=>{const f2=fo(k,a);spin(mix(k,a,.03),mix(k,a,.66),U*(view==='f'?.11:.15),side?-f2*U*.035:0,lv,d);if(i===sides[0])lab('calves',mix(k,a,.35),d)})}
-   if(ok(13+i)){const f=fo(s,e);
-    show('triceps',seeB,(lv,d)=>{spin(mix(s,e,.14),mix(s,e,.97),U*.115,side?-f*U*.03:0,lv,d);if(i===sides[sides.length-1])lab('triceps',mix(s,e,.55),d)});
-    show('biceps',seeF,(lv,d)=>{spin(mix(s,e,.18),mix(s,e,.95),U*.115,side?f*U*.03:0,lv,d);if(i===sides[0])lab('biceps',mix(s,e,.6),d)});
-    show('delts',true,(lv,d)=>{const p=mix(s,e,.08);blob(p,U*.1,U*.115,Math.atan2(e.y-s.y,e.x-s.x)-1.57,lv,d);if(i===sides[0])lab('delts',p,d)});
-    if(ok(15+i))show('fore',true,(lv,d)=>{spin(mix(e,w,.02),mix(e,w,.8),U*.095,0,lv,d);if(i===sides[sides.length-1])lab('fore',mix(e,w,.35),d)})}});
+  sides.forEach((i)=>{const s=S[i],e=L[13+i],w=L[15+i];if(!ok(13+i))return;
+   if(!side&&!bk)limb('oarm','f',i,s,e,0);
+   show('triceps',seeB,(lv,d)=>{limb('triceps','b',i,s,e,lv,d,.7,-.035);if(i===sides[sides.length-1])lab('triceps',mix(s,e,.55),d)});
+   show('biceps',seeF,(lv,d)=>{limb('biceps','f',i,s,e,lv,d,.75,.04);if(i===sides[0])lab('biceps',mix(s,e,.6),d)});
+   if(ok(15+i))show('fore',true,(lv,d)=>{limb('fore',bk?'b':'f',i,e,w,lv,d,.9,0);if(i===sides[sides.length-1])lab('fore',mix(e,w,.35),d)});
+   show('delts',true,(lv,d)=>{limb('delts',bk?'b':'f',i,s,e,lv,d,.9,0);if(i===sides[0])lab('delts',mix(s,e,.1),d)})})
  }
  return{out,U,mS,view}}
 /* ---------- POWER GLASS: a game score from the app's own numbers + good reps. Not a strength test. ---------- */
