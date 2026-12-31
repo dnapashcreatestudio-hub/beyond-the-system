@@ -11,6 +11,7 @@
   .k { letter-spacing: .35em; color: #7fb8ff; font-size: 13px; margin: 0; }
   h2 { font-weight: 500; font-size: 18px; color: #9fd0ff; margin: 28px 0 6px; border-bottom: 1px solid #1b3a6e; padding-bottom: 4px; }
   p, li { color: #c9dcf5; }
+  .lg { display: flex; gap: 8px; margin: 18px 0 0; } .lg button { flex: 0 1 150px; min-height: 44px; border: 1px solid #2f6fc4; border-radius: 8px; background: #06142a; color: #fff; font: inherit; } .lg button[aria-pressed=true] { background: #1a4c86; border-color: #8fdcff; }
   .date { color: #7d97b8; font-size: 14px; }
 </style>
 </head>
@@ -18,7 +19,9 @@
 <main>
   <p class="k">BEYOND THE</p>
   <h1>SYSTEM</h1>
-  <p class="date">Privacy Policy · last updated 30 December 2026</p>
+  <div class="lg" role="group" aria-label="Language · Langue"><button type="button" data-l="en">English</button><button type="button" data-l="fr">Français</button></div>
+  <div id="en" lang="en">
+  <p class="date">Privacy Policy · last updated 31 December 2026</p>
 
   <h2>The short version</h2>
   <p>Beyond the System keeps all of your data on your own device. There is no account, no sign-up, no tracking, no analytics and no advertising. We do not collect, store, sell or share any personal information.</p>
@@ -29,7 +32,7 @@
   <h2>What you can choose to share</h2>
   <ul>
     <li><b>Hunter Codes:</b> if you copy your Hunter Code and send it to a friend, it contains your hunter name, class, level and weekly points. You decide who receives it. We never see it.</li>
-    <li><b>Backups:</b> if you copy or save a backup file, it contains your saved progress. Where you keep it (your files, email or cloud storage) is up to you.</li>
+    <li><b>Backups:</b> if you copy a save link or save a backup file, it contains your saved progress. Where you keep it (your files, email or cloud storage) is up to you.</li>
   </ul>
 
   <h2>What we do not do</h2>
@@ -51,6 +54,55 @@
 
   <h2>Changes</h2>
   <p>If this policy changes, the new version will be posted on this page with a new date.</p>
+  </div>
+  <div id="fr" lang="fr-CA">
+  <p class="date">Politique de confidentialité · mise à jour le 31 décembre 2026</p>
+
+  <h2>En bref</h2>
+  <p>Beyond the System garde toutes tes données sur ton propre appareil. Il n’y a pas de compte, pas d’inscription, pas de suivi, pas d’outil d’analyse et pas de publicité. Nous ne recueillons, ne conservons, ne vendons et ne partageons aucun renseignement personnel.</p>
+
+  <h2>Ce que l’appli garde</h2>
+  <p>L’appli enregistre tes progrès dans la mémoire locale de ton appareil : ton niveau, tes XP, tes stats, l’historique de tes entraînements, tes réglages, le nom de chasseur que tu choisis (si tu en veux un), et les exercices ou les images que tu ajoutes. Ces informations ne quittent jamais ton appareil, sauf si tu choisis de les partager.</p>
+
+  <h2>Ce que tu peux choisir de partager</h2>
+  <ul>
+    <li><b>Codes de Chasseur :</b> si tu copies ton Code de Chasseur et l’envoies à un ami, il contient ton nom de chasseur, ta classe, ton niveau et tes points de la semaine. C’est toi qui décides qui le reçoit. Nous ne le voyons jamais.</li>
+    <li><b>Sauvegardes :</b> si tu copies un lien de sauvegarde ou enregistres un fichier de sauvegarde, il contient tes progrès. L’endroit où tu le gardes (tes fichiers, tes courriels ou ton stockage en ligne), c’est ton choix.</li>
+  </ul>
+
+  <h2>Ce que nous ne faisons pas</h2>
+  <ul>
+    <li>Nous n’avons pas de serveurs qui reçoivent tes données.</li>
+    <li>Nous n’utilisons pas de témoins (cookies), de traceurs, d’outils d’analyse ni de réseaux publicitaires.</li>
+    <li>Nous ne recueillons pas ta position, tes contacts, les images de ta caméra, le son de ton micro ni les données d’un service de santé.</li>
+    <li><b>Coach hologramme :</b> cette page facultative demande ta caméra seulement quand tu l’ouvres. L’image s’affiche sur ton écran et ne quitte jamais ton appareil. Une vidéo est enregistrée seulement si tu appuies sur FILMER, et seulement sur ton appareil. Le micro n’est pas utilisé.</li>
+  </ul>
+
+  <h2>Effacer tes données</h2>
+  <p>Utilise <b>SYSTÈME → EFFACER TOUTES LES DONNÉES</b> dans l’appli, ou efface les données de l’appli ou du navigateur, ou désinstalle l’appli. Comme rien n’est gardé ailleurs, cela supprime tout.</p>
+
+  <h2>Enfants</h2>
+  <p>L’appli ne recueille sciemment aucun renseignement personnel, ni celui des enfants ni celui de personne d’autre, parce qu’elle n’en recueille aucun.</p>
+
+  <h2>Santé et sécurité</h2>
+  <p>L’appli donne des idées générales d’entraînement, pas des conseils médicaux. Parle à un médecin avant de commencer si tu as un problème de santé ou une blessure, et arrête tout de suite si tu ressens de la douleur, des étourdissements ou de la difficulté à respirer.</p>
+
+  <h2>Changements</h2>
+  <p>Si cette politique change, la nouvelle version sera affichée sur cette page avec une nouvelle date.</p>
+  </div>
 </main>
+<script>
+/* Shows one language. First choice: the one picked in the app, then the phone's language. Without JavaScript both show. */
+(function () {
+  var l = ''; try { l = (JSON.parse(localStorage.getItem('sl-gym-v1') || '{}') || {}).lang || ''; } catch (e) {}
+  if (l !== 'fr' && l !== 'en') l = /^fr/i.test(navigator.language || '') ? 'fr' : 'en';
+  function pick(x) {
+    ['en', 'fr'].forEach(function (k) { document.getElementById(k).hidden = k !== x; document.querySelector('[data-l=' + k + ']').setAttribute('aria-pressed', k === x); });
+    document.documentElement.lang = x === 'fr' ? 'fr-CA' : 'en'; document.title = 'Beyond the System · ' + (x === 'fr' ? 'Politique de confidentialité' : 'Privacy Policy');
+  }
+  document.querySelectorAll('.lg button').forEach(function (b) { b.onclick = function () { pick(b.dataset.l); }; });
+  pick(l);
+})();
+</script>
 </body>
 </html>
