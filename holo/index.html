@@ -63,8 +63,10 @@ function flStart(k){if(fl)return;if(bc)stopBody();if(cn)stopCount();try{ac=ac||n
  const L=IRON.some((q)=>q[0]===k)?IRON:HOME,i=L.findIndex((q)=>q[0]===k);FL=[...L.slice(i),...L.slice(0,i)];fl={i:0,rest:0,s:0};$('ui').classList.add('fl');$('fskip').hidden=false;if(L===IRON)tip(F.iron);awake(true);flMove()}
 $('fgo').onclick=()=>{if(fl)flStop()};
 $('fskip').onclick=()=>{if(!fl)return;if(fl.rest)flMove();else{if(cn)stopCount();flNext()}};
-function flTick(now){if(!fl||!fl.rest)return;const s=Math.ceil((fl.rest-now)/1000);if(s<=0){flMove();return}if(s!==fl.s){fl.s=s;$('num').textContent=s;if(s<4)beep(520,.12)}}
-const repMs=()=>m==='plank'?1000:(N[m+'-'+g]||9)*(slow?440:220);
+function flTick(now){if(!fl||!fl.rest)return;const s=Math.min(REST/1000,Math.ceil((fl.rest-now)/1000));if(s<=0){flMove();return}if(s!==fl.s){fl.s=s;$('num').textContent=s;if(s<4)beep(520,.12)}}
+/* SPEED (Darrell, 30 Dec: "looking fast lol"): one picture every x ms, a safe speed for each move. Weights go slow (about 3.2 s a rep), jumps stay quick. */
+const PACE={squat:310,pushup:310,lunge:310,jacks:200,burpee:380,curl:355,press:355,deadlift:355,row:355,plank:300},step=()=>(PACE[m]||300)*(slow?1.6:1);
+const repMs=()=>m==='plank'?1000:(N[m+'-'+g]||9)*step();
 function stopCount(){cn=null;$('num').textContent='';$('cnt').textContent=U.cnt;$('cnt').className='';try{speechSynthesis.cancel()}catch(e){}}
 $('reps').onclick=()=>{const L=[5,10,12,15,20,30];goal=L[(L.indexOf(goal)+1)%L.length];$('reps').textContent=goal+(m==='plank'?' SEC':U.rep);resetBody()};
 $('cnt').onclick=()=>{if(bc)stopBody();if(cn){stopCount();return}try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();dest=dest||ac.createMediaStreamDestination()}catch(e){}
@@ -127,7 +129,7 @@ c.onpointerup=c.onpointercancel=(e)=>P.delete(e.pointerId);
 const off=document.createElement('canvas');off.width=480;off.height=360;const ox=off.getContext('2d');
 function draw(now){if(!on)return;requestAnimationFrame(draw);tick(now);flTick(now);const r=Math.min(2,devicePixelRatio||1),W=Math.round(innerWidth*r),H=Math.round(innerHeight*r);if((c.width!==W||c.height!==H)&&!rec){c.width=W;c.height=H}
  const w=c.width,h=c.height,vw=v.videoWidth||16,vh=v.videoHeight||9,k=Math.max(w/vw,h/vh);x.save();if(face==='user'){x.translate(w,0);x.scale(-1,1)}x.drawImage(v,(w-vw*k)/2,(h-vh*k)/2,vw*k,vh*k);x.restore();
- const i=img(),n=N[m+'-'+g]||9,f=Math.floor(Math.max(0,now-t0)/(slow?440:220))%n;const hh=h*sz*.62,hw=hh*4/3,cx=w*px,fy=h*py,l=cx-hw/2,t=fy-hh*.94;
+ const i=img(),n=N[m+'-'+g]||9,f=Math.floor(Math.max(0,now-t0)/step())%n;const hh=h*sz*.62,hw=hh*4/3,cx=w*px,fy=h*py,l=cx-hw/2,t=fy-hh*.94;
  let gr=x.createRadialGradient(cx,t+hh*.55,0,cx,t+hh*.55,hh*.62);gr.addColorStop(0,'rgba(3,10,30,.62)');gr.addColorStop(.6,'rgba(3,10,30,.34)');gr.addColorStop(1,'rgba(3,10,30,0)');x.fillStyle=gr;x.fillRect(l-hw*.2,t-hh*.2,hw*1.4,hh*1.5);
  x.globalCompositeOperation='lighter';
  /* ring on the floor + light going up */
